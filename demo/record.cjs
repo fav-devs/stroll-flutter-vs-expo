@@ -42,15 +42,16 @@ const TOUR = [
   });
   await page.clock.pauseAt(Date.now() + 2000);
 
-  const cdp = await page.context().newCDPSession(page);
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(1000 / STEP / +every), '-c:v', 'mjpeg', '-i', '-', '-r', String(60 / +every), '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(1000 / STEP / +every), '-c:v', 'mjpeg', '-i', '-', '-r', String(60 / +every), '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  ff.on('close', (code) => { if (code) { console.error('ffmpeg failed'); process.exit(1); } });
   let n = 0;
   const frame = async () => {
     await page.clock.runFor(STEP);
     if (n++ % +every) return;
     await page.evaluate(() => window.__painted());
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 93 });
-    if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise((r) => ff.stdin.once('drain', r));
+    // (a raw CDP capture would reset the page to 1x)
+    const shot = await page.screenshot({ type: 'jpeg', quality: 93 });
+    if (!ff.stdin.write(shot)) await new Promise((r) => ff.stdin.once('drain', r));
   };
   const finger = (x, y, o) => page.evaluate(([x, y, o]) => { const s = document.getElementById('__finger').style; s.transform = `translate(${x}px,${y}px) scale(${1.25 - 0.25 * o})`; s.opacity = o; }, [x, y, o]);
   const wait = async (s) => { for (let i = 0; i < (s * 1000) / STEP; i++) await frame(); };
