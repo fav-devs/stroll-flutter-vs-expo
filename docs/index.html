@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><title>One app, built twice</title>
 <meta name="description" content="The same playful app built in Flutter and in Expo (React Native). Try both live, side by side.">
 <meta property="og:title" content="One app, built twice: Flutter and Expo"><meta property="og:description" content="Try both versions live, side by side.">
-<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://raw.githubusercontent.com/fav-devs/stroll-flutter-vs-expo/main/docs/media/preview.png">
+<link rel="icon" href="media/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
 <style>
@@ -42,12 +43,16 @@ video{display:block;width:100%;aspect-ratio:1280/1360;border-radius:28px;backgro
 <figure><figcaption>Expo<button id="r-expo">Restart</button></figcaption><div class="phone"><iframe id="expo" title="Expo React Native version" src="expo/index.html"></iframe></div></figure>
 </div></div></header>
 <main>
+<section class="watch"><div><h2>Watch the same tour in both</h2><p>Flutter is on the left, Expo on the right. Both were given exactly the same taps and drags.</p>
+<p><a href="media/flutter.mp4">Flutter video</a><a href="media/expo.mp4">Expo video</a><a href="https://github.com/fav-devs/stroll-flutter-vs-expo">Source on GitHub</a></p>
+<small>Recorded one frame at a time so both play at 60 frames a second. It shows the motion, not how fast either one runs.</small></div>
+<video src="media/side-by-side.mp4" poster="media/poster.jpg" controls muted loop playsinline preload="none"></video></section>
 <section><h2>Both frameworks could do all of it</h2><p>The two apps use the same drawings, springs and timings, so most differences you feel come from the framework. Flutter was the more comfortable place to invent custom motion. Expo was far lighter on the web.</p></section>
 <section class="pair">
 <div><h3>Web download, compressed, without fonts</h3><div class="bars">
 <div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>2.6 MB</div><div class="bar e"><b>Expo</b><span><i style="width:17.5%"></i></span>0.45 MB</div></div>
 <small>Flutter ships its own drawing engine (2.1 MB in Chrome, 2.9 MB in Safari and Firefox). Both also load the same 1.8 MB of fonts, uncompressed.</small></div>
-<div><h3>App code I wrote</h3><div class="bars">
+<div><h3>App code</h3><div class="bars">
 <div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>101k chars</div><div class="bar e"><b>Expo</b><span><i style="width:94.5%"></i></span>96k chars</div></div>
 <small>Characters rather than lines, because the two are formatted differently. The shared artwork isn’t counted.</small></div>
 </section>

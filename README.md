@@ -2,6 +2,10 @@
 
 The same playful app in Flutter and in Expo (React Native), sharing one set of hand-drawn vector art.
 
+[![Flutter on the left, Expo on the right, doing the same tour](docs/media/tour.gif)](docs/media/side-by-side.mp4)
+
+Full videos: [side by side](docs/media/side-by-side.mp4), [Flutter](docs/media/flutter.mp4), [Expo](docs/media/expo.mp4). They were recorded one frame at a time, so they show the motion and not how fast either app runs.
+
 | Folder | What it is |
 | --- | --- |
 | `docs/` | The built website: both apps live, side by side. Ready to host as it is. |
