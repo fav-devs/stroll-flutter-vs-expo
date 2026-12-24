@@ -162,21 +162,23 @@ const Title = memo(() => {
 });
 
 export const BadgeSheet = memo(({ H }: { H: number }) => {
-  const axis = useSharedValue(0), on = useStore((s) => s.tab === 1 || s.sheet);
+  const axis = useSharedValue(0), // 1 sideways, 2 up/down, 3 exploring the honeycomb
+    on = useStore((s) => s.tab === 1 || s.sheet);
   useSpeed(b.s, speed);
   // e.x is already in design points on native; the web build reports screen pixels.
   const touch = (x: number, y: number) => {
     'worklet';
-    if (b.mode.value !== 1 || b.s.value < 0.9) return;
+    if (b.mode.value !== 1 || b.s.value < 0.9) return false;
     const k = Platform.OS === 'web' ? zoom.value : 1;
-    if (y / k < top() + 80) return;
+    if (y / k < top() + 80) return false;
     b.tx.value = x / k; b.ty.value = y / k - (sheetTop(b.s.value, b.H.value) - 108);
     if (b.touch.value === 0) b.touch.value = withSpring(1, { stiffness: 160, damping: 18, mass: 1 });
+    return true;
   };
   // One ancestor pan, so drags work over badges and buttons alike.
   const pan = usePanGesture({
     minDistance: 6,
-    onBegin: (e) => { 'worklet'; axis.value = 0; b.touch.value = 0; touch(e.x, e.y); },
+    onBegin: (e) => { 'worklet'; b.touch.value = 0; axis.value = touch(e.x, e.y) ? 3 : 0; },
     onActivate: () => { 'worklet'; scheduleOnRN(dragStart); },
     onUpdate: (e) => {
       'worklet';
@@ -194,7 +196,7 @@ export const BadgeSheet = memo(({ H }: { H: number }) => {
     onDeactivate: (e) => {
       'worklet';
       const vx = e.velocityX / zoom.value, v = -e.velocityY / zoom.value / 529;
-      if (!axis.value) return;
+      if (!axis.value || axis.value === 3) return;
       if (axis.value === 2) { if (b.s.value + v * 0.18 > 0.5) scheduleOnRN(openSheet, undefined, v); else scheduleOnRN(closeSheet, v); }
       else if (b.s.value < 0.5) b.strip.value = withSpring(Math.min(303, Math.max(0, b.strip.value - vx * 0.2)), { stiffness: 90, damping: 17, mass: 1, velocity: -vx });
       else if (b.mode.value !== 1) scheduleOnRN(snapBadge, -vx / 125);

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>One app, built twice</title>
-<meta name="claude:search" content="Two live phone mock-ups side by side: the same playful walking-with-friends app built once in Flutter and once in Expo React Native. Tap and drag inside either phone, then read how the two frameworks compared on download size, code and bugs. Lime green page with cartoon sticker faces.">
+<meta name="description" content="The same playful app built in Flutter and in Expo (React Native). Try both live, side by side.">
+<meta property="og:title" content="One app, built twice: Flutter and Expo"><meta property="og:description" content="Try both versions live, side by side.">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
 <style>
@@ -28,7 +30,9 @@ h2{font-size:32px;line-height:1.1;letter-spacing:-.035em}main p{max-width:68ch;m
 .bar i{display:block;height:26px;border-radius:13px;background:#FF5A2A}.bar.e i{background:#1B8CF8}.bar span{background:var(--track);border-radius:13px}
 small{color:var(--soft);font-size:14px;display:block;margin-top:8px}h3{font-size:19px;letter-spacing:-.02em}
 li{margin:8px 0}ul{padding-left:20px;margin:10px 0 0}
-@media(max-width:700px){.pick{display:flex}.stage{grid-template-columns:1fr}.stage[data-on=flutter] figure:nth-child(2),.stage[data-on=expo] figure:nth-child(1){display:none}.pair{grid-template-columns:1fr}}
+.watch{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center}.watch a{display:inline-block;color:inherit;font-weight:600;padding:10px 0;margin-right:22px;text-decoration-color:#FF5A2A;text-decoration-thickness:2px;text-underline-offset:4px}
+video{display:block;width:100%;aspect-ratio:1280/1360;border-radius:28px;background:#C2EF45}
+@media(max-width:700px){.watch{grid-template-columns:1fr}.pick{display:flex}.stage{grid-template-columns:1fr}.stage[data-on=flutter] figure:nth-child(2),.stage[data-on=expo] figure:nth-child(1){display:none}.pair{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="top"><h1>One app, built twice</h1>
 <p>Both phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop.</p>

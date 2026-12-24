@@ -35,7 +35,11 @@ class BadgeSheet extends StatelessWidget {
   const BadgeSheet(this.o, {super.key});
   final World o;
 
+  /// A finger that lands on the honeycomb explores it; only the header moves the sheet then.
+  static bool _exploring = false;
+
   void _drag(DragUpdateDetails d) {
+    if (_exploring) return;
     o.s.set((o.s.v - d.delta.dy / (529 + o.bot)).clamp(-.03, 1.04));
     o.sVel = -d.delta.dy * .09;
     if (o.s.v > .02 && !o.sheet && !_primed) {
@@ -48,6 +52,7 @@ class BadgeSheet extends StatelessWidget {
   static bool _primed = false;
   void _end(DragEndDetails d) {
     _primed = false;
+    if (_exploring) return;
     final v = -d.velocity.pixelsPerSecond.dy / 529;
     (o.s.v + v * .18) > .5 ? o.openSheet(null, v) : o.closeSheet(v);
   }
@@ -64,7 +69,10 @@ class BadgeSheet extends StatelessWidget {
     // taps stay on the individual pieces.
     return Positioned.fill(
         child: Listener(
-            onPointerDown: (e) => _touch(e.localPosition, top, 1),
+            onPointerDown: (e) {
+              _exploring = o.mode == 1 && o.s.v >= .9 && e.localPosition.dy >= top + 80;
+              _touch(e.localPosition, top, 1);
+            },
             onPointerMove: (e) => _touch(e.localPosition, top, 1),
             onPointerUp: (e) => _touch(e.localPosition, top, 0),
             onPointerCancel: (e) => _touch(e.localPosition, top, 0),
