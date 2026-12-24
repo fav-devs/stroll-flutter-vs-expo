@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>One app, built twice</title>
+<meta name="claude:search" content="Two live phone mock-ups side by side: the same playful walking-with-friends app built once in Flutter and once in Expo React Native. Tap and drag inside either phone, then read how the two frameworks compared on download size, code and bugs. Lime green page with cartoon sticker faces.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15160f);--ink:light-dark(#111114,#f3f5e9);--soft:light-dark(#55555f,#b3b6a6);--track:light-dark(#ededf1,#2b2d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.045em;font-weight:800}
+header{background:#C2EF45;color:#111114;padding:28px 16px 40px}
+.top,main{max-width:1080px;margin:auto}.top>p{max-width:60ch;margin-top:10px;font-weight:500}
+.pick{display:none;gap:8px;margin-top:18px}
+.pick button{flex:1;min-height:46px;border:0;border-radius:23px;background:#a9d52f;color:#111114;font:600 16px Inter,sans-serif}
+.pick button[aria-pressed=true]{background:#111114;color:#fff}
+button:focus-visible{outline:3px solid #FF5A2A;outline-offset:2px}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;justify-items:center}
+figure{margin:0;width:100%;max-width:386px}
+figcaption{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.03em;margin:0 8px 12px}
+figcaption button{border:0;border-radius:20px;min-height:44px;padding:0 18px;background:#fff;color:#111114;font:600 15px Inter,sans-serif}
+.phone{background:#000;border-radius:58px;padding:8px;box-shadow:0 24px 50px #4a640040}
+iframe{display:block;width:100%;aspect-ratio:402/874;border:0;border-radius:50px;background:#f1f1f5}
+main{padding:44px 16px 64px;display:grid;gap:48px}
+h2{font-size:32px;line-height:1.1;letter-spacing:-.035em}main p{max-width:68ch;margin-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}
+.bars{margin-top:14px}.bar{display:grid;grid-template-columns:72px 1fr 96px;gap:12px;align-items:center;margin:8px 0;font-weight:600}
+.bar i{display:block;height:26px;border-radius:13px;background:#FF5A2A}.bar.e i{background:#1B8CF8}.bar span{background:var(--track);border-radius:13px}
+small{color:var(--soft);font-size:14px;display:block;margin-top:8px}h3{font-size:19px;letter-spacing:-.02em}
+li{margin:8px 0}ul{padding-left:20px;margin:10px 0 0}
+@media(max-width:700px){.pick{display:flex}.stage{grid-template-columns:1fr}.stage[data-on=flutter] figure:nth-child(2),.stage[data-on=expo] figure:nth-child(1){display:none}.pair{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="top"><h1>One app, built twice</h1>
+<p>Both phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop.</p>
+<div class="pick" role="group" aria-label="Which build"><button id="b-flutter" aria-pressed="true">Flutter</button><button id="b-expo" aria-pressed="false">Expo</button></div>
+<div class="stage" data-on="flutter">
+<figure><figcaption>Flutter<button id="r-flutter">Restart</button></figcaption><div class="phone"><iframe id="flutter" title="Flutter version" src="flutter/index.html"></iframe></div></figure>
+<figure><figcaption>Expo<button id="r-expo">Restart</button></figcaption><div class="phone"><iframe id="expo" title="Expo React Native version" src="expo/index.html"></iframe></div></figure>
+</div></div></header>
+<main>
+<section><h2>Both frameworks could do all of it</h2><p>The two apps use the same drawings, springs and timings, so most differences you feel come from the framework. Flutter was the more comfortable place to invent custom motion. Expo was far lighter on the web.</p></section>
+<section class="pair">
+<div><h3>Web download, compressed, without fonts</h3><div class="bars">
+<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>2.6 MB</div><div class="bar e"><b>Expo</b><span><i style="width:17.5%"></i></span>0.45 MB</div></div>
+<small>Flutter ships its own drawing engine (2.1 MB in Chrome, 2.9 MB in Safari and Firefox). Both also load the same 1.8 MB of fonts, uncompressed.</small></div>
+<div><h3>App code I wrote</h3><div class="bars">
+<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>101k chars</div><div class="bar e"><b>Expo</b><span><i style="width:94.5%"></i></span>96k chars</div></div>
+<small>Characters rather than lines, because the two are formatted differently. The shared artwork isn’t counted.</small></div>
+</section>
+<section class="pair">
+<div><h3>What Flutter was like</h3><ul><li>One canvas and one clock. A face, a badge or a sheet edge is a number I change each frame.</li><li>Its bugs were about gestures: drags needed one shared parent, and a sheet without a key lost its drag halfway.</li><li>On phones it draws every pixel itself, so iOS and Android should match.</li></ul></div>
+<div><h3>What Expo was like</h3><ul><li>The motion code was as expressive, but spread over several libraries with rules to know.</li><li>Its main trap was silent: an animation inside a helper function simply never updates unless you connect it by hand.</li><li>On the web it is ordinary page elements, so it starts light. Phones use a different blur from the web.</li></ul></div>
+</section>
+<section><h2>What this doesn’t tell you</h2><p>I tested both in Chrome on a machine with no graphics card. Expo held 60 frames a second there and Flutter managed 8 to 23, but about three quarters of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. Neither version has run as an installed iPhone or Android app yet.</p>
+<small>Recreated from a designer’s screen recording. The artwork is redrawn, and the people and messages are made up.</small></section>
+</main>
+<script>{const $=i=>document.getElementById(i),st=document.querySelector('.stage');
+for(const n of['flutter','expo']){$('r-'+n).addEventListener('click',()=>{$(n).src=n+'/index.html?'+Date.now()});
+$('b-'+n).addEventListener('click',()=>{st.dataset.on=n;for(const m of['flutter','expo'])$('b-'+m).setAttribute('aria-pressed',m===n)})}}</script>
+</body></html>
