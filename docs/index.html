@@ -57,10 +57,10 @@ video{display:block;width:100%;aspect-ratio:1280/1360;border-radius:28px;backgro
 <small>Characters rather than lines, because the two are formatted differently. The shared artwork isn’t counted.</small></div>
 </section>
 <section class="pair">
-<div><h3>What Flutter was like</h3><ul><li>One canvas and one clock. A face, a badge or a sheet edge is a number I change each frame.</li><li>Its bugs were about gestures: drags needed one shared parent, and a sheet without a key lost its drag halfway.</li><li>On phones it draws every pixel itself, so iOS and Android should match.</li></ul></div>
+<div><h3>What Flutter was like</h3><ul><li>One canvas and one clock. A face, a badge or a sheet edge is a number that changes each frame.</li><li>Its bugs were about gestures: drags needed one shared parent, and a sheet without a key lost its drag halfway.</li><li>On phones it draws every pixel itself, so iOS and Android should match.</li></ul></div>
 <div><h3>What Expo was like</h3><ul><li>The motion code was as expressive, but spread over several libraries with rules to know.</li><li>Its main trap was silent: an animation inside a helper function simply never updates unless you connect it by hand.</li><li>On the web it is ordinary page elements, so it starts light. Phones use a different blur from the web.</li></ul></div>
 </section>
-<section><h2>What this doesn’t tell you</h2><p>I tested both in Chrome on a machine with no graphics card. Expo held 60 frames a second there and Flutter managed 8 to 23, but about three quarters of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. Neither version has run as an installed iPhone or Android app yet.</p>
+<section><h2>What this doesn’t tell you</h2><p>Both were tested in Chrome on a machine with no graphics card. Expo held 60 frames a second there and Flutter managed 8 to 23, but about three quarters of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. Neither version has run as an installed iPhone or Android app yet.</p>
 <small>Recreated from a designer’s screen recording. The artwork is redrawn, and the people and messages are made up.</small></section>
 </main>
 <script>{const $=i=>document.getElementById(i),st=document.querySelector('.stage');
