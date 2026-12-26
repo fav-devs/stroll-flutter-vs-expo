@@ -69,10 +69,18 @@ pub fn pill(mut v: native.View<Msg>, key: str, text: str, face: Face, size: f32,
 }
 
 /// Places a square at a pose. It is laid out once at `base` and then only moved,
-/// turned and scaled, so `base` should be about the largest it gets.
+/// turned and scaled. Take `base` from `crisp` when the size changes a lot.
 pub fn posed(mut v: native.View<Msg>, key: str, p: Pose, base: f32, body: |mut native.View<Msg>| -> ()) {
     if p.op < 0.01 || p.size < 1.0 { return }
     v.col(key, native.Style { opacity: c01(p.op), z: std.f32.round(p.z * 100.0), move_x: p.x - base / 2.0, move_y: p.y - base / 2.0, scale: p.size / base, rotate: p.rz * 180.0 / PI, ..area(0.0, 0.0, base, base) }) { v => body(mut v) }
+}
+
+/// The size to draw art at when it is shown at `size` and never above `full`. iOS shrinks
+/// a drawing without smoothing it, so art drawn at 130 and shown at 48 gets ragged.
+pub fn crisp(size: f32, full: f32) -> f32 {
+    let best = full
+    while best * 0.72 >= size && best > full * 0.2 { best = best * 0.72 }
+    best
 }
 
 /// Scales about a point other than the middle: `x` and `y` run from 0 to 1.

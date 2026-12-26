@@ -62,8 +62,9 @@ pub fn heads(mut v: native.View<Msg>, s: State, t: i64) {
                 me(mut v, s, t, p)
                 continue
             }
-            posed(mut v, PEOPLE[i].name, p, 130.0) { v =>
-                tap(mut v, "tap", PEOPLE[i].name, .Chat { who: i, from: p }, 0.94, area(0.0, 0.0, 130.0, 130.0)) { v => picture(mut v, "face", PEOPLE[i].art, area(0.0, 0.0, 130.0, 130.0), Look { life: life(t, i.to_i64()) }) }
+            let base = crisp(p.size, 130.0)
+            posed(mut v, PEOPLE[i].name, p, base) { v =>
+                tap(mut v, "tap", PEOPLE[i].name, .Chat { who: i, from: p }, 0.94, area(0.0, 0.0, base, base)) { v => picture(mut v, "face", PEOPLE[i].art, area(0.0, 0.0, base, base), Look { life: life(t, i.to_i64()) }) }
             }
         }
     }
@@ -73,10 +74,11 @@ pub fn heads(mut v: native.View<Msg>, s: State, t: i64) {
 }
 
 pub fn me(mut v: native.View<Msg>, s: State, t: i64, p: Pose) {
-    posed(mut v, "You", p, 306.0) { v =>
+    let base = crisp(p.size, 306.0)
+    posed(mut v, "You", p, base) { v =>
         v.on_press(.Giggle)
         v.label("You")
-        myself(mut v, s, t, 306.0, s.squash.at(t))
+        myself(mut v, s, t, base, s.squash.at(t))
     }
 }
 
@@ -265,8 +267,8 @@ pub fn shop_goods(mut v: native.View<Msg>, s: State, t: i64) {
             }
             if worn { continue }
             let moving = s.goods[i].x.speed_at(t) + (if s.pull != 0.0 && s.grip_y > 0.0 && s.goods[i].x.from == s.goods[i].x.to { s.pull } else { 0.0 })
-            let base = if i == 2 { 240.0 } else { 160.0 }
             let p = Pose { op: c01(w), rz: clamp(moving * 0.0004, -0.6, 0.6), ..pose(s.goods[i].x.at(t) + shake * 14.0, s.goods[i].y.at(t) - (1.0 - show) * 60.0, s.goods[i].size.at(t) * show) }
+            let base = crisp(p.size, if i == 2 { 240.0 } else { 160.0 })
             posed(mut v, ITEMS[i].name, p, base) { v =>
                 v.on_drag { d => .Carry { good: i, drag: d } }
                 tap(mut v, "tap", ITEMS[i].name, .Good(i), 0.94, area(0.0, 0.0, base, base)) { v => picture(mut v, "art", ITEMS[i].art, area(0.0, 0.0, base, base), Look {}) }
