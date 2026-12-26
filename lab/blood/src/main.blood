@@ -271,7 +271,7 @@ priv fn page(mut v: native.View<Msg>, s: State, l: Look) {
         }
         v.row("top", native.Style { gap: 10.0, height: 34.0 }) { v =>
             badge(mut v, l, s.lab.out.status)
-            v.lines("how", "${s.lab.out.how}, ${(s.lab.out.ms / 100.0).to_i64().to_f64() / 10.0} s", 1, native.Style { flex: 1.0, font_size: 14.0, color: l.soft })
+            v.lines("how", "${s.lab.out.how}${if s.lab.done { ", ${(s.lab.out.ms / 100.0).to_i64().to_f64() / 10.0} s" } else { ", still running" }}", 1, native.Style { flex: 1.0, font_size: 14.0, color: l.soft })
             v.col("again", mid(native.Style { height: 34.0, padding_x: 14.0, radius: 17.0, background: l.accent.fade(0.14), press_opacity: 0.5 })) { v =>
                 v.on_press(.Again)
                 v.label("Again")

@@ -99,7 +99,7 @@ pub fn image_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h:
             let side = w / 10.0
             let high = std.f32.min(side, h / 10.0)
             let fresh = if id == "image.cache" { "?run=${s.run}-cache" } else { round }
-            for i in 0..100 { photo(mut v, s, "$i", "/img/thumb/$i.jpg$fresh", .Cover, "", area((i % 10).to_f32() * side, (i / 10).to_f32() * high, side - 2.0, high - 2.0)) }
+            for i in 0..100 { photo(mut v, s, "$i", "/img/thumb/$i.jpg$fresh", .Cover, ",\"cachePolicy\":\"memory-disk\"", area((i % 10).to_f32() * side, (i / 10).to_f32() * high, side - 2.0, high - 2.0)) }
         }
         "image.formats" => formats(mut v, s, l, w)
         "image.shrink" => photo(mut v, s, "rings", "/img/rings.png", .Cover, "", area(w / 2.0 - 90.0, h / 2.0 - 90.0, 180.0, 180.0))

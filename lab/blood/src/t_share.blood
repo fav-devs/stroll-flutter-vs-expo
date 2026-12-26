@@ -8,7 +8,7 @@ pub fn share_script(mut s: State, id: str) -> Vec<Step> {
         s.unsupported("react-native-screens 4.31.0 has no prop that sets UIKit's preferredTransition to zoom, and @expo/ui 58.2.1 has no matchedTransitionSource or navigationTransition modifier. It would take new Swift code")
         return []
     }
-    if id == "share.push" { s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. A transition of the system can't be stopped, so the picture is taken about 150 ms after a push and may show the end") } else { s.how("drawn", "One view drawn between two places with a spring worked out in Blood. Blood Native has no shared element of its own") }
+    if id == "share.push" { s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. A transition of the system can't be stopped, so the picture is taken about 150 ms after a push and may show the end. The frames in which each push and pop starts are counted") } else { s.how("drawn", "One view drawn between two places with a spring worked out in Blood. Blood Native has no shared element of its own") }
     if s.room.web && id == "share.push" { s.how("drawn", "Blood Native's browser host slides the screens itself") }
     match id {
         "share.hero" => [.Wait(500), .Shot("start"), .Play { ms: 4200, key: "all", system: false }, .Hold(150), .Shot("middle"), .Hold(690), .Shot("end")]

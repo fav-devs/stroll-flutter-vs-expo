@@ -23,7 +23,7 @@ pub fn ui_script(mut s: State, id: str) -> Vec<Step> {
         return []
     }
     match id {
-        "ui.keyboard" => s.how("system", "UITextField by Blood Native's own field. Blood is told the keyboard's height and lifts the field with a spring. focus_ms runs from the focus to the keyboard being up and the field above it, asked of UIKit")
+        "ui.keyboard" => s.how("system", "UITextField by Blood Native's own field. Blood is told the keyboard's height and lifts the field with a spring. The bar around the field has collapsable: false. Without it the field loses the focus as soon as the bar moves. focus_ms runs from the focus to the keyboard being up and the field above it, asked of UIKit")
         "ui.fields" => s.how("system", "UITextField and UITextView, by Blood Native's own field")
         "ui.tabs" => s.how("system", "UITabBarController through react-native-screens, by Blood Native's own tabs")
         "ui.nav" => s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. The bar buttons are words: Blood Native's Screen takes a string, one per side, not an SF Symbol. Two buttons on one side are not possible, so one is left and one is right")
@@ -427,7 +427,11 @@ priv fn keyboard(mut v: native.View<Msg>, s: State, l: Look, w: f32, h: f32) {
     let below = s.room.h - (s.room.top + HEAD + h)
     let lift = v.spring("lift", std.f32.max(0.0, v.env.keyboard - below), native.Motion { stiffness: 320.0, damping: 34.0 })
     v.col("text", native.Style { padding: 20.0 }) { v => words(mut v, "about", "The field at the bottom takes focus. Blood is told the keyboard's height and moves the field itself.", 17.0, l.soft) }
-    v.col("bottom", native.Style { padding: 12.0, background: l.card, move_y: 0.0 - lift, ..area(0.0, h - 68.0, w, 68.0) }) { v => v.field("field", "", native.Field { placeholder: "Write a message", tint: ACCENT }, native.Style { height: 44.0, padding_x: 14.0, radius: 22.0, background: l.paper, font_size: 17.0, color: l.ink }) { move _ => .Nothing } }
+    v.col("bottom", native.Style { padding: 12.0, background: l.card, move_y: 0.0 - lift, ..area(0.0, h - 68.0, w, 68.0) }) { v =>
+        // Without this React Native takes the field out of the page and puts it back when the bar starts to move, and the keyboard goes.
+        v.set_bool(v.parent(), native.K_COLLAPSABLE, false)
+        v.field("field", "", native.Field { placeholder: "Write a message", tint: ACCENT }, native.Style { height: 44.0, padding_x: 14.0, radius: 22.0, background: l.paper, font_size: 17.0, color: l.ink }) { move _ => .Nothing }
+    }
 }
 
 priv fn plain_rows(mut v: native.View<Msg>, l: Look, count: u64) {

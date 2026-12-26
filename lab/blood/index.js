@@ -207,17 +207,19 @@ let base = null
 services.add('sql', {
   open() {
     base = require('expo-sqlite').openDatabaseSync('lab.db')
-    base.execSync('drop table if exists people; create table people (id integer primary key, name text not null, age integer not null, score real not null); create index people_name on people (name);')
+    base.execSync('drop table if exists people; create table people (id integer primary key, name text not null, age integer not null); create index people_name on people (name);')
   },
   insert(rows) {
+    const from = performance.now()
     base.withTransactionSync(() => {
-      const add = base.prepareSync('insert into people (id, name, age, score) values (?, ?, ?, ?)')
+      const add = base.prepareSync('insert into people (name, age) values (?, ?)')
       try {
         for (const row of rows) add.executeSync(row)
       } finally {
         add.finalizeSync()
       }
     })
+    return (performance.now() - from).toFixed(1)
   },
   find(names) {
     const look = base.prepareSync('select id from people where name = ?')

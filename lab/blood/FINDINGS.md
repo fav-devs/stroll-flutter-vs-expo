@@ -1,24 +1,66 @@
 # What we met in Blood and Blood Native
 
-Blood 0.0.23, blood-native 0.2.1, Expo 58.1.5, React Native 0.88.2. Built on Linux; seen running on 2026-12-26 in an iOS 26.5 simulator on a very busy virtual Mac. **No real iPhone has run it yet**, so the numbers below only say something beside those of the other apps from the same machine. Lines marked *source* were read in the code of the package, not seen running. Changes made after that run are marked *not yet seen*.
+Blood 0.0.23, blood-native 0.2.1, Expo 58.1.5, React Native 0.88.2. Seen on 2026-12-26 on **one simulator** (iPhone 17 Pro, iOS 26.5, 60 Hz) on a busy virtual Mac. **No real iPhone has run it.** So the numbers only mean something beside those of the Swift app from the same machine.
 
-## In the simulator
+*Source* means: read in the code of the package, not seen running. *Not yet seen* means: changed after the last run on the Mac.
 
-- The app compiled the first time, and all 105 automatic tests ran to the end without a crash
-- **Liquid glass stayed glass** in the pictures of every glass test: moved, grown, faded out and in, taken away and put back, in a sheet, under a pushed screen. Both ways, `GlassView` from expo-glass-effect and SwiftUI's `glassEffect`
-- Real views, one per square, moved by Blood: about 60 frames a second at 100 and 400, 58 at 1000, 39 at 2500. Swift kept 60 at 2500
+## Is it good enough?
 
-## Costs that matter
+As far as one simulator can tell. How it feels under a finger, the camera, 120 Hz, heat and battery were not tested.
 
-| What | Seen in the simulator | Where it comes from |
+| Kind of app | Answer | Why |
 | --- | --- | --- |
-| **Big texts are slow to hand to Blood, and everything stops meanwhile.** | A 5 MB answer: 693 ms until Blood had the text, 14 ms in Swift. Reading a 10 MB file: 1746 ms, 2 ms in Swift. A 667 ms freeze in net.smooth, seen on both threads | Blood Native, `src/wire.ts` (*source*). `Writer.str` calls `encodeUtf8`, which pushes every byte by itself into an ordinary JavaScript array; then `Writer.word` packs them four at a time. It runs in Hermes, on the thread that also runs Blood. In a trial of the same loops in the Hermes command line, `encodeUtf8` was about 70% of it. It is not base64, and JSON quoting is a small part. The app itself was not profiled |
-| The same on the way out | Writing 10 MB: about 480 ms, 6 ms in Swift. Sending 5 MB: about 215 ms, 25 ms in Swift | `decodeUtf8` in the same file looks at every byte first, then decodes (*source*) |
-| Parsing is not the problem | About 15 ms for the 5 MB in Blood's `std.json`, about 150 ms for `JSONDecoder` in Swift | |
-| **No canvas.** One big react-native-svg drawing is far slower than real views | 1000 squares: 16 frames in the test. 2500: none | Every new path text is parsed again on the main thread and the whole layer drawn again with CoreGraphics (*source*: `RNSVGPath.updateProps`, `drawRect`) |
-| 200 numbers that change every frame | 19 frames a second on the main thread, longest 101 ms. Blood's thread kept 60. 200 `UILabel`s in Swift: 59, longest 36 ms | React Native draws each changed text again in `RCTParagraphComponentView` (*source*). Only the text changes; nothing cheaper was found |
+| Lists, forms, settings, tabs, ordinary screens | **Mostly yes** | The controls are the system's own. Lists scrolled at 60 frames a second without blank rows. Two things to check first: the start of a push stutters, and a bar that moves with the keyboard needs a workaround |
+| Liquid glass and custom motion | **Yes** | Glass stayed glass in every picture: moved, grown, faded to nothing and back, mounted inside a fade, in a sheet of our own. Springs, card transitions and interrupted motion held 60. The glass comes from Expo packages, not from Blood Native |
+| Heavy computing | **Yes, with care** | As fast as Swift or faster in our four tests. But it runs on the thread that also draws your motion, so long work stops it |
+| Big answers, big files, offline data | **Not yet** | Every text is copied byte by byte in JavaScript. 5 MB stops the app's motion for more than half a second |
+| Drawing, charts with thousands of parts, games | **No** | There is no canvas. About 1000 moving views are fine, 2500 are not |
+| Camera and video | **Not known** | Playing a video works. The simulator has no camera |
+| An app that must look like the newest iOS everywhere | **Partly** | SwiftUI views can be used by name, but you have to know their inner names. The zoom transition, symbols in the navigation bar and your own sheet stops are missing from Blood Native itself |
 
-There is no way in 0.2.1 to hand over bytes. `v.fetch` and every service give a text. Handing a long answer over in pieces of 64 KB, one a frame, needs about 15 lines of JavaScript and spreads the cost out instead of removing it: `net.smooth@pieces`, *not yet seen* on iOS.
+It is also young: version 0.2.1. Several things here fail without a message, and you find out only on a phone.
+
+## Numbers
+
+Five rounds, middle value. Tests that ran once are marked with ¹. *Low 1%* is the frame rate of the slowest hundredth of the frames.
+
+| Test | Blood Native | Swift |
+| --- | --- | --- |
+| Glass that moves, scrolls, merges; springs; card transitions; blur; shadows; masks | 60 fps | 60 fps |
+| 36 glasses over a moving page | 56 fps | 56 fps |
+| 1000 moving views | 58 fps, low 1% 23 | 60 fps, low 1% 60 |
+| 2500 moving views | 40 fps, low 1% 13 | 60 fps, low 1% 60 |
+| 3000 particles (one SVG drawing) | 22 fps | 60 fps |
+| 1000 squares as one SVG drawing | 8 fps | not done |
+| 200 numbers that change every frame | 20 fps | 54 fps |
+| Longest stop in a system push or pop | 98 ms | 17 ms, **but not measured the same way**, see below |
+| 5 MB answer: until the text is there | 624 ms | 11 ms |
+| 5 MB answer: parsing it | 15 ms | 157 ms |
+| Longest stop while that happens | 633 ms | 17 ms |
+| The same in pieces of 64 KB | 33 ms | not done |
+| Sending 5 MB | 219 ms | 20 ms |
+| 10 MB file: write, read | 417 ms, 1528 ms | 7 ms, 2 ms |
+| 500 small values: write, read | 33 ms, 107 ms | 145 ms, 0.9 ms |
+| Database: insert 5000 rows | 112 ms | 7 ms |
+| Database: 200 look-ups, one sum | 5.9 ms, 0.4 ms | 7.5 ms, 0.4 ms |
+| 100 pictures a second time ¹ | 255 ms | 29 ms |
+| Primes, sorting, matrix, text | 5.8, 13.5, 4.5, 3.8 ms | 7.2, 16.6, 5.9, 15.0 ms |
+| One call from Blood to native and back | 19 µs | 0.03 µs |
+| Start (very uneven) | 2.9 s | 2.0 s |
+| Memory at the end ¹ | 483 MB | 435 MB |
+| App size ¹ | 61 MB | 3 MB |
+
+Of the tests, 63 passed and 51 are for the eye. The keyboard test failed, four camera tests were left out, and the zoom transition is not possible. No round crashed.
+
+## Where the time goes
+
+- **Big texts.** Blood Native, `src/wire.ts` (*source*). `Writer.str` calls `encodeUtf8`, which pushes every byte by itself into an ordinary JavaScript array. `Writer.word` then packs them four at a time. It runs in Hermes, on the thread that also runs Blood. In a trial of the same loops in the Hermes command line, `encodeUtf8` was about 70% of it. It is not base64, and JSON quoting is a small part. The app itself was not profiled. The way out goes through `decodeUtf8`, which looks at every byte before it decodes. There is no way in 0.2.1 to hand over bytes. A service of about 15 lines of JavaScript that hands over 64 KB a frame removes most of the stop, not the work
+- **Reading 500 small values.** Each is a call of its own, and Blood draws again for each answer (*source*)
+- **Push and pop.** The long frame is always the one in which a push or pop starts. Blood's own thread was never late. On the main thread, React Native first mounts the new page in one go (`RCTPerformMountInstructions`). In a later turn react-native-screens changes the list of controllers twice: `setViewControllers:animated:NO`, then `pushViewController:` or `popViewController` (`RNSScreenStackView setPushViewControllers:`). For a pop it also takes a picture of the leaving page (`addSnapshotToView`). None of this is Blood Native's own code (*source*). Which part costs how much is not known: that needs Instruments. The Swift test calls the push before its clock starts, leaves out the first 300 ms after each push and pop, and pushes the same page again each time. So its 17 ms does not show that Swift has no such stop
+- **Database.** Until now our test also stored one column more than the Swift and Expo apps did. That is our test's doing, and it is the same now. The rows go to JavaScript as JSON, and there every row is an `executeSync` of its own, with one call into native code (*source*: `SQLiteStatement.ts`). Swift calls SQLite directly. The test now also notes how long expo-sqlite itself had the rows. *Not yet seen*
+- **Pictures a second time.** Our test's doing. expo-image keeps pictures only on disk unless told otherwise (`cachePolicy = .disk` in `ImageView.swift`), so each was read and decoded again. Swift and Expo kept them in memory. It is `memory-disk` now. *Not yet seen*
+- **SVG.** react-native-svg parses each new path text again on the main thread and draws the whole layer again with CoreGraphics (*source*: `RNSVGPath.updateProps`, `drawRect`)
+- **Changing text.** React Native draws each changed text again in `RCTParagraphComponentView` on the main thread (*source*). Only the text changes in our test; nothing cheaper was found
 
 **Skia by name does not work as a canvas.** `@shopify/react-native-skia` 2.14.0 has a view, `SkiaPictureView`, but its picture is not a prop: it is made in JavaScript and set with `SkiaViewApi.setJsiProperty` (*source*). Blood can only draw the empty view. It would take a drawing layer in JavaScript, and Skia also wants Reanimated and Worklets installed. Not tried.
 
@@ -26,6 +68,7 @@ There is no way in 0.2.1 to hand over bytes. `v.fetch` and every service give a 
 
 | What | How to see it |
 | --- | --- |
+| **The keyboard goes away again as soon as the bar around the field moves.** The focus command works, and UIKit starts to show the keyboard. Blood then lifts the bar with `move_y`. A view with a background but no transform has its children beside it on iOS, not inside it. With the first transform, or an opacity below 1, React Native moves them inside: it removes the text field from the page and puts it back (*source*: `ViewShadowNode.cpp`, `formsStackingContext`; `sliceChildShadowNodeViewPairs.cpp`; `Differentiator.cpp`). A removed field loses the focus. It is React Native's rule, but React's `Animated.View` guards against it with `collapsable: false`, and Blood Native only does so for some of its own views, such as what can be pressed or dragged, not for `move_y`, `scale` or `opacity`. **Workaround:** `v.set_bool(v.parent(), native.K_COLLAPSABLE, false)` inside the moving view. *Not yet seen* | `ui.keyboard`: failed in the last run |
 | **Blood does not know when a drawing is on the screen.** It goes on while the main thread stands still, and there is no event for "this is mounted". In the first run several pictures showed the page before. This lab now asks a small Swift module, which waits for the drawing's marker and for regular frames | `modules/lab-frames/ios/Stage.swift` |
 | **A SwiftUI container by name shows nothing if its children are not in the slot it looks for**, and nothing warns. `SectionView` wants its rows in a `SlotView` named `content`: React's `<Section>` adds it, a name does not | `ui.list` in the first run: titles, no rows |
 | **A web view by name never loads** until `onShouldStartLoadWithRequest` is answered, also for a page given as text. The `<WebView>` of React answers it for you | `gpu.shader` in the first run: nothing for 15 s |

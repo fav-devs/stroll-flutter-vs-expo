@@ -96,7 +96,7 @@ pub fn store_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
                 if i > 0 { rows.push_byte(',') }
                 let age = 18 + dice.next() % 60
                 s.lab.n += age.to_i64()
-                rows.push_str("[${i + 1},\"name $i\",$age,${(dice.next() % 1000).to_f64() / 10.0}]")
+                rows.push_str("[\"name $i\",$age]")
             }
             rows.push_str("]]")
             s.lab.text = rows.into_str_lossy()
@@ -166,7 +166,11 @@ pub fn store_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cm
         return
     }
     match s.lab.phase {
-        4 | 11 => s.lapped(mut cmds)
+        4 => s.lapped(mut cmds)
+        11 => {
+            s.lapped(mut cmds)
+            s.note("expo-sqlite itself had the rows for $body ms of insert_ms")
+        }
         5 => {
             s.lapped(mut cmds)
             if body != s.lab.text { s.fail("The file came back different, ${body.len()} bytes") }

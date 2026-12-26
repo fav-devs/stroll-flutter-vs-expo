@@ -275,6 +275,13 @@ test "a phone that can't tell what is on the screen goes on by the clock" {
     assert t.app.state.lab.shot == "show"
 }
 
+test "the bar that lifts the field keeps its own native view" {
+    let t = planned("\"ui.keyboard\"")
+    until(mut t, "seen")
+    assert t.prop("all/body/bottom", "collapsable") == "false"
+    assert std.text.join(t.screen.commands, "; ").ends_with(" focus []")
+}
+
 test "the rows of a list are in the slot that SwiftUI shows" {
     let t = planned("\"ui.list\"")
     until(mut t, "settled")

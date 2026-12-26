@@ -9,6 +9,7 @@ final class Stage: NSObject {
   /// The newest drawing that is mounted.
   var page: Double = 0
   private var keyboard: CGRect?
+  private var keyboardsAsked = 0
   private var waits: [Wait] = []
   private var link: CADisplayLink?
   private var last: CFTimeInterval = 0
@@ -32,9 +33,12 @@ final class Stage: NSObject {
   override private init() {
     super.init()
     let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(keyboardAsked), name: UIResponder.keyboardWillShowNotification, object: nil)
     center.addObserver(self, selector: #selector(keyboardCame(_:)), name: UIResponder.keyboardDidShowNotification, object: nil)
     center.addObserver(self, selector: #selector(keyboardLeft), name: UIResponder.keyboardDidHideNotification, object: nil)
   }
+
+  @objc private func keyboardAsked() { keyboardsAsked += 1 }
 
   @objc private func keyboardCame(_ note: Notification) {
     keyboard = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
@@ -83,7 +87,11 @@ final class Stage: NSObject {
   private func missing(_ what: String) -> String {
     switch what {
     case "keyboard":
-      guard keyboard != nil else { return "the keyboard did not come up" }
+      guard keyboard != nil else {
+        return keyboardsAsked == 0
+          ? "the keyboard did not come up: no field took the focus"
+          : "the keyboard was on its way \(keyboardsAsked) times and went again, and \(focused() == nil ? "no field has" : "a field still has") the focus"
+      }
       guard let top = keyboardTop() else { return "UIKit reports a keyboard, but it is not on the screen (is a hardware keyboard connected?)" }
       guard let field = focused() else { return "the keyboard is up, but no field has the focus" }
       return "the keyboard starts at \(Int(top)) and the field ends at \(Int(field.maxY)): it is covered"

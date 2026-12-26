@@ -32,7 +32,7 @@ enum ShareTests {
     /// A grid, a detail page above it, and one image view that belongs to both.
     @MainActor
     private final class HeroScene {
-        let hero = UIImageView(image: Pictures.tile(4, side: 390))
+        let hero = UIImageView(image: image)
         let detail = UIView()
         let from: CGRect
         let to: CGRect
@@ -200,11 +200,11 @@ enum ShareTests {
         return (nav, first)
     }
 
-    private static func detail(_ c: Ctx) -> UIViewController {
+    private static func detail(_ c: Ctx, _ image: UIImage = Pictures.tile(4, side: 390)) -> UIViewController {
         let next = UIViewController()
         next.title = "Second"
         next.view.backgroundColor = .systemBackground
-        let picture = UIImageView(image: Pictures.tile(4, side: 390))
+        let picture = UIImageView(image: image)
         picture.contentMode = .scaleAspectFill
         picture.clipsToBounds = true
         picture.frame = CGRect(x: 0, y: 0, width: c.size.width, height: c.size.width)
@@ -233,15 +233,22 @@ enum ShareTests {
         c.note("UINavigationController. The motion runs in the render server, the frames are those of the main thread")
         let (nav, _) = navigation(c)
         await c.settle(0.6)
-        let next = detail(c)
-        for round in 0..<5 {
-            if c.dead { return }
-            nav.pushViewController(next, animated: true)
-            let halts = round == 0 ? [FrameClock.Halt(at: 0.12) { await stopped(c) }] : []
-            await c.motion(0.7, halts: halts) { _, _ in }
-            nav.popViewController(animated: true)
-            await c.watch(0.7)
+        // One clock over all rounds, with a new page each time: the frame in which a push begins counts too.
+        let image = Pictures.tile(4, side: 390)
+        var done = 0
+        await c.motion(8) { t, _ in
+            let due = min(10, Int(max(0, t - 0.5) / 0.7) + (t >= 0.5 ? 1 : 0))
+            guard due > done else { return }
+            done = due
+            if done % 2 == 1 { nav.pushViewController(detail(c, image), animated: true) } else { nav.popViewController(animated: true) }
         }
+        if c.dead { return }
+        nav.pushViewController(detail(c), animated: true)
+        try? await Task.sleep(nanoseconds: 120_000_000)
+        await stopped(c)
+        await c.settle(0.6)
+        nav.popViewController(animated: true)
+        await c.settle(0.6)
     }
 
     /// Stops the whole window for the picture of a transition that can't be paused.
