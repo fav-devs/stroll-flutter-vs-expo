@@ -15,14 +15,15 @@ const json = (file, other) => { try { return JSON.parse(fs.readFileSync(file, 'u
 /** Every run below these folders, with what the collector saved beside it. */
 export function collect(places, skip) {
   const runs = [], problems = [], seen = new Set()
-  const visit = (p) => {
+  // Names go into the report, so they start at the folder that was given and never show the rest of the disk.
+  const visit = (p, top) => {
     p = path.resolve(p); if (p === skip || seen.has(p)) return; seen.add(p)
     const s = fs.statSync(p, { throwIfNoEntry: false }); if (!s) { problems.push({ run: p, level: 'error', text: 'There is no such file or folder.' }); return }
-    if (s.isDirectory()) { for (const f of fs.readdirSync(p).sort()) if (f !== 'shots' && f !== 'node_modules' && !f.startsWith('.')) visit(path.join(p, f)); built(p); return }
+    if (s.isDirectory()) { for (const f of fs.readdirSync(p).sort()) if (f !== 'shots' && f !== 'node_modules' && !f.startsWith('.')) visit(path.join(p, f), top); built(p); return }
     if (!p.endsWith('.json') || ['host.json', 'runner.json', 'summary.json', 'runs.json', 'build.json'].includes(path.basename(p))) return
-    let data; try { data = JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e) { problems.push({ run: p, level: 'error', text: `This is not JSON: ${e.message}` }); return }
+    let data; try { data = JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e) { problems.push({ run: path.relative(top, p), level: 'error', text: `This is not JSON: ${e.message}` }); return }
     const dir = path.dirname(p), mine = path.basename(p) === 'run.json'
-    for (const d of Array.isArray(data) ? data : [data]) runs.push({ data: d, name: path.relative(process.cwd(), p), dir: mine ? dir : null, extra: mine ? { ...json(path.join(dir, 'host.json'), {}), marks: lines(path.join(dir, 'marks.jsonl')), runner: json(path.join(dir, 'runner.json'), []) } : undefined })
+    for (const d of Array.isArray(data) ? data : [data]) runs.push({ data: d, name: path.relative(top, p), dir: mine ? dir : null, extra: mine ? { ...json(path.join(dir, 'host.json'), {}), marks: lines(path.join(dir, 'marks.jsonl')), runner: json(path.join(dir, 'runner.json'), []) } : undefined })
   }
   /** build.json beside the results: {app, build_s, size_kb}, written by lab/ci/lab.sh. */
   const built = (dir) => {
@@ -30,7 +31,7 @@ export function collect(places, skip) {
     const add = (id, key, v, notes) => { if (v > 0 && !run.extra.runner.some((t) => t.id === id)) run.extra.runner.push({ id, status: 'pass', how: 'none', reason: '', notes, metrics: { [key]: v } }) }
     add('life.build', 's', b.build_s, 'Measured by the build script'); add('life.size', 'mb', b.size_kb / 1024, 'The app folder as it is installed')
   }
-  places.forEach(visit)
+  places.forEach((p) => visit(p, path.dirname(path.resolve(p))))
   return { runs, problems }
 }
 
