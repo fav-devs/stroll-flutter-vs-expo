@@ -1,0 +1,11 @@
+load 141.7 after waiting 402 s
+load 79.7 after waiting 120 s
+load 45.6 after waiting 120 s
+load 25.9 after waiting 121 s
+load 12.4 after waiting 121 s
+load 13.3 after waiting 121 s
+load 9.4 after waiting 121 s
+load 11.5 after waiting 121 s
+starts [6157.4, 4247.6, 3510.8, 2728.7, 1972.4, 2353.3, 3072.9] menu {'cpu_s': 3.11, 'rss_mb': 510.5, 'procs': 1}
+done True, 118 tests with a result, opened again 0 times, 581 s
+restart check ['store.keep']
