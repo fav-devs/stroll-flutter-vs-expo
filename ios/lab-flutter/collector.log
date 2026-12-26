@@ -2,15 +2,15 @@ The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stro
   On this computer or a simulator:  http://127.0.0.1:8790
   Type this into the app on a phone: http://192.168.64.4:8790
 For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
-hello from flutter (flutter-20261226-073653-49d8), 5515.2 ms after launch
-hello from flutter (flutter-20261226-073911-af99), 6157.4 ms after launch
-hello from flutter (flutter-20261226-074121-1edf), 4247.6 ms after launch
-hello from flutter (flutter-20261226-074330-d9d2), 3510.8 ms after launch
-hello from flutter (flutter-20261226-074537-1658), 2728.7 ms after launch
-hello from flutter (flutter-20261226-074743-fe74), 1972.4 ms after launch
-hello from flutter (flutter-20261226-074950-dcc1), 2353.3 ms after launch
-hello from flutter (flutter-20261226-075159-869e), 3072.9 ms after launch
-hello from flutter (flutter-20261226-075210-a477), 2620.3 ms after launch
+hello from flutter (flutter-20261226-082133-3bfe), 6574.8 ms after launch
+hello from flutter (flutter-20261226-082220-651d), 2605.1 ms after launch
+hello from flutter (flutter-20261226-082240-67bd), 1873.1 ms after launch
+hello from flutter (flutter-20261226-082348-aa33), 3325.4 ms after launch
+hello from flutter (flutter-20261226-082537-39d7), 12274.5 ms after launch
+hello from flutter (flutter-20261226-082700-8d1a), 15167.4 ms after launch
+hello from flutter (flutter-20261226-082840-d297), 10479.3 ms after launch
+hello from flutter (flutter-20261226-082856-2e54), 2702.9 ms after launch
+hello from flutter (flutter-20261226-082907-ce9c), 2523.5 ms after launch
 flutter: ui.buttons look (1)
 flutter: ui.toggles look (2)
 flutter: ui.segmented look (3)
@@ -20,16 +20,52 @@ flutter: ui.keyboard look (6)
 flutter: ui.search look (7)
 flutter: ui.date look (8)
 flutter: ui.picker look (9)
-flutter says: ui.menu: 'package:cupertino_native_better/components/popup_menu_button.dart': Failed assertion: line 273 pos 10: 'onSelected != null || onPathSelected != null': CNPopupMenuButton needs onSelected or onPathSelected.
+flutter says: ui.menu: widgets library: CNPopupMenuButton has a CNPopupMenuSubmenu but no onPathSelected: onSelected only reports the index of the submenu, not which of its items was selected.
 #0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
-#1      
+#1      _AssertionError._throwNew (dart:core
 flutter: ui.menu fail (10)
 flutter: ui.alert look (11)
-flutter: ui.alert@drawn look (12)
+flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter: ui.alert@drawn fail (12)
 flutter: ui.actions look (13)
-flutter: ui.actions@drawn look (14)
+flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._glob
+flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._glob
+flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._glob
+flutter: ui.actions@drawn fail (14)
 flutter: ui.sheet look (15)
-flutter: ui.sheet@drawn look (16)
+flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
+#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
+#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
+#2      ModalHideMixin._global
+flutter: ui.sheet@drawn fail (16)
 flutter: ui.popover look (17)
 flutter: ui.tabs look (18)
 flutter: ui.tabs@drawn look (19)
@@ -174,7 +210,7 @@ flutter: system.place skip (148)
 flutter: system.away skip (149)
 flutter: system.sensor skip (150)
 flutter: system.voice skip (151)
-flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-075210-a477/run.json
-hello from flutter (flutter-20261226-080158-9ade), 3363.8 ms after launch
+flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-082907-ce9c/run.json
+hello from flutter (flutter-20261226-083937-7f3b), 4278.5 ms after launch
 flutter: store.keep pass (1)
-flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-080158-9ade/run.json
+flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-083937-7f3b/run.json

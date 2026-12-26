@@ -1,0 +1,26 @@
+[
+ {
+  "id": "life.start",
+  "status": "pass",
+  "samples": {
+   "ms": [
+    2605.1,
+    1873.1,
+    3325.4,
+    12274.5,
+    15167.4,
+    10479.3,
+    2702.9
+   ]
+  },
+  "metrics": {}
+ },
+ {
+  "id": "life.memory",
+  "status": "pass",
+  "metrics": {
+   "menu_mb": 513,
+   "end_mb": 524.2
+  }
+ }
+]
