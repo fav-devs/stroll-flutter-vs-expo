@@ -2,15 +2,15 @@ The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stro
   On this computer or a simulator:  http://127.0.0.1:8790
   Type this into the app on a phone: http://192.168.64.4:8790
 For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
-hello from flutter (flutter-20261226-082133-3bfe), 6574.8 ms after launch
-hello from flutter (flutter-20261226-082220-651d), 2605.1 ms after launch
-hello from flutter (flutter-20261226-082240-67bd), 1873.1 ms after launch
-hello from flutter (flutter-20261226-082348-aa33), 3325.4 ms after launch
-hello from flutter (flutter-20261226-082537-39d7), 12274.5 ms after launch
-hello from flutter (flutter-20261226-082700-8d1a), 15167.4 ms after launch
-hello from flutter (flutter-20261226-082840-d297), 10479.3 ms after launch
-hello from flutter (flutter-20261226-082856-2e54), 2702.9 ms after launch
-hello from flutter (flutter-20261226-082907-ce9c), 2523.5 ms after launch
+hello from flutter (flutter-20261226-100341-ad55), 6939.2 ms after launch
+hello from flutter (flutter-20261226-100418-ceea), 3184.2 ms after launch
+hello from flutter (flutter-20261226-100552-e72e), 19899.7 ms after launch
+hello from flutter (flutter-20261226-100709-be53), 6780.5 ms after launch
+hello from flutter (flutter-20261226-100827-0740), 6847.6 ms after launch
+hello from flutter (flutter-20261226-100933-d308), 2684.7 ms after launch
+hello from flutter (flutter-20261226-100943-ad8e), 2253.9 ms after launch
+hello from flutter (flutter-20261226-101051-8a24), 3338 ms after launch
+hello from flutter (flutter-20261226-101102-9a41), 3346.5 ms after launch
 flutter: ui.buttons look (1)
 flutter: ui.toggles look (2)
 flutter: ui.segmented look (3)
@@ -20,52 +20,13 @@ flutter: ui.keyboard look (6)
 flutter: ui.search look (7)
 flutter: ui.date look (8)
 flutter: ui.picker look (9)
-flutter says: ui.menu: widgets library: CNPopupMenuButton has a CNPopupMenuSubmenu but no onPathSelected: onSelected only reports the index of the submenu, not which of its items was selected.
-#0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
-#1      _AssertionError._throwNew (dart:core
-flutter: ui.menu fail (10)
+flutter: ui.menu look (10)
 flutter: ui.alert look (11)
-flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter says: ui.alert@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter: ui.alert@drawn fail (12)
+flutter: ui.alert@drawn look (12)
 flutter: ui.actions look (13)
-flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._glob
-flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._glob
-flutter says: ui.actions@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._glob
-flutter: ui.actions@drawn fail (14)
+flutter: ui.actions@drawn look (14)
 flutter: ui.sheet look (15)
-flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter says: ui.sheet@drawn: scheduler library: Cannot get renderObject of inactive element.
-#0      Element.findRenderObject.<anonymous closure> (package:flutter/src/widgets/framework.dart:4917:9)
-#1      Element.findRenderObject (package:flutter/src/widgets/framework.dart:4930:6)
-#2      ModalHideMixin._global
-flutter: ui.sheet@drawn fail (16)
+flutter: ui.sheet@drawn look (16)
 flutter: ui.popover look (17)
 flutter: ui.tabs look (18)
 flutter: ui.tabs@drawn look (19)
@@ -115,26 +76,29 @@ flutter: glass.mount-faded@veneer look (62)
 flutter: glass.remount look (63)
 flutter: glass.remount@better look (64)
 flutter: glass.remount@veneer look (65)
-flutter: glass.screen look (66)
-flutter: glass.screen@better look (67)
-flutter: glass.screen@veneer look (68)
-flutter: glass.sheet look (69)
-flutter: glass.sheet@better look (70)
-flutter: glass.sheet@veneer look (71)
-flutter: glass.scroll pass (72)
-flutter: glass.scroll@better pass (73)
-flutter: glass.scroll@veneer pass (74)
-flutter: glass.clip look (75)
-flutter: glass.clip@better look (76)
-flutter: glass.clip@veneer look (77)
-flutter: glass.merge look (78)
-flutter: glass.morph look (79)
-flutter: glass.touch skip (80)
-flutter: glass.many pass (81)
-flutter: glass.many@better pass (82)
-flutter: glass.many@veneer pass (83)
-flutter: glass.dark look (84)
-flutter: share.hero pass (85)
+flutter: glass.remount@left look (66)
+flutter: glass.remount@left-better look (67)
+flutter: glass.remount@left-veneer look (68)
+flutter: glass.screen look (69)
+flutter: glass.screen@better look (70)
+flutter: glass.screen@veneer look (71)
+flutter: glass.sheet look (72)
+flutter: glass.sheet@better look (73)
+flutter: glass.sheet@veneer look (74)
+flutter: glass.scroll pass (75)
+flutter: glass.scroll@better pass (76)
+flutter: glass.scroll@veneer pass (77)
+flutter: glass.clip look (78)
+flutter: glass.clip@better look (79)
+flutter: glass.clip@veneer look (80)
+flutter: glass.merge look (81)
+flutter: glass.morph look (82)
+flutter: glass.touch skip (83)
+flutter: glass.many pass (84)
+flutter: glass.many@better pass (85)
+flutter: glass.many@veneer pass (86)
+flutter: glass.dark look (87)
+flutter: share.hero pass (88)
 flutter says: share.zoom: scheduler library: 'package:flutter/src/rendering/object.dart': Failed assertion: line 5730 pos 14: '!semantics.parentDataDirty': is not true.
 #0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
 #1      _AssertionError._throwNew (dart:core-patch/errors_patch.dart
@@ -144,73 +108,82 @@ flutter says: share.zoom: scheduler library: 'package:flutter/src/rendering/obje
 flutter says: share.zoom: scheduler library: 'package:flutter/src/rendering/object.dart': Failed assertion: line 5730 pos 14: '!semantics.parentDataDirty': is not true.
 #0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
 #1      _AssertionError._throwNew (dart:core-patch/errors_patch.dart
-flutter: share.zoom fail (86)
-flutter: share.push pass (87)
-flutter: share.many pass (88)
-flutter: share.interrupt pass (89)
-flutter: motion.views pass (90)
-flutter: motion.canvas pass (91)
-flutter: motion.springs pass (92)
-flutter: motion.list pass (93)
-flutter: motion.layout pass (94)
-flutter: motion.merge pass (95)
-flutter: motion.combine pass (96)
-flutter: motion.path pass (97)
-flutter: motion.busy pass (98)
-flutter: motion.text pass (99)
-flutter: motion.gesture skip (100)
-flutter: gpu.blur pass (101)
-flutter: gpu.shadow pass (102)
-flutter: gpu.mask pass (103)
-flutter: gpu.gradient pass (104)
-flutter: gpu.overdraw pass (105)
-flutter: gpu.shader pass (106)
-flutter: gpu.flip pass (107)
-flutter: gpu.particles pass (108)
-flutter: gpu.zoom pass (109)
-flutter: image.decode pass (110)
-flutter: image.grid pass (111)
-flutter: image.cache pass (112)
-flutter: image.formats pass (113)
-flutter: image.shrink look (114)
-flutter: image.bands look (115)
-flutter: image.color look (116)
-flutter: image.text look (117)
-flutter: image.fade look (118)
-flutter: camera.start skip (119)
-flutter: camera.over skip (120)
-flutter: camera.effect skip (121)
-flutter: camera.photo skip (122)
-flutter: camera.scan skip (123)
-flutter: net.small pass (124)
-flutter: net.many pass (125)
-flutter: net.big pass (126)
-flutter: net.smooth pass (127)
-flutter: net.up pass (128)
-flutter: net.stop pass (129)
-flutter: net.errors pass (130)
-flutter: net.socket pass (131)
-flutter: net.stream pass (132)
-flutter: store.keys pass (133)
-flutter: store.file pass (134)
-flutter: store.sql pass (135)
-flutter: store.secret pass (136)
-flutter: store.keep skip (137)
-flutter: work.primes pass (138)
-flutter: work.sort pass (139)
-flutter: work.matrix pass (140)
-flutter: work.text pass (141)
-flutter: work.bridge pass (142)
-flutter: work.away pass (143)
-flutter: system.clip pass (144)
-flutter: system.info pass (145)
-flutter: system.notify skip (146)
-flutter: system.face skip (147)
-flutter: system.place skip (148)
-flutter: system.away skip (149)
-flutter: system.sensor skip (150)
-flutter: system.voice skip (151)
-flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-082907-ce9c/run.json
-hello from flutter (flutter-20261226-083937-7f3b), 4278.5 ms after launch
+flutter: share.zoom look (89)
+flutter says: share.zoom: while its page closed: scheduler library: 'package:flutter/src/rendering/object.dart': Failed assertion: line 5730 pos 14: '!semantics.parentDataDirty': is not true.
+#0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
+#1      _AssertionError._throwNew (dart:core-
+flutter says: share.zoom: while its page closed: scheduler library: 'package:flutter/src/rendering/object.dart': Failed assertion: line 5730 pos 14: '!semantics.parentDataDirty': is not true.
+#0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
+#1      _AssertionError._throwNew (dart:core-
+flutter says: share.zoom: while its page closed: scheduler library: 'package:flutter/src/rendering/object.dart': Failed assertion: line 5730 pos 14: '!semantics.parentDataDirty': is not true.
+#0      _AssertionError._doThrowNew (dart:core-patch/errors_patch.dart:67:4)
+#1      _AssertionError._throwNew (dart:core-
+flutter: share.push pass (90)
+flutter: share.many pass (91)
+flutter: share.interrupt pass (92)
+flutter: motion.views pass (93)
+flutter: motion.canvas pass (94)
+flutter: motion.springs pass (95)
+flutter: motion.list pass (96)
+flutter: motion.layout pass (97)
+flutter: motion.merge pass (98)
+flutter: motion.combine pass (99)
+flutter: motion.path pass (100)
+flutter: motion.busy pass (101)
+flutter: motion.text pass (102)
+flutter: motion.gesture skip (103)
+flutter: gpu.blur pass (104)
+flutter: gpu.shadow pass (105)
+flutter: gpu.mask pass (106)
+flutter: gpu.gradient pass (107)
+flutter: gpu.overdraw pass (108)
+flutter: gpu.shader pass (109)
+flutter: gpu.flip pass (110)
+flutter: gpu.particles pass (111)
+flutter: gpu.zoom pass (112)
+flutter: image.decode pass (113)
+flutter: image.grid pass (114)
+flutter: image.cache pass (115)
+flutter: image.formats pass (116)
+flutter: image.shrink look (117)
+flutter: image.bands look (118)
+flutter: image.color look (119)
+flutter: image.text look (120)
+flutter: image.fade look (121)
+flutter: camera.start skip (122)
+flutter: camera.over skip (123)
+flutter: camera.effect skip (124)
+flutter: camera.photo skip (125)
+flutter: camera.scan skip (126)
+flutter: net.small pass (127)
+flutter: net.many pass (128)
+flutter: net.big pass (129)
+flutter: net.smooth pass (130)
+flutter: net.up pass (131)
+flutter: net.stop pass (132)
+flutter: net.errors pass (133)
+flutter: net.socket pass (134)
+flutter: net.stream pass (135)
+flutter: store.keys pass (136)
+flutter: store.file pass (137)
+flutter: store.sql pass (138)
+flutter: store.secret pass (139)
+flutter: store.keep skip (140)
+flutter: work.primes pass (141)
+flutter: work.sort pass (142)
+flutter: work.matrix pass (143)
+flutter: work.text pass (144)
+flutter: work.bridge pass (145)
+flutter: work.away pass (146)
+flutter: system.clip pass (147)
+flutter: system.info pass (148)
+flutter: system.notify skip (149)
+flutter: system.face skip (150)
+flutter: system.place skip (151)
+flutter: system.away skip (152)
+flutter: system.sensor skip (153)
+flutter: system.voice skip (154)
+flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-101102-9a41/run.json
+hello from flutter (flutter-20261226-102055-397c), 4503.2 ms after launch
 flutter: store.keep pass (1)
-flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-083937-7f3b/run.json
+flutter is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/flutter/flutter-20261226-102055-397c/run.json
