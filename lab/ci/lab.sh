@@ -24,18 +24,28 @@ r = sorted(all, key=lambda x: [int(n) for n in x["version"].split(".")])[-1]
 pros = [(int(d["name"].split()[1]), d["identifier"]) for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone 1") and d["name"].endswith("Pro") and d["name"].split()[1].isdigit()]
 print(r["identifier"], max(pros)[1])')
 echo "$runtime $kind" | tee -a "$OUT/versions.txt"
-phone=$(xcrun simctl create lab "$kind" "$runtime"); xcrun simctl bootstatus "$phone" -b > /dev/null
+phone=$(xcrun simctl create 'Lab phone' "$kind" "$runtime"); xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl install "$phone" "$built"
 xcrun simctl privacy "$phone" grant all "$id" 2>/dev/null || true
 node lab/collector/server.mjs --resume ${only:+--only "$only"} --shots simctl --phone "$phone" --pid-of "$(basename "$built")/" --out "$OUT/results" > "$OUT/collector.log" 2>&1 &
 server=$!; sleep 2
+xcrun simctl spawn "$phone" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+xcrun simctl spawn "$phone" defaults write com.apple.keyboard.preferences DidShowGestureKeyboardIntroduction -bool true
+xcrun simctl openurl "$phone" http://127.0.0.1:8790/page; sleep 40 # lets the new phone finish setting itself up
+xcrun simctl terminate "$phone" com.apple.mobilesafari
 cat > "$RUNNER_TEMP/drive.py" <<'PY'
 import json, subprocess, sys, time, urllib.request
 app, phone, bundle, out, only = sys.argv[1:6]
 def call(path, body=None):
     r = urllib.request.Request('http://127.0.0.1:8790' + path, None if body is None else json.dumps(body).encode(), {'Content-Type': 'application/json'})
-    return json.load(urllib.request.urlopen(r, timeout=20))
-def sim(*a): return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=120)
+    for left in range(6, -1, -1):
+        try: return json.load(urllib.request.urlopen(r, timeout=30))
+        except Exception as e:
+            if not left: raise
+            say(f'{path}: {e}, trying again'); time.sleep(4)
+def sim(*a):
+    try: return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired: say(f'simctl {a[0]} took over two minutes'); return subprocess.CompletedProcess(a, 1, '', 'timeout')
 def say(t): print(t, flush=True); open(out + '/runner.log', 'a').write(t + '\n')
 def me(): return call('/status')['apps'].get(app, {})
 def picture(name): sim('io', phone, 'screenshot', f'{out}/{name}.png')
@@ -76,6 +86,7 @@ picture('end')
 PY
 python3 "$RUNNER_TEMP/drive.py" "$app" "$phone" "$id" "$OUT" "$only" 2>&1 | tee "$OUT/drive.log"
 mkdir -p "$OUT/crashes"; cp ~/Library/Logs/DiagnosticReports/*.ips "$OUT/crashes/" 2>/dev/null; rmdir "$OUT/crashes" 2>/dev/null
+log show --last 60m --predicate "process == \"$name\" && messageType >= 16" --style compact 2>/dev/null | tail -60 | cut -c1-400 > "$OUT/errors.log"
 kill $server; wait $server 2>/dev/null
 cp "$OUT/build.json" "$OUT/results/$app/" 2>/dev/null
 node lab/engine/run.mjs "$OUT/results" --out "$OUT/report" 2>&1 | tail -40 | tee "$OUT/engine.log"
