@@ -1,0 +1,39 @@
+The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
+  On this computer or a simulator:  http://127.0.0.1:8790
+  Type this into the app on a phone: http://192.168.64.15:8790
+For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
+hello from swift (swift-20261226-063730-2b19), 4078.9 ms after launch
+hello from swift (swift-20261226-063742-a273), 1772 ms after launch
+hello from swift (swift-20261226-063746-347c), 1509.6 ms after launch
+hello from swift (swift-20261226-063751-4909), 1611.9 ms after launch
+hello from swift (swift-20261226-063755-82b9), 1620.1 ms after launch
+hello from swift (swift-20261226-063800-d18f), 1503.4 ms after launch
+hello from swift (swift-20261226-063809-cfaf), 1501.4 ms after launch
+swift: ui.buttons look (1)
+swift: ui.toggles look (2)
+swift: ui.segmented look (3)
+swift: ui.progress look (4)
+swift: ui.fields look (5)
+swift: ui.keyboard fail (6)
+swift: ui.search look (7)
+swift: ui.date look (8)
+swift: ui.picker look (9)
+swift: ui.menu look (10)
+swift: ui.alert look (11)
+swift: ui.actions look (12)
+swift: ui.sheet look (13)
+swift: ui.popover look (14)
+swift: ui.tabs look (15)
+swift: ui.nav look (16)
+swift: ui.list look (17)
+swift: ui.refresh look (18)
+swift: ui.color look (19)
+swift: ui.pages look (20)
+swift: ui.map look (21)
+swift: ui.web fail (22)
+no picture of swift ui.video show: Command failed: xcrun simctl io D82876D9-1568-4935-A1BB-E2A3CACA48E3 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-063809-cfaf/shots/ui.video.show.png
+swift: ui.video look (23)
+no picture of swift ui.symbols show: Command failed: xcrun simctl io D82876D9-1568-4935-A1BB-E2A3CACA48E3 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-063809-cfaf/shots/ui.symbols.show.png
+swift: ui.symbols look (24)
+swift: ui.dark look (25)
+swift: ui.type look (26)
