@@ -1,0 +1,2 @@
+{"t":1798279471406,"hello":true,"start_ms":1746}
+{"t":1798279832221,"shot_failed":"gpu.shader.middle","reason":"Command failed: xcrun simctl io E231D9CB-8172-4883-ADA3-87F5E4D16697 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/blood/blood-20261226-100431-27f5/shots/gpu.shader.middle.png"}
