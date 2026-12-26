@@ -1,4 +1,4 @@
-package ca.creatin.stroll
+package com.example.stroll
 
 import io.flutter.embedding.android.FlutterActivity
 
