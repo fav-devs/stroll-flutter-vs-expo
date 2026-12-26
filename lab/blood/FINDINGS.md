@@ -10,7 +10,7 @@ As far as one simulator can tell. How it feels under a finger, the camera, 120 H
 
 | Kind of app | Answer | Why |
 | --- | --- | --- |
-| Lists, forms, settings, tabs, ordinary screens | **Mostly yes** | The controls are the system's own. Lists scrolled at 60 frames a second without blank rows. Two things to check first: the start of a push stutters, and a bar that moves with the keyboard needs a workaround |
+| Lists, forms, settings, tabs, ordinary screens | **Mostly yes** | The controls are the system's own. Lists scrolled at 60 frames a second without blank rows. Two things to check first: the start of a push stutters a little more than in Swift, and a bar that moves with the keyboard needs a workaround |
 | Liquid glass and custom motion | **Yes** | Glass stayed glass in every picture: moved, grown, faded to nothing and back, mounted inside a fade, in a sheet of our own. Springs, card transitions and interrupted motion held 60. The glass comes from Expo packages, not from Blood Native |
 | Heavy computing | **Yes, with care** | As fast as Swift or faster in our four tests. But it runs on the thread that also draws your motion, so long work stops it |
 | Big answers, big files, offline data | **Not yet** | Every text is copied byte by byte in JavaScript. 5 MB stops the app's motion for more than half a second |
@@ -33,7 +33,7 @@ Five rounds, middle value. Tests that ran once are marked with ¹. *Low 1%* is t
 | 3000 particles (one SVG drawing) | 20 fps | 60 fps |
 | 1000 squares as one SVG drawing | 8 fps | not done |
 | 200 numbers that change every frame | 20 fps | 54 fps |
-| Longest stop in a system push or pop | 98 ms | 17 ms, **but not measured the same way**, see below |
+| Longest stop in a system push or pop | 73 ms | 50 ms |
 | 5 MB answer: until the text is there | 623 ms | 11 ms |
 | 5 MB answer: parsing it | 15 ms | 157 ms |
 | Longest stop while that happens | 600 ms | 17 ms |
@@ -56,7 +56,7 @@ Nothing failed and no round crashed. The camera tests were left out, and the zoo
 
 - **Big texts.** Blood Native, `src/wire.ts` (*source*). `Writer.str` calls `encodeUtf8`, which pushes every byte by itself into an ordinary JavaScript array. `Writer.word` then packs them four at a time. It runs in Hermes, on the thread that also runs Blood. In a trial of the same loops in the Hermes command line, `encodeUtf8` was about 70% of it. It is not base64, and JSON quoting is a small part. The app itself was not profiled. The way out goes through `decodeUtf8`, which looks at every byte before it decodes. There is no way in 0.2.1 to hand over bytes. A service of about 15 lines of JavaScript that hands over 64 KB a frame removes most of the stop, not the work
 - **Reading 500 small values.** Each is a call of its own, and Blood draws again for each answer (*source*)
-- **Push and pop.** The long frame is always the one in which a push or pop starts. Blood's own thread was never late. On the main thread, React Native first mounts the new page in one go (`RCTPerformMountInstructions`). In a later turn react-native-screens changes the list of controllers twice: `setViewControllers:animated:NO`, then `pushViewController:` or `popViewController` (`RNSScreenStackView setPushViewControllers:`). For a pop it also takes a picture of the leaving page (`addSnapshotToView`). None of this is Blood Native's own code (*source*). Which part costs how much is not known: that needs Instruments. The Swift test calls the push before its clock starts, leaves out the first 300 ms after each push and pop, and pushes the same page again each time. So its 17 ms does not show that Swift has no such stop
+- **Push and pop.** The long frame is always the one in which a push or pop starts. Blood's own thread was never late. On the main thread, React Native first mounts the new page in one go (`RCTPerformMountInstructions`). In a later turn react-native-screens changes the list of controllers twice: `setViewControllers:animated:NO`, then `pushViewController:` or `popViewController` (`RNSScreenStackView setPushViewControllers:`). For a pop it also takes a picture of the leaving page (`addSnapshotToView`). None of this is Blood Native's own code (*source*). Which part costs how much is not known: that needs Instruments. Plain Swift stops too, for 50 ms, and the Expo app for 140 ms. They ran on different shared Macs, so take the gaps roughly
 - **Database.** Until now our test also stored one column more than the Swift and Expo apps did. That is our test's doing, and it is the same now. The rows go to JavaScript as JSON, and there every row is an `executeSync` of its own, with one call into native code (*source*: `SQLiteStatement.ts`). Swift calls SQLite directly. The test also notes how long expo-sqlite itself had the rows: about half of the time
 - **Pictures a second time.** Our test's doing. expo-image keeps pictures only on disk unless told otherwise (`cachePolicy = .disk` in `ImageView.swift`), so each was read and decoded again. Swift and Expo kept them in memory. It is `memory-disk` now, which brought it from 255 to 193 ms
 - **SVG.** react-native-svg parses each new path text again on the main thread and draws the whole layer again with CoreGraphics (*source*: `RNSVGPath.updateProps`, `drawRect`)
