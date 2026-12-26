@@ -505,6 +505,7 @@ final Tests uiTests = {
                 child: CNPopupMenuButton(
                   buttonLabel: 'Options',
                   items: items,
+                  onSelected: (_) {},
                   buttonStyle: CNButtonStyle.glass,
                   height: 44,
                 ),
