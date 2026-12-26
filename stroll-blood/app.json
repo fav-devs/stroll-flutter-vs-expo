@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Stroll · Blood",
+    "slug": "stroll-blood",
+    "version": "1.0.0",
+    "scheme": "strollblood",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.example.strollblood",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.strollblood",
+      "adaptiveIcon": {
+        "backgroundColor": "#FBE9EB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "blood-native",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#FFFFFF"
+        }
+      ]
+    ]
+  }
+}

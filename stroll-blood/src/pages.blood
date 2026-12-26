@@ -1,0 +1,301 @@
+/// The four pages, the shop's stock and the tab bar.
+namespace app
+
+priv fn page(mut v: native.View<Msg>, s: State, t: i64, key: str, i: u64, body: |mut native.View<Msg>| -> ()) {
+    let w = s.pages[i].at(t)
+    if w > 0.01 { v.col(key, native.Style { opacity: c01(w), z: 0.0, ..full(s) }) { v => body(mut v) } }
+}
+
+priv fn heading(mut v: native.View<Msg>, text: str, y: f32) { say(mut v, "heading", text, .Heavy, 34.0, native.Style { letter_spacing: -1.5, ..area(23.0, y, 260.0, 41.0) }) }
+
+// A gradient's first colour is also painted behind it, so fades start at the clear end.
+
+// ───────── map
+
+pub fn map_page(mut v: native.View<Msg>, s: State, t: i64) {
+    let w = c01(s.pages[0].at(t))
+    page(mut v, s, t, "map", 0) { v =>
+        v.col("land", native.Style { move_x: s.pan_x.at(t), move_y: s.pan_y.at(t), scale: 1.0 + (1.0 - w) * 0.05, ..area(-170.0, -150.0, 730.0, 1160.0) }) { v =>
+            picture(mut v, "streets", MAP, area(0.0, 0.0, 730.0, 1160.0), Look { bare: true })
+            for i in 0..11 {
+                // the drawing's numbers are for the middle of the baseline
+                let r = LABELS[i].turn * PI / 180.0
+                let x = LABELS[i].x + 170.0 + 3.6 * std.f32.sin(r)
+                let y = LABELS[i].y + 150.0 - 3.6 * std.f32.cos(r)
+                say(mut v, "label$i", LABELS[i].text, .Medium, 10.0, native.Style { color: native.rgb(0xA3A3AD), letter_spacing: 0.7, text_align: .Center, rotate: LABELS[i].turn, ..area(x - 60.0, y - 6.0, 120.0, 12.0) })
+            }
+            picture(mut v, "boathouse", BOATHOUSE, area(400.0, 314.0, 54.0, 54.0), Look {})
+            picture(mut v, "bandstand", BANDSTAND, area(424.0, 552.0, 54.0, 54.0), Look {})
+            picture(mut v, "cart", CART, area(542.0, 620.0, 48.0, 48.0), Look {})
+        }
+        v.space("sky", native.Style { background: native.rgb(0xF6F6F9).fade(0.0), gradient_to: native.rgb(0xF6F6F9).fade(0.95), gradient_angle: 0.0, ..area(0.0, 0.0, 402.0, 130.0) })
+        v.space("ground", native.Style { background: PAGE.fade(0.0), gradient_to: PAGE.fade(0.9), ..area(0.0, s.high - 170.0, 402.0, 170.0) })
+    }
+    if w > 0.01 { frost(mut v, "mapfrost", s, 1.0 - w) }
+}
+
+pub fn map_controls(mut v: native.View<Msg>, s: State, t: i64) {
+    let w = c01(s.pages[0].at(t))
+    if w < 0.01 { return }
+    let on = lerp(if s.free { 0.0 } else { 1.0 }, if s.free { 1.0 } else { 0.0 }, run(t, s.free_at, 260.0))
+    let wave = lap(t, 2200)
+    let drop = (w - 1.0) * 130.0
+    tap(mut v, "free", "I’m free", .Free, 0.94, native.Style { move_y: drop, padding_bottom: 4.0, radius: 30.0, background: native.rgb(0xCFD4C7).mix(native.rgb(0x9CC626), on), ..area(16.0, 62.0, 172.0, 51.0) }) { v =>
+        v.col("face", native.Style { width: 172.0, height: 47.0, radius: 30.0, overflow: .Hidden, background: native.rgb(0xDCDCE2).mix(LIME, on) }) { v =>
+            v.space("wave", native.Style { radius: 130.0, background: native.WHITE, opacity: 0.28 * (1.0 - wave) * on, scale: std.f32.max(0.001, wave), ..area(18.0, -106.0, 260.0, 260.0) })
+            say(mut v, "text", if s.free { "I’m free" } else { "I’m busy" }, .Semi, 17.0, native.Style { color: native.rgb(0x2B3510), letter_spacing: -0.3, ..area(22.0, 12.0, 90.0, 21.0) })
+            v.col("you", area(125.0, 0.0, 47.0, 47.0)) { v => myself(mut v, s, t, 47.0, 1.0) }
+            v.svg("shine", native.Svg { width: 172.0, height: 47.0 }, area(0.0, 0.0, 172.0, 47.0)) { v => v.path("line", "M6 19Q10 7 22 6L33 6M40 6L41 6", native.Shape { fill: .None, stroke: .Solid(native.WHITE), stroke_opacity: 0.85, stroke_width: 2.6, stroke_cap: .Round }) }
+        }
+    }
+    round(mut v, "recentre", "Recentre", ICON_NAV, .Recentre, 48.0, 22.0, soft(native.Style { background: native.WHITE, move_y: drop, ..area(338.0, 62.0, 48.0, 48.0) }))
+}
+
+// ───────── faces and their labels
+
+pub fn heads(mut v: native.View<Msg>, s: State, t: i64) {
+    v.col("heads", layer(0.0)) { v =>
+        for i in 0..8 {
+            if i == YOU && s.up.at(t) > 0.02 { continue }
+            let p = Pose { z: 9.0 - abs(s.away(t, i)), ..s.head(t, i) }
+            if i == YOU {
+                me(mut v, s, t, p)
+                continue
+            }
+            posed(mut v, PEOPLE[i].name, p, 130.0) { v =>
+                tap(mut v, "tap", PEOPLE[i].name, .Chat { who: i, from: p }, 0.94, area(0.0, 0.0, 130.0, 130.0)) { v => picture(mut v, "face", PEOPLE[i].art, area(0.0, 0.0, 130.0, 130.0), Look { life: life(t, i.to_i64()) }) }
+            }
+        }
+    }
+    v.col("labels", layer(0.0)) { v =>
+        for i in 0..8 { labels(mut v, s, t, i) }
+    }
+}
+
+pub fn me(mut v: native.View<Msg>, s: State, t: i64, p: Pose) {
+    posed(mut v, "You", p, 306.0) { v =>
+        v.on_press(.Giggle)
+        v.label("You")
+        myself(mut v, s, t, 306.0, s.squash.at(t))
+    }
+}
+
+priv fn labels(mut v: native.View<Msg>, s: State, t: i64, i: u64) {
+    let mine = i == YOU
+    let p = s.head(t, i)
+    let ghostly = centred(native.Style { dir: .Row, ..area(-200.0, -20.0, 400.0, 40.0) })
+    let podium = c01(s.pages[1].at(t) * 2.0 - 1.0) * c01(s.rise[i].at(t))
+    if podium > 0.01 && abs(s.away(t, i)) < 3.0 {
+        ghost(mut v, "name$i", native.Style { opacity: podium, move_x: s.column_x(t, i), move_y: s.column_top(t, i) + 9.0 + 3.0 * s.in_front(t, i), ..ghostly }) { v =>
+            pill(mut v, "pill", PEOPLE[i].name, .Semi, 14.0, mine)
+        }
+    }
+    let born = s.born[i].at(t)
+    let op = c01(s.pages[0].at(t) * 1.6 - 0.6) * c01(born)
+    if op < 0.01 { return }
+    let words = if i == JOAN && s.unread { "Same again today?" } else if i == CALLUM && s.threads[i].len() > 3 { s.heard(i) } else { "" }
+    if words.len() > 0 {
+        let half = 24.0 + words.len().to_f32() * 3.9
+        ghost(mut v, "talk$i", native.Style { opacity: op, move_x: std.f32.max(p.x, half), move_y: p.y - 58.0 * born, scale: std.f32.max(0.001, born), dir: .Column, ..ghostly }) { v =>
+            pill(mut v, "pill", words, .Plain, 15.0, false)
+            v.svg("tail", native.Svg { width: 14.0, height: 8.0 }, native.Style { margin_top: -1.0, move_x: std.f32.min(0.0, PEOPLE[i].x - half) }) { v => v.path("tip", "M0 0L14 0L8 7Q7 8 6 7Z", native.Shape { fill: .Solid(native.WHITE) }) }
+        }
+    } else if mine || PEOPLE[i].eta.len() > 0 {
+        ghost(mut v, "eta$i", native.Style { opacity: op, move_x: p.x, move_y: p.y + 47.0 * born, scale: std.f32.max(0.001, born), ..ghostly }) { v =>
+            pill(mut v, "pill", if mine { "You" } else { PEOPLE[i].eta }, .Semi, 14.5, mine)
+        }
+    }
+}
+
+/// The last thing they said to you.
+priv fn State.heard(s: State, i: u64) -> str {
+    let n = s.threads[i].len()
+    for j in 0..n {
+        if s.threads[i][n - 1 - j].kind is .Text && !s.threads[i][n - 1 - j].me { return s.threads[i][n - 1 - j].text.clone() }
+    }
+    ""
+}
+
+// ───────── leaderboard
+
+priv fn column(mut v: native.View<Msg>, s: State, t: i64, i: u64) {
+    let x = s.column_x(t, i)
+    if x < -80.0 || x > 480.0 { return }
+    let front = s.in_front(t, i)
+    let mine = i == YOU
+    let wide = 95.0 + 25.0 * front
+    let km = PEOPLE[i].km[s.period]
+    let num = PEOPLE[i].num
+    let quiet = num.mix(native.rgb(0x55555F), 0.55)
+    tap(mut v, "column$i", "${PEOPLE[i].name} column", .Column(i), 1.0, native.Style { move_x: x - wide / 2.0, move_y: s.column_top(t, i), background: PEOPLE[i].pale.mix(PEOPLE[i].color, front), radius_top_left: 38.0, radius_top_right: 38.0, ..area(0.0, 0.0, wide, 900.0) }) { v =>
+        say(mut v, "place", "${8 - rank(s.period, i)}", .Round, 49.0, about(native.Style { text_align: .Center, move_y: 2.0 * front, opacity: if mine { 0.9 } else { lerp(0.85, 0.55, front) }, color: if mine { num } else { num.mix(native.rgb(0x1A1A2A), front * 0.35) }, ..area(wide / 2.0 - 100.0, 34.0, 200.0, 58.8) }, (38.0 + 11.0 * front) / 49.0, 0.5, 0.0))
+        say(mut v, "km", if km >= 100.0 { "${km.to_u64()} km" } else { "${decimal(km)} km" }, .Semi, 17.3, about(native.Style { text_align: .Center, letter_spacing: -0.2, move_y: 16.2 * front, color: quiet.mix(if mine || i == 5 { INK } else { native.WHITE }, front), ..area(wide / 2.0 - 100.0, 81.0, 200.0, 20.8) }, (15.0 + 2.3 * front) / 17.3, 0.5, 0.0))
+    }
+}
+
+const PERIODS: [str; 3] = ["Week", "Month", "Year"]
+
+pub fn board_page(mut v: native.View<Msg>, s: State, t: i64) {
+    page(mut v, s, t, "board", 1) { v =>
+        let w = c01(s.pages[1].at(t))
+        let f = s.focus.at(t)
+        let c = s.camera(t)
+        v.space("sky", native.Style { background: native.rgb(0xFAFAFC), gradient_to: PAGE, ..full(s) })
+        picture(mut v, "far", HILLS_BACK, native.Style { move_x: f * -22.0, move_y: c * 0.1575, ..area(-40.0, 120.0, 760.0, 420.0) }, Look { bare: true })
+        picture(mut v, "near", HILLS_FRONT, native.Style { move_x: f * -48.0, move_y: c * 0.27, ..area(-60.0, 110.0, 980.0, 420.0) }, Look { bare: true })
+        for i in 0..8 { column(mut v, s, t, i) }
+        v.space("mist", native.Style { background: PAGE.fade(0.0), gradient_to: PAGE, ..area(0.0, 470.0, 402.0, 159.0) })
+        v.space("fog", native.Style { background: PAGE.fade(0.0), gradient_to: PAGE.fade(0.3), ..area(0.0, 470.0, 402.0, 159.0) })
+        v.space("floor", native.Style { background: PAGE, ..area(0.0, 629.0, 402.0, s.high - 629.0) })
+        say(mut v, "heading", "Leaderboard", .Heavy, 34.0, native.Style { letter_spacing: -1.5, move_y: (w - 1.0) * 24.0, ..area(23.0, 66.0, 280.0, 41.0) })
+        say(mut v, "standing", standing(s.period), .Plain, 15.5, native.Style { color: GREY, letter_spacing: -0.1, move_y: (w - 1.0) * 16.0, ..area(24.0, 106.0, 340.0, 19.0) })
+        round(mut v, "standings", "Standings", ICON_SIGNAL, .Tab(1), 44.0, 22.0, area(338.0, 63.0, 44.0, 44.0))
+        v.row("periods", native.Style { radius: 20.0, padding: 2.0, background: native.rgb(0xE8E8EC), ..area(18.0, 139.0, 233.0, 37.0) }) { v =>
+            v.space("chosen", soft(native.Style { move_x: 76.0 * v.spring("chosen", s.period.to_f32(), native.Motion { stiffness: 260.0, damping: 22.0 }), radius: 18.0, background: native.WHITE, ..area(2.0, 2.0, 77.0, 33.0) }))
+            for i in 0..3 {
+                tap(mut v, PERIODS[i], PERIODS[i], .Period(i), 0.94, centred(native.Style { flex: 1.0 })) { v => say(mut v, "text", PERIODS[i], .Medium, 15.0, native.Style { letter_spacing: -0.1, color: if i == s.period { INK } else { GREY } }) }
+            }
+        }
+    }
+}
+
+// ───────── chats
+
+pub fn dot(mut v: native.View<Msg>, count: i32, size: f32, x: f32, y: f32) {
+    v.col("new", centred(native.Style { radius: size / 2.0, background: native.rgb(0xFF5A2A), ..area(x, y, size, size) })) { v => say(mut v, "count", "$count", .Semi, size * 0.62, native.Style { color: native.WHITE }) }
+}
+
+const STORIES: [u64; 4] = [7, 4, 1, 3]
+const FRIENDS: [u64; 4] = [3, 7, 6, 4]
+const NEARBY: [u64; 3] = [0, 5, 1]
+
+pub fn chats_page(mut v: native.View<Msg>, s: State, t: i64) {
+    page(mut v, s, t, "chats", 2) { v =>
+        let away = 1.0 - s.pages[2].at(t)
+        v.space("back", native.Style { background: native.rgb(0xF6F6F9), gradient_to: native.rgb(0xEAF1F6), gradient_angle: 135.0, ..full(s) })
+        heading(mut v, "Chats", 68.0)
+        round(mut v, "new", "New chat", ICON_PLUS, .Chat { who: CALLUM, from: s.head(t, CALLUM) }, 44.0, 22.0, native.Style { background: LIME, ..area(340.0, 63.0, 44.0, 44.0) })
+        for n in 0..4 {
+            let i = STORIES[n]
+            let k = n.to_f32()
+            tap(mut v, "story$n", "Story ${PEOPLE[i].name}", .Chat { who: i, from: pose(124.0 + k * 75.8, 160.0, 56.0) }, 0.94, native.Style { move_y: away * (40.0 + k * 26.0), align: .Center, gap: 5.0, ..area(88.0 + k * 75.8, 126.0, 72.0, 92.0) }) { v =>
+                v.col("ring", native.Style { width: 69.0, height: 69.0, radius: 35.0, border_width: 2.6, border_color: native.rgb(0x36A9F5), padding: 3.0 }) { v =>
+                    v.col("view", native.Style { width: 57.8, height: 57.8, radius: 30.0, overflow: .Hidden, background: native.rgb(0xD5E3CC) }) { v =>
+                        v.space("sky", native.Style { background: native.rgb(0xDCEAF2), ..area(0.0, 0.0, 58.0, 24.0) })
+                        picture(mut v, "place", if i % 3 == 0 { BOATHOUSE } else if i % 3 == 1 { BANDSTAND } else { CART }, area(14.0, -5.0, 30.0, 30.0), Look {})
+                        picture(mut v, "face", PEOPLE[i].art, area(4.0, 7.0, 53.0, 53.0), Look { life: life(t, 20 + i.to_i64()), mood: if i == CALLUM { .Happy } else { .Calm } })
+                    }
+                }
+                say(mut v, "name", PEOPLE[i].name, .Medium, 13.5, native.Style { letter_spacing: -0.2 })
+            }
+        }
+        v.space("seat", native.Style { radius: 29.0, background: native.rgb(0xE6E6EA), ..area(21.0, 131.0, 58.0, 58.0) })
+        say(mut v, "you", "You", .Medium, 13.5, native.Style { letter_spacing: -0.2, text_align: .Center, ..area(14.0, 201.0, 72.0, 17.0) })
+        for n in 0..4 { friend(mut v, s, FRIENDS[n], away * (70.0 + n.to_f32() * 34.0), true) }
+        say(mut v, "near", "Free near you", .Bold, 21.0, native.Style { letter_spacing: -0.7, move_y: away * 120.0, ..area(23.0, 537.0, 200.0, 26.0) })
+        for n in 0..3 { friend(mut v, s, NEARBY[n], away * (150.0 + n.to_f32() * 40.0), false) }
+    }
+}
+
+priv fn friend(mut v: native.View<Msg>, s: State, i: u64, drop: f32, card: bool) {
+    let hot = i == JOAN && s.unread
+    let ink = if hot { INK } else { GREY }
+    let p = Pose { op: 1.0, ..pose(52.0, PEOPLE[i].row, 62.0) }
+    tap(mut v, "friend$i", PEOPLE[i].name, .Chat { who: i, from: p }, 0.94, native.Style { move_y: drop, radius: 34.0, background: if card { native.WHITE } else { native.CLEAR }, ..area(9.0, PEOPLE[i].row - 34.0, 384.0, 68.0) }) { v =>
+        say(mut v, "name", PEOPLE[i].name, .Semi, 17.0, native.Style { letter_spacing: -0.3, ..area(81.0, 12.0, 160.0, 21.0) })
+        say(mut v, "time", PEOPLE[i].time, .Plain, 14.5, native.Style { color: ink, text_align: .Right, ..area(286.0, 14.0, 80.0, 18.0) })
+        say(mut v, "last", s.last_line(i), if hot { .Medium } else { .Plain }, 15.5, native.Style { color: ink, letter_spacing: -0.1, ..area(81.0, 35.0, 262.0, 19.0) })
+        if hot { dot(mut v, 1, 21.0, 347.0, 35.0) }
+    }
+}
+
+// ───────── shop
+
+/// One piece of the stall. `drop` lets it down from its own top edge like a cloth.
+priv fn part(mut v: native.View<Msg>, s: State, t: i64, key: str, a: Art, i: u64, dy: f32, drop: bool) {
+    let k = s.stall[i].at(t)
+    let tall = if drop { std.f32.max(0.01, k) } else { 1.0 }
+    picture(mut v, key, a, native.Style { opacity: c01(k * 3.0), move_y: dy * (1.0 - k), ..area(0.0, 150.0 + 330.0 * 0.76 * (1.0 - tall), 402.0, 330.0 * tall) }, Look { bare: true })
+}
+
+pub fn shop_page(mut v: native.View<Msg>, s: State, t: i64) {
+    page(mut v, s, t, "shop", 3) { v =>
+        let dressed = false
+        for i in 0..5 {
+            if s.goods[i].place is .Worn { dressed = true }
+        }
+        v.space("back", native.Style { background: PAGE, gradient_to: native.rgb(0xECECF1), ..full(s) })
+        heading(mut v, "Shop", 66.0)
+        v.row("budget", area(24.0, 106.0, 300.0, 19.0)) { v =>
+            say(mut v, "km", decimal(std.f32.max(0.0, s.budget())), .Semi, 15.5, native.Style {})
+            say(mut v, "left", "\u{A0}km to spend", .Plain, 15.5, native.Style { color: GREY })
+        }
+        round(mut v, "undress", "Take everything off", ICON_TICKET, .Undress, 44.0, 22.0, area(338.0, 63.0, 44.0, 44.0))
+        part(mut v, s, t, "hills", STALL_HILLS, 0, 90.0, false)
+        part(mut v, s, t, "grass", STALL_GRASS, 1, 200.0, false)
+        part(mut v, s, t, "curtain", STALL_CURTAIN, 4, 0.0, true)
+        part(mut v, s, t, "posts", STALL_POSTS, 3, 120.0, false)
+        part(mut v, s, t, "lights", STALL_LIGHTS, 6, -20.0, false)
+        part(mut v, s, t, "counter", STALL_COUNTER, 2, 170.0, false)
+        part(mut v, s, t, "awning", STALL_AWNING, 5, -210.0, false)
+        say(mut v, "hint", if dressed { "Looking sharp. Tap the stall to swap." } else { "Tap or drag something onto your face" }, .Plain, 15.0, native.Style { color: GREY, letter_spacing: -0.1, text_align: .Center, ..area(0.0, 744.0 + s.high - 874.0, 402.0, 18.0) })
+    }
+}
+
+const SHAKES: [f32; 6] = [0.0, 0.6, -0.5, 0.35, -0.2, 0.0]
+
+/// How far a price tag swings when you can't afford it.
+priv fn Good.shake(g: Good, t: i64) -> f32 {
+    let u = run(t, g.shook, 350.0) * 5.0
+    if g.shook == 0 || u >= 5.0 { return 0.0 }
+    let i = u.to_u64()
+    lerp(SHAKES[i], SHAKES[i + 1], u - i.to_f32())
+}
+
+pub fn shop_goods(mut v: native.View<Msg>, s: State, t: i64) {
+    let w = s.pages[3].at(t)
+    if w < 0.05 { return }
+    v.col("goods", layer(0.0)) { v =>
+        for i in 0..5 {
+            let worn = s.goods[i].place is .Worn
+            let shake = s.goods[i].shake(t)
+            let show = std.f32.max(0.0, s.goods[i].show.at(t))
+            v.row("tag$i", centred(native.Style { opacity: c01(w), move_x: shake * 14.0, scale: std.f32.max(0.001, show), rotate: ((ITEMS[i].tag.to_u64() % 3).to_f32() - 1.0) * 2.0, ..area(ITEMS[i].tag - 44.0, 419.0, 88.0, 30.0) })) { v =>
+                tap(mut v, "price", "${ITEMS[i].name} price", .Good(i), 0.94, soft(native.Style { padding_x: 9.0, padding_y: 5.0, radius: 9.0, background: if abs(shake) > 0.02 { native.rgb(0xFFD9CF) } else if worn { LIME } else { native.WHITE } })) { v => say(mut v, "text", if worn { "Worn" } else { "${ITEMS[i].price.to_u64()} km" }, .Semi, 15.0, native.Style { letter_spacing: -0.4 }) }
+            }
+            if worn { continue }
+            let moving = s.goods[i].x.speed_at(t) + (if s.pull != 0.0 && s.grip_y > 0.0 && s.goods[i].x.from == s.goods[i].x.to { s.pull } else { 0.0 })
+            let base = if i == 2 { 240.0 } else { 160.0 }
+            let p = Pose { op: c01(w), rz: clamp(moving * 0.0004, -0.6, 0.6), ..pose(s.goods[i].x.at(t) + shake * 14.0, s.goods[i].y.at(t) - (1.0 - show) * 60.0, s.goods[i].size.at(t) * show) }
+            posed(mut v, ITEMS[i].name, p, base) { v =>
+                v.on_drag { d => .Carry { good: i, drag: d } }
+                tap(mut v, "tap", ITEMS[i].name, .Good(i), 0.94, area(0.0, 0.0, base, base)) { v => picture(mut v, "art", ITEMS[i].art, area(0.0, 0.0, base, base), Look {}) }
+            }
+        }
+    }
+}
+
+// ───────── tab bar
+
+const TABS: [(str, Art); 4] = [("Map", ICON_PIN), ("Leaderboard", ICON_BARS), ("Chats", ICON_CHAT), ("Shop", ICON_SHOP)]
+
+pub fn tab_bar(mut v: native.View<Msg>, s: State, t: i64) {
+    let down = std.f32.max(s.up.at(t), s.chat_up.at(t)) * 120.0
+    let w = [s.pages[0].at(t), s.pages[1].at(t), s.pages[2].at(t), s.pages[3].at(t)]
+    let sum = w[0] + w[1] + w[2] + w[3]
+    v.row("tabs", soft(native.Style { move_y: down, padding_left: 5.0, radius: 32.0, background: native.WHITE.fade(0.97), ..area(20.0, 784.0 + s.high - 874.0, 362.0, 63.0) })) { v =>
+        // the pill slides between tabs with the page weights
+        v.space("chosen", native.Style { move_x: 88.0 * (w[1] + 2.0 * w[2] + 3.0 * w[3]) / (if sum == 0.0 { 1.0 } else { sum }), radius: 27.0, background: native.rgb(0xECECEF), ..area(5.0, 5.0, 88.0, 53.0) })
+        for i in 0..4 {
+            let on = c01(w[i])
+            tap(mut v, TABS[i].0, TABS[i].0, .Tab(i), 0.94, centred(native.Style { width: 88.0, height: 63.0, gap: 3.0 })) { v =>
+                v.col("icon", native.Style { width: 44.0, height: 24.0, align: .Center }) { v =>
+                    icon(mut v, "art", TABS[i].1, 23.0, native.Style { color: native.rgb(0x8F8F98).mix(INK, on) })
+                    let new: i32 = (if s.unread { 1 } else { 0 }) + (if s.threads[CALLUM].len() > 5 && s.tab != 2 { 1 } else { 0 })
+                    if i == 2 && new > 0 { dot(mut v, new, 18.0, 25.0, -5.0) }
+                }
+                say(mut v, "text", TABS[i].0, .Medium, 12.0, native.Style { letter_spacing: -0.1, color: GREY.mix(INK, on) })
+            }
+        }
+    }
+}

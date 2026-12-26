@@ -1,6 +1,7 @@
-import fs from 'node:fs'; import { heads, daisy } from './heads.mjs'; import { badges, pentBack } from './badges.mjs'; import * as sc from './scenes.mjs';
+import fs from 'node:fs'; import { heads, daisy } from './heads.mjs'; import { badges, pentBack } from './badges.mjs'; import * as sc from './scenes.mjs'; import { blood } from './blood.mjs';
 const art = { heads, badges, daisy, badgeBack: pentBack, map: sc.map, boathouse: sc.boathouse, bandstand: sc.bandstand, cart: sc.cart, hillsBack: sc.hillsBack, hillsFront: sc.hillsFront, stall: sc.stall, items: sc.items, photos: sc.photos, icons: sc.icons };
 const json = JSON.stringify(art); for (const f of ['../stroll-expo/assets/art.json', '../stroll-flutter/assets/art.json']) { fs.mkdirSync(f.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(f, json); }
+blood(art, '../stroll-blood/src/art_data.blood');
 // contact sheet for eyeballing
 const sh = (l, c = '#111') => l.map((s) => `<path d="${s.d}" fill="${s.f === 'c' ? c : s.f || 'none'}" ${s.eo ? 'fill-rule="evenodd"' : ''} ${s.s ? `stroke="${s.s === 'c' ? c : s.s}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"` : ''} ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} opacity="${s.o ?? 1}"/>`).join('');
 const eye = (e) => `<g transform="translate(${e.x} ${e.y}) rotate(${e.r}) scale(${e.rx} ${e.ry})"><circle r="1" fill="#fff"/><path d="M0 -1A1 1 0 0 1 0 1Z" fill="#240A02" transform="rotate(12)"/></g>`;

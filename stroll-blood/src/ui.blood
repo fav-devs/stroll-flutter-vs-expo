@@ -1,0 +1,122 @@
+/// Small pieces used all over: type, boxes, buttons and things placed by a pose.
+namespace app
+
+@derive(Copy, Eq)
+pub enum Face { Plain, Medium, Semi, Bold, Heavy, Round }
+
+/// A family name per weight, because that is how the phone knows its own fonts.
+priv fn Face.name(f: Face) -> str {
+    match f {
+        .Plain => "Inter_400Regular"
+        .Medium => "Inter_500Medium"
+        .Semi => "Inter_600SemiBold"
+        .Bold => "Inter_700Bold"
+        .Heavy => "Inter_800ExtraBold"
+        .Round => "Nunito_900Black"
+    }
+}
+
+pub fn say(mut v: native.View<Msg>, key: str, text: str, face: Face, size: f32, s: native.Style) {
+    let font = v.font(face.name())
+    v.lines(key, text, 1, native.Style { font, font_size: size, line_height: size * 1.2, color: if s.color.argb == 0 { INK } else { s.color }, ..s })
+}
+
+pub fn area(x: f32, y: f32, width: f32, height: f32) -> native.Style { native.Style { position: .Absolute, left: x, top: y, width, height } }
+
+/// Holds a layer without covering what is under it: a box of no size.
+pub fn layer(z: f32) -> native.Style { native.Style { z, ..area(0.0, 0.0, 0.0, 0.0) } }
+
+pub fn full(s: State) -> native.Style { area(0.0, 0.0, 402.0, s.high) }
+
+pub fn centred(s: native.Style) -> native.Style { native.Style { align: .Center, justify: .Center, ..s } }
+
+pub fn soft(s: native.Style) -> native.Style { native.Style { shadow_y: 2.0, shadow_blur: 10.0, shadow_color: native.rgb(0x000020).fade(0.08), ..s } }
+
+/// A box that lets touches through to whatever is behind. The browser host ignores
+/// `pointerEvents`, so there it is a named view, and the page has a rule for the name.
+pub fn ghost(mut v: native.View<Msg>, key: str, s: native.Style, body: |mut native.View<Msg>| -> ()) {
+    if v.env.platform is .Web {
+        v.native(key, "Ghost", "{}", s) { v => body(mut v) }
+    } else {
+        v.col(key, s) { v =>
+            v.set_name(v.parent(), native.K_POINTER_EVENTS, native.S_NONE)
+            body(mut v)
+        }
+    }
+}
+
+pub fn tap(mut v: native.View<Msg>, key: str, name: str, move msg: Msg, scale: f32, s: native.Style, body: |mut native.View<Msg>| -> ()) {
+    v.col(key, native.Style { press_scale: scale, ..s }) { v =>
+        v.on_press(msg.clone())
+        v.label(name)
+        body(mut v)
+    }
+}
+
+pub fn icon(mut v: native.View<Msg>, key: str, a: Art, size: f32, s: native.Style) {
+    picture(mut v, key, a, native.Style { width: size, height: size, color: native.CLEAR, ..s }, Look { bare: true, tint: if s.color.argb == 0 { INK } else { s.color } })
+}
+
+pub const CHIP: native.Color = native.rgb(0xEDEDF1)
+
+pub fn round(mut v: native.View<Msg>, key: str, name: str, a: Art, move msg: Msg, size: f32, inner: f32, s: native.Style) {
+    let tint = s.color
+    tap(mut v, key, name, msg.clone(), 0.86, centred(native.Style { width: size, height: size, radius: size / 2.0, background: if s.background.argb == 0 { CHIP } else { s.background }, color: native.CLEAR, ..s })) { v => icon(mut v, "icon", a, inner, native.Style { color: tint }) }
+}
+
+pub fn pill(mut v: native.View<Msg>, key: str, text: str, face: Face, size: f32, dark: bool) {
+    v.col(key, soft(native.Style { padding_x: size * 0.75, padding_y: size * 0.38, radius: 40.0, background: if dark { INK } else { native.WHITE } })) { v => say(mut v, "text", text, face, size, native.Style { color: if dark { native.WHITE } else { INK }, letter_spacing: -0.2 }) }
+}
+
+/// Places a square at a pose. It is laid out once at `base` and then only moved,
+/// turned and scaled, so `base` should be about the largest it gets.
+pub fn posed(mut v: native.View<Msg>, key: str, p: Pose, base: f32, body: |mut native.View<Msg>| -> ()) {
+    if p.op < 0.01 || p.size < 1.0 { return }
+    v.col(key, native.Style { opacity: c01(p.op), z: std.f32.round(p.z * 100.0), move_x: p.x - base / 2.0, move_y: p.y - base / 2.0, scale: p.size / base, rotate: p.rz * 180.0 / PI, ..area(0.0, 0.0, base, base) }) { v => body(mut v) }
+}
+
+/// Scales about a point other than the middle: `x` and `y` run from 0 to 1.
+pub fn about(s: native.Style, scale: f32, x: f32, y: f32) -> native.Style { native.Style { scale, move_x: s.move_x + (x - 0.5) * s.width * (1.0 - scale), move_y: s.move_y + (y - 0.5) * s.height * (1.0 - scale), ..s } }
+
+/// Blurs whatever is behind it by up to 6 points. A phone gets expo-blur. In the
+/// browser it is a box named after its strength, and the page has a rule for each.
+pub fn frost(mut v: native.View<Msg>, key: str, s: State, amount: f32) {
+    let k = c01(amount)
+    if k < 0.01 { return }
+    if v.env.platform is .Web {
+        v.native(key, "Blur${std.f32.round(k * 12.0).to_u64()}", "{}", full(s)) { v => }
+    } else {
+        v.native(key, "ExpoBlur.ExpoBlurView", "{\"tint\":\"default\",\"intensity\":${tenth(k * 30.0)}}", full(s)) { v => v.set_name(v.parent(), native.K_POINTER_EVENTS, native.S_NONE) }
+    }
+}
+
+/// A grab handle that bends the way it is being thrown.
+pub fn handle(mut v: native.View<Msg>, speed: f32, s: native.Style) {
+    let k = clamp(clamp(speed, -9.0, 9.0) * -1.6, -7.0, 7.0) / 2.0
+    v.svg("handle", native.Svg { width: 38.0, height: 12.0 }, s) { v => v.path("line", "M3 ${tenth(6.0 - k)}L19 ${tenth(6.0 + k)}L35 ${tenth(6.0 - k)}", native.Shape { fill: .None, stroke: .Solid(native.rgb(0xD0D0D6)), stroke_width: 5.0, stroke_cap: .Round, stroke_join: .Round }) }
+}
+
+/// What you are wearing, over a drawing of you that is `wide` by `high`.
+pub fn dressed(mut v: native.View<Msg>, s: State, t: i64, wide: f32, high: f32) {
+    let size = std.f32.max(0.0, s.pin.at(t))
+    if s.worn == NOTHING { pin(mut v, "daisy", DAISY, 308.0, 146.0, 62.0 * size, wide, high) } else { pin(mut v, "badge", BADGES[s.worn].art, 306.0, 146.0, 150.0 * size, wide, high) }
+    for i in 0..5 {
+        if s.goods[i].place is .Worn { pin(mut v, ITEMS[i].name, ITEMS[i].art, ITEMS[i].at_x, ITEMS[i].at_y, ITEMS[i].wear, wide, high) }
+    }
+}
+
+priv fn pin(mut v: native.View<Msg>, key: str, a: Art, x: f32, y: f32, size: f32, wide: f32, high: f32) {
+    let kx = wide / 537.6
+    let ky = high / 537.6
+    picture(mut v, key, a, area((x + 28.8 - size / 2.0) * kx, (y + 28.8 - size / 2.0) * ky, size * kx, size * ky), Look {})
+}
+
+/// You, squashed by `q`: 1 is your own shape, less is flatter and wider.
+pub fn myself(mut v: native.View<Msg>, s: State, t: i64, base: f32, q: f32) {
+    let wide = base * (1.0 + (1.0 - q) * 0.55)
+    let high = base * q
+    v.col("me", area((base - wide) / 2.0, (base - high) / 2.0 + (1.0 - q) * base * 0.4, wide, high)) { v =>
+        picture(mut v, "head", HEAD_YOU, area(0.0, 0.0, wide, high), Look { life: life(t, YOU.to_i64()) })
+        dressed(mut v, s, t, wide, high)
+    }
+}

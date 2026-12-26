@@ -1,0 +1,551 @@
+/// Everything that can happen, and what it does.
+namespace app
+
+@derive(Eq)
+pub enum Msg {
+    Ready
+    Open
+    Room { high: f32, zoom: f32 }
+    Tab(u64)
+    Period(u64)
+    Column(u64)
+    Free
+    Recentre
+    Giggle
+    Drag(native.Drag)
+
+    Badge(u64)
+    Raise
+    Lower
+    Layout
+    Primary
+    Secondary
+    Sheet(native.Drag)
+    Explore { badge: u64, drag: native.Drag }
+    TakenOff
+    Squash
+    Land
+
+    Good(u64)
+    Carry { good: u64, drag: native.Drag }
+    Fitted(u64)
+    Undress
+
+    Chat { who: u64, from: Pose }
+    Send(u64)
+    CloseChat
+    Pull(native.Drag)
+    Keys
+    Key(str)
+    Suggest(str)
+    Share
+    Photos
+    Swap
+    Dots { script: u64, who: u64 }
+    Say { script: u64, who: u64, dots: u64 }
+    Feel { script: u64, mood: Mood }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    let t = cmds.time()
+    match move msg {
+        .Ready => { s.ready = true }
+        .Open => s.enter(t)
+        .Room { high, zoom } => {
+            s.high = high
+            s.zoom = zoom
+        }
+        .Tab(i) => s.go_tab(t, i)
+        .Period(p) => s.set_period(t, p)
+        .Column(i) => { s.focus.go(t, rank(s.period, i).to_f32(), 110.0, 18.0) }
+        .Free => {
+            s.free = !s.free
+            s.free_at = t
+            s.squash.throw(t, 1.0, 330.0, 10.0, -4.0)
+            cmds.haptic(.Light)
+        }
+        .Recentre => {
+            s.pan_x.go(t, 0.0, 110.0, 17.0)
+            s.pan_y.go(t, 0.0, 110.0, 17.0)
+        }
+        .Giggle => { if s.tab == 3 { s.squash.throw(t, 1.0, 330.0, 9.0, -5.0) } }
+        .Drag(d) => s.drag(t, d)
+
+        .Badge(i) => s.tap_badge(t, i)
+        .Raise => s.raise(t, s.up.speed_at(t))
+        .Lower => s.lower(t, s.up.speed_at(t))
+        .Layout => s.next_layout(t)
+        .Primary => s.primary(t, mut cmds)
+        .Secondary => {
+            if BADGES[s.badge].won() {
+                s.picking = !s.picking
+                s.pick.go(t, if s.picking { 1.0 } else { 0.0 }, 190.0, 18.0)
+            } else { s.twirl(t) }
+        }
+        .Sheet(d) => s.drag_sheet(t, d)
+        .Explore { badge, drag } => s.explore(t, badge, drag)
+        .TakenOff => {
+            s.worn = NOTHING
+            s.pin = num(0.0)
+            s.pin.go(t, 1.0, 260.0, 14.0)
+        }
+        .Squash => { s.squash.go(t, 0.74, 260.0, 20.0) }
+        .Land => {
+            s.worn = s.flying
+            s.landed = s.flying
+            s.flying = NOTHING
+            s.landing += 1
+            s.burst_at = t
+            s.pin = num(1.0)
+            s.squash.throw(t, 1.0, 330.0, 11.0, 9.0)
+            s.back = num(0.0)
+            s.back.go_late(t, 1.0, 260.0, 14.0, 0.12)
+            cmds.haptic(.Success)
+        }
+
+        .Good(i) => s.tap_good(t, i, mut cmds)
+        .Carry { good, drag } => s.carry(t, good, drag, mut cmds)
+        .Fitted(i) => {
+            if s.goods[i].place is .Moving {
+                s.goods[i].place = .Worn
+                s.squash.throw(t, 1.0, 330.0, 13.0, -4.5)
+                cmds.haptic(.Light)
+            }
+        }
+        .Undress => {
+            for i in 0..5 {
+                if s.goods[i].place is .Worn { s.take_off(t, i) }
+            }
+        }
+
+        .Chat { who, from } => s.open_chat(t, who, from, false, mut cmds)
+        .Send(who) => s.open_chat(t, who, s.pal(t, who), true, mut cmds)
+        .CloseChat => s.close_chat(t, s.chat_up.speed_at(t))
+        .Pull(d) => s.pull_chat(t, d)
+        .Keys => { s.board.go(t, 1.0, 170.0, 22.0) }
+        .Key(k) => s.press(t, k, mut cmds)
+        .Suggest(word) => {
+            let keep = s.draft.len() - last_word(s.draft).len()
+            s.draft = "${s.draft[0..keep]}$word${if std.text.contains(word, "?") { "" } else { " " }}"
+            s.caps = false
+        }
+        .Share => {
+            s.close_chat(t, 0.0)
+            s.go_tab(t, 0)
+        }
+        .Photos => {
+            s.swap = num(0.0)
+            s.swap.go(t, 1.0, 130.0, 15.0)
+            cmds.after(170.0, .Swap)
+        }
+        .Swap => { s.photo = 1 - s.photo }
+        .Dots { script, who } => s.dots(t, script, who, mut cmds)
+        .Say { script, who, dots } => s.say(t, script, who, dots, mut cmds)
+        .Feel { script, mood } => { if script == s.script { s.mood = mood } }
+    }
+}
+
+// ───────── pages
+
+const ARRIVALS: [u64; 7] = [3, 0, 7, 5, 4, 1, 6]
+
+priv fn State.enter(mut s: State, t: i64) {
+    for n in 0..7 { s.born[ARRIVALS[n]].go_late(t, 1.0, 210.0, 15.0, 0.5 + n.to_f32() * 0.085) }
+}
+
+const BUILD: [f32; 7] = [0.0, 0.0, 0.0, 0.16, 0.2, 0.3, 0.52]
+const UNPACK: [u64; 5] = [2, 1, 3, 0, 4]
+
+priv fn State.go_tab(mut s: State, t: i64, tab: u64) {
+    if tab == s.tab {
+        if tab == 1 { s.focus.go(t, rank(s.period, YOU).to_f32(), 120.0, 20.0) }
+        return
+    }
+    for i in 0..8 { s.left[i] = s.head(t, i) }
+    s.tab = tab
+    for i in 0..4 { s.pages[i].go(t, if i == tab { 1.0 } else { 0.0 }, 150.0, 24.0) }
+    for i in 0..8 {
+        let far = abs(s.away(t, i))
+        s.hop[i] = num(0.0)
+        s.hop[i].go_late(t, 1.0, if i == YOU { 150.0 } else { 125.0 }, 17.0, if i == YOU { 0.0 } else if tab == 1 { far * 0.035 } else { i.to_f32() * 0.02 })
+        s.born[i] = num(1.0)
+        if tab == 1 {
+            s.rise[i] = num(0.0)
+            s.rise[i].go_late(t, 1.0, 130.0, 17.0, 0.05 + far * 0.05)
+        }
+    }
+    if tab != 3 { return }
+    for i in 0..7 {
+        s.stall[i] = num(0.0)
+        s.stall[i].go_late(t, 1.0, 190.0, if i == 2 { 20.0 } else { 17.0 }, BUILD[i])
+    }
+    for n in 0..5 {
+        let i = UNPACK[n]
+        s.goods[i].show = num(0.0)
+        s.goods[i].show.go_late(t, 1.0, 240.0, 14.0, 0.5 + n.to_f32() * 0.09)
+        if s.goods[i].size.to == 0.0 { s.goods[i] = Good { x: num(ITEMS[i].x), y: num(ITEMS[i].y), size: num(ITEMS[i].size), ..s.goods[i] } }
+    }
+}
+
+priv fn State.set_period(mut s: State, t: i64, p: u64) {
+    if p == s.period { return }
+    s.was_period = s.period
+    s.period = p
+    s.count = num(0.0)
+    s.count.go(t, 1.0, 110.0, 17.0)
+    for i in 0..8 {
+        let r = rank(p, i).to_f32()
+        s.slot[i].go_late(t, r, 110.0, 16.0, r * 0.02)
+    }
+    s.focus.go(t, rank(p, YOU).to_f32(), 100.0, 18.0)
+}
+
+/// Pans the map, or scrolls the podium.
+priv fn State.drag(mut s: State, t: i64, d: native.Drag) {
+    if d.phase is .Start {
+        s.grip_x = if s.tab == 0 { s.pan_x.at(t) } else { s.focus.at(t) }
+        s.grip_y = s.pan_y.at(t)
+    }
+    let dx = d.x / s.zoom
+    let vx = d.speed_x / s.zoom
+    let vy = d.speed_y / s.zoom
+    if s.tab == 0 {
+        s.pan_x.set(clamp(s.grip_x + dx, -155.0, 165.0))
+        s.pan_y.set(clamp(s.grip_y + d.y / s.zoom, -120.0, 145.0))
+        if d.held() { return }
+        s.pan_x.throw(t, clamp(s.pan_x.at(t) + vx * 0.16, -140.0, 150.0), 70.0, 16.0, vx)
+        s.pan_y.throw(t, clamp(s.pan_y.at(t) + vy * 0.16, -105.0, 130.0), 70.0, 16.0, vy)
+    } else if s.tab == 1 {
+        s.focus.set(clamp(s.grip_x - dx / 112.0, -0.35, 7.35))
+        if d.held() { return }
+        let v = 0.0 - vx / 112.0
+        s.focus.throw(t, clamp(std.f32.round(s.focus.at(t) + v * 0.22), 0.0, 7.0), 110.0, 18.0, v)
+    }
+}
+
+// ───────── badges
+
+priv fn State.raise(mut s: State, t: i64, speed: f32) {
+    if !s.sheet { s.ring = num(s.badge.to_f32()) }
+    s.up.throw(t, 1.0, 150.0, 19.0, speed)
+    s.detail = num(if s.mode == 1 { 0.0 } else { 1.0 })
+    s.sheet = true
+}
+
+priv fn State.lower(mut s: State, t: i64, speed: f32) {
+    s.pick.go(t, 0.0, 170.0, 22.0)
+    s.up.throw(t, 0.0, 150.0, 20.0, speed)
+    s.strip.go(t, clamp(49.0 + 75.6 * s.badge.to_f32() - 201.0, 0.0, 303.0), 150.0, 24.0)
+    s.sheet = false
+    s.picking = false
+}
+
+priv fn State.next_layout(mut s: State, t: i64) {
+    for i in 0..9 { s.had[i] = s.in_sheet(t, i) }
+    s.mode = (s.mode + 1) % 3
+    s.mode_at = t
+    s.touch = num(0.0)
+    for i in 0..9 {
+        s.moved[i] = num(0.0)
+        s.moved[i].go_late(t, 1.0, 170.0, 17.0, abs(wrap(i.to_f32() - s.ring.at(t))) * 0.035)
+    }
+    if s.mode == 1 { s.detail.go(t, 0.0, 170.0, 24.0) } else { s.detail.go_late(t, 1.0, 170.0, 24.0, 0.12) }
+}
+
+priv fn State.twirl(mut s: State, t: i64) {
+    s.spin = num(-2.0 * PI)
+    s.spin.go(t, 0.0, 60.0, 12.0)
+}
+
+priv fn State.tap_badge(mut s: State, t: i64, i: u64) {
+    if !s.sheet {
+        s.badge = i
+        s.raise(t, 0.0)
+        return
+    }
+    if s.mode != 1 && i == s.badge { return s.twirl(t) }
+    let to = s.ring.at(t) + wrap(i.to_f32() - s.ring.at(t))
+    s.badge = i
+    if s.mode == 1 {
+        s.ring = num(to)
+        s.next_layout(t)
+    } else { s.ring.go(t, to, 130.0, 18.0) }
+}
+
+/// A drag anywhere on the sheet: up and down moves it, sideways turns the badges.
+priv fn State.drag_sheet(mut s: State, t: i64, d: native.Drag) {
+    let room = 529.0 + s.high - 874.0
+    let dx = d.x / s.zoom
+    let dy = d.y / s.zoom
+    if d.phase is .Start { s.axis = 0 }
+    if s.axis == 0 && (d.x != 0.0 || d.y != 0.0) {
+        s.axis = if abs(d.x) > abs(d.y) { 1 } else { 2 }
+        if s.axis == 2 && s.up.at(t) < 0.02 { s.ring = num(s.badge.to_f32()) }
+        s.grip_y = s.up.at(t)
+        s.grip_x = if s.up.at(t) < 0.5 { s.strip.at(t) } else { s.ring.at(t) }
+    }
+    let vx = 0.0 - d.speed_x / s.zoom
+    let vy = 0.0 - d.speed_y / s.zoom / 529.0
+    if s.axis == 2 {
+        s.up.set(clamp(s.grip_y - dy / room, -0.03, 1.04))
+        s.pull = if d.held() { vy } else { 0.0 }
+        if d.held() { return }
+        if s.up.at(t) + vy * 0.18 > 0.5 { s.raise(t, vy) } else { s.lower(t, vy) }
+    } else if s.axis == 1 && s.up.at(t) < 0.5 {
+        s.strip.set(clamp(s.grip_x - dx, -30.0, 330.0))
+        if !d.held() { s.strip.throw(t, clamp(s.strip.at(t) + vx * 0.2, 0.0, 303.0), 90.0, 17.0, vx) }
+    } else if s.axis == 1 && s.mode != 1 {
+        s.ring.set(s.grip_x - dx / (if s.mode == 0 { 118.0 } else { 132.0 }))
+        if d.held() { return }
+        let v = vx / 125.0
+        let to = std.f32.round(s.ring.at(t) + v * 0.22)
+        s.badge = (((to.to_i64() % 9) + 9) % 9).to_u64()
+        s.ring.throw(t, to, 130.0, 18.0, v)
+    }
+}
+
+/// Badges swell under a finger on the honeycomb. A drag only says how far it has
+/// come, not where it is, so this counts from the badge it began on.
+priv fn State.explore(mut s: State, t: i64, badge: u64, d: native.Drag) {
+    s.touch_x = hive_x(badge) + d.x / s.zoom
+    s.touch_y = s.hive_y(badge) + d.y / s.zoom
+    if d.phase is .Start { s.touch.go(t, 1.0, 160.0, 18.0) }
+    if !d.held() { s.touch.go(t, 0.0, 160.0, 18.0) }
+}
+
+priv fn State.primary(mut s: State, t: i64, mut cmds: native.Cmds<Msg>) {
+    if !BADGES[s.badge].won() {
+        s.lower(t, 0.0)
+        cmds.after(180.0, .Tab(0))
+    } else if s.worn == s.badge {
+        s.pin.go(t, 0.0, 260.0, 22.0)
+        cmds.after(260.0, .TakenOff)
+    } else {
+        s.flew_from = s.in_sheet(t, s.badge)
+        s.flew_at = t
+        s.flying = s.badge
+        s.back = num(0.0)
+        s.focus.go(t, rank(s.period, YOU).to_f32(), 170.0, 22.0)
+        s.lower(t, 0.0)
+        cmds.after(500.0, .Squash)
+        cmds.after(1000.0, .Land)
+    }
+}
+
+// ───────── shop
+
+const BIG: f32 = 0.56919643
+
+priv fn State.shelve(mut s: State, t: i64, i: u64) {
+    s.goods[i].place = .Shelf
+    s.goods[i].x.go(t, ITEMS[i].x, 150.0, 17.0)
+    s.goods[i].y.go(t, ITEMS[i].y, 170.0, 17.0)
+    s.goods[i].size.go(t, ITEMS[i].size, 170.0, 20.0)
+}
+
+priv fn State.take_off(mut s: State, t: i64, i: u64) {
+    let p = s.on_you(t, ITEMS[i].at_x, ITEMS[i].at_y)
+    s.goods[i].x = num(p.x)
+    s.goods[i].y = num(p.y)
+    s.goods[i].size = num(ITEMS[i].wear * BIG)
+    s.shelve(t, i)
+}
+
+priv fn State.tap_good(mut s: State, t: i64, i: u64, mut cmds: native.Cmds<Msg>) { if s.goods[i].place is .Worn { s.take_off(t, i) } else { s.try_on(t, i, mut cmds) } }
+
+/// Puts something on. One pair of glasses at a time, and only if you can afford it.
+priv fn State.try_on(mut s: State, t: i64, i: u64, mut cmds: native.Cmds<Msg>) {
+    let swap: Vec<u64> = []
+    let left = s.budget()
+    for o in 0..5 {
+        if o != i && s.goods[o].place is .Worn && ITEMS[o].eyes && ITEMS[i].eyes {
+            swap.push(o)
+            left += ITEMS[o].price
+        }
+    }
+    if ITEMS[i].price > left + 0.001 {
+        s.shelve(t, i)
+        s.goods[i].shook = t
+        cmds.haptic(.Error)
+        return
+    }
+    for o in swap { s.take_off(t, o) }
+    let p = s.on_you(t, ITEMS[i].at_x, ITEMS[i].at_y)
+    s.goods[i].place = .Moving
+    s.goods[i].x.go(t, p.x, 130.0, 16.0)
+    s.goods[i].y.go(t, p.y, 130.0, 16.0)
+    s.goods[i].size.go(t, ITEMS[i].wear * BIG, 150.0, 16.0)
+    cmds.after(520.0, .Fitted(i))
+}
+
+priv fn State.carry(mut s: State, t: i64, i: u64, d: native.Drag, mut cmds: native.Cmds<Msg>) {
+    if s.goods[i].place is .Worn { return }
+    if d.phase is .Start {
+        s.grip_x = s.goods[i].x.at(t)
+        s.grip_y = s.goods[i].y.at(t)
+        s.goods[i].place = .Shelf
+        s.goods[i].size.go(t, ITEMS[i].size * 1.25, 170.0, 22.0)
+    }
+    s.goods[i].x.set(s.grip_x + d.x / s.zoom)
+    s.goods[i].y.set(s.grip_y + d.y / s.zoom)
+    s.pull = if d.held() { d.speed_x / s.zoom } else { 0.0 }
+    if d.held() { return }
+    if s.goods[i].y.at(t) > 440.0 { s.try_on(t, i, mut cmds) } else { s.shelve(t, i) }
+}
+
+// ───────── chat
+
+/// The row of friends to send a badge to.
+pub const PALS: [u64; 7] = [5, 4, 0, 3, 1, 7, 6]
+
+pub fn State.pal(s: State, t: i64, who: u64) -> Pose {
+    let n: f32 = 0.0
+    for i in 0..7 {
+        if PALS[i] == who { n = i.to_f32() - 3.0 }
+    }
+    let p = s.pick.at(t)
+    Pose { op: c01(p * 2.0 - 0.2), rz: (1.0 - p) * n * 0.3, ..pose(201.0 + n * 48.5 * p, 811.0 + s.high - 874.0, 52.0 * c01(p * 1.5)) }
+}
+
+priv fn line(kind: Kind, text: str) -> Line { Line { key: 0, kind, text: text.clone() } }
+
+/// Stacks the lines up from the composer, each on its own slightly later spring.
+priv fn State.flow(mut s: State, t: i64, now: bool) {
+    let y: f32 = 0.0
+    let who = s.who
+    let n = s.threads[who].len()
+    for j in 0..n {
+        let i = n - 1 - j
+        if j > 0 { y += if s.threads[who][i + 1].me == s.threads[who][i].me { 6.0 } else { 14.0 } }
+        let late = std.f32.min(6.0, j.to_f32())
+        if now { s.threads[who][i].up = num(y) } else { s.threads[who][i].up.go_late(t, y, 230.0 - late * 18.0, 21.0, j.to_f32() * 0.012) }
+        y += s.threads[who][i].kind.tall()
+    }
+}
+
+priv fn State.add(mut s: State, t: i64, move l: Line, now: bool) {
+    s.keys += 1
+    let pop = num(if now { 1.0 } else { 0.0 })
+    if !now { pop.go(t, 1.0, 260.0, 17.0) }
+    let who = s.who
+    s.threads[who].push(Line { key: s.keys, up: num(-10.0), pop, ..l })
+    s.flow(t, now)
+}
+
+priv fn State.open_chat(mut s: State, t: i64, who: u64, from: Pose, badge: bool, mut cmds: native.Cmds<Msg>) {
+    if who == YOU { return }
+    s.head_from = from
+    s.head_in = num(0.0)
+    s.head_in.go(t, 1.0, 140.0, 18.0)
+    s.board = num(0.0)
+    s.chat_up.go(t, 1.0, 150.0, 20.0)
+    s.who = who
+    s.chat = true
+    s.mood = if badge { .Oh } else { .Calm }
+    s.draft = ""
+    s.caps = true
+    if who == JOAN { s.unread = false }
+    if s.threads[who].is_empty() {
+        if who == CALLUM {
+            s.add(t, line(.Note, "You walked together on Saturday"), true)
+            s.add(t, line(.Text, "Morning! I’m out already."), true)
+            s.add(t, line(.Text, "Come and find me."), true)
+        } else {
+            s.add(t, line(.Note, "Free near you"), true)
+            s.add(t, line(.Text, if who == LEO { "Show-off" } else if who == 4 { "Behaving itself. Don’t tell it I said so." } else { PEOPLE[who].last }), true)
+        }
+    }
+    if badge {
+        s.badge_from = s.in_sheet(t, s.badge)
+        s.badge_in = num(0.0)
+        s.badge_in.go(t, 1.0, 95.0, 14.0)
+        s.add(t, Line { me: true, badge: s.badge, ..line(.Badge, BADGES[s.badge].title) }, true)
+        s.script += 1
+        s.todo = if who == CALLUM { [line(.Head, ""), line(.Text, "Get in! That deserves a snack.")] } else { [line(.Text, "Look at that. Very smart.")] }
+        cmds.after(700.0, .Feel { script: s.script, mood: .Happy })
+        cmds.after(1700.0, .Dots { script: s.script, who })
+    }
+    if s.sheet {
+        s.pick.go(t, 0.0, 170.0, 22.0)
+        s.up.go(t, 0.0, 120.0, 20.0)
+        s.sheet = false
+        s.picking = false
+    }
+}
+
+priv fn State.close_chat(mut s: State, t: i64, speed: f32) {
+    s.chat_up.throw(t, 0.0, 150.0, 22.0, speed)
+    s.board.go(t, 0.0, 170.0, 24.0)
+    s.chat = false
+    s.mood = .Calm
+}
+
+priv fn State.pull_chat(mut s: State, t: i64, d: native.Drag) {
+    if d.phase is .Start { s.grip_y = s.chat_up.at(t) }
+    let v = 0.0 - d.speed_y / s.zoom / 520.0
+    s.chat_up.set(clamp(s.grip_y - d.y / s.zoom / 520.0, 0.0, 1.03))
+    s.pull = if d.held() { v } else { 0.0 }
+    if d.held() { return }
+    if s.chat_up.at(t) + v * 0.2 < 0.72 { s.close_chat(t, v) } else { s.chat_up.throw(t, 1.0, 170.0, 20.0, v) }
+}
+
+/// Your friend starts typing, unless you have moved on.
+priv fn State.dots(mut s: State, t: i64, script: u64, who: u64, mut cmds: native.Cmds<Msg>) {
+    if s.todo.is_empty() || script != s.script || who != s.who { return }
+    s.add(t, line(.Typing, ""), false)
+    cmds.after(1150.0, .Say { script, who, dots: s.keys })
+}
+
+priv fn State.say(mut s: State, t: i64, script: u64, who: u64, dots: u64, mut cmds: native.Cmds<Msg>) {
+    let before = s.threads[who].len()
+    s.threads[who].retain { l => l.key != dots }
+    if s.threads[who].len() == before || who != s.who { return }
+    if script != s.script { return s.flow(t, false) }
+    let next = s.todo.remove(0) catch { _ => return }
+    if next.kind is .Head { s.mood = .Happy }
+    if next.kind is .Photos { cmds.after(900.0, .Feel { script, mood: .Calm }) }
+    s.add(t, move next, false)
+    cmds.after(650.0, .Dots { script, who })
+}
+
+const CHAT: [str; 3] = ["Ha! See you out there.", "On my way round.", "Go on then."]
+
+priv fn State.send(mut s: State, t: i64, mut cmds: native.Cmds<Msg>) {
+    let text = std.text.trim(s.draft)
+    if text.len() == 0 { return }
+    let low = lower(text)
+    let who = s.who
+    s.threads[who].retain { l => !(l.kind is .Typing) }
+    s.add(t, Line { me: true, ..line(.Text, text) }, false)
+    s.draft = ""
+    s.caps = true
+    s.script += 1
+    let food = std.text.contains(low, "food") || std.text.contains(low, "snack") || std.text.contains(low, "bring")
+    s.todo = if food && who == CALLUM { [line(.Text, "Of course I did."), line(.Photos, ""), line(.Text, "Still warm. Better be quick.")] }
+        else if std.text.contains(low, "where") { [line(.Text, "By the bandstand. Look for the hat.")] }
+        else if std.text.contains(low, "?") { [line(.Text, "Always. Usual spot?")] }
+        else { [line(.Text, CHAT[s.script % 3])] }
+    cmds.after(800.0, .Dots { script: s.script, who })
+}
+
+/// Drops the last character, however many bytes it takes.
+priv fn chopped(text: str) -> str {
+    let n = text.len()
+    while n > 0 {
+        n -= 1
+        if text.byte(n) & 0xC0 != 0x80 { break }
+    }
+    text[0..n].clone()
+}
+
+priv fn State.press(mut s: State, t: i64, key: str, mut cmds: native.Cmds<Msg>) {
+    if !s.chat { return }
+    if s.board.to < 0.5 { s.board.go(t, 1.0, 170.0, 22.0) }
+    if key == "delete" {
+        s.draft = chopped(s.draft)
+        s.caps = s.draft.len() == 0
+    } else if key == "shift" { s.caps = !s.caps } else if key == "return" { s.send(t, mut cmds) } else if s.draft.len() < 34 {
+        s.draft.push(if s.caps { upper(key) } else { key })
+        s.caps = false
+    }
+}

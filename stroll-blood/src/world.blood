@@ -1,0 +1,408 @@
+/// The people, badges and shop, everything that can change, and where each
+/// thing is at a given moment. Poses are plain functions of the state and time.
+namespace app
+
+pub const INK: native.Color = native.rgb(0x111114)
+pub const GREY: native.Color = native.rgb(0x8E8E96)
+pub const LIME: native.Color = native.rgb(0xC2EF45)
+pub const PAGE: native.Color = native.rgb(0xF1F1F5)
+
+pub struct Person {
+    name: str
+    art: Art
+    km: [f32; 3]
+    color: native.Color
+    pale: native.Color
+    num: native.Color
+    x: f32
+    y: f32
+    row: f32 = 0.0
+    eta: str = ""
+    last: str = ""
+    time: str = ""
+}
+
+pub const YOU: u64 = 2
+pub const CALLUM: u64 = 3
+pub const LEO: u64 = 6
+pub const JOAN: u64 = 7
+/// Stands for no badge at all.
+pub const NOTHING: u64 = 99
+
+pub const PEOPLE: [Person; 8] = [
+    Person { name: "Mina", art: HEAD_MINA, km: [4.2, 31.0, 214.0], color: native.rgb(0xFF9C92), pale: native.rgb(0xF9C9C6), num: native.rgb(0xE77B73), x: 305.0, y: 598.0, eta: "5 min", row: 614.0, last: "Half an hour away from my screen.", time: "5 min" },
+    Person { name: "Priya", art: HEAD_PRIYA, km: [9.8, 52.4, 402.0], color: native.rgb(0xFF4D94), pale: native.rgb(0xFBC1DA), num: native.rgb(0xF56BA5), x: 212.0, y: 233.0, eta: "7 min", row: 754.0, last: "New round here. Show me about?", time: "7 min" },
+    Person { name: "You", art: HEAD_YOU, km: [11.6, 38.2, 455.0], color: native.rgb(0xC2EF45), pale: native.rgb(0xDFF5A6), num: native.rgb(0x7FA511), x: 178.0, y: 500.0 },
+    Person { name: "Callum", art: HEAD_CALLUM, km: [12.0, 40.9, 388.0], color: native.rgb(0xFF8A57), pale: native.rgb(0xFBC9AE), num: native.rgb(0xF58145), x: 87.0, y: 493.0, eta: "2 min", row: 270.0, last: "Come and find me.", time: "Now" },
+    Person { name: "Marcus", art: HEAD_MARCUS, km: [13.1, 60.3, 512.0], color: native.rgb(0x5BBB93), pale: native.rgb(0xB5DCC9), num: native.rgb(0x47A07B), x: 110.0, y: 333.0, eta: "6 min", row: 493.0, last: "Behaving itself. Don’t tell it I said …", time: "8:40" },
+    Person { name: "Tola", art: HEAD_TOLA, km: [16.2, 57.7, 640.0], color: native.rgb(0xF9B34C), pale: native.rgb(0xFBD595), num: native.rgb(0xD98F22), x: 269.0, y: 365.0, eta: "6 min", row: 684.0, last: "Two laps of the lake, then coffee.", time: "6 min" },
+    Person { name: "Leo", art: HEAD_LEO, km: [18.9, 88.0, 731.0], color: native.rgb(0x35BDED), pale: native.rgb(0x9ADDF6), num: native.rgb(0x1597C9), x: 55.0, y: 610.0, eta: "6 min", row: 419.0, last: "You: Show-off", time: "9:12" },
+    Person { name: "Joan", art: HEAD_JOAN, km: [21.4, 79.5, 903.0], color: native.rgb(0xB9A5FA), pale: native.rgb(0xD9CDFC), num: native.rgb(0x8C70E8), x: 176.0, y: 696.0, row: 345.0, last: "Same again today?", time: "9:36" },
+]
+
+/// A badge you have carries a date; one you don't has how far you've got.
+pub struct Badge { title: str, sub: str, art: Art, date: str = "", with: u64 = YOU, part: f32 = 1.0, note: str = "" }
+
+pub const BADGES: [Badge; 9] = [
+    Badge { title: "No rush", sub: "A whole hour, nice and slow.", art: BADGE_SNAIL, date: "Wed 16 Dec" },
+    Badge { title: "Wet socks", sub: "It rained. You went anyway.", art: BADGE_FROG, date: "Tue 15 Dec", with: JOAN },
+    Badge { title: "Early bird", sub: "Out of the door before eight.", art: BADGE_ROBIN, date: "Mon 14 Dec" },
+    Badge { title: "First steps", sub: "Your very first walk with somebody.", art: BADGE_CATER, date: "Sat 12 Dec", with: CALLUM },
+    Badge { title: "Good company", sub: "Walk with three different people in a week.", art: BADGE_DOG, part: 0.67, note: "2 of 3 people" },
+    Badge { title: "One hundred", sub: "Walk a hundred kilometres.", art: BADGE_RABBIT, part: 0.42, note: "42 of 100 km" },
+    Badge { title: "Same again", sub: "Walk with the same person twice.", art: BADGE_SWANS, part: 0.5, note: "1 of 2 walks" },
+    Badge { title: "Long way round", sub: "Go all the way round the lake in one walk.", art: BADGE_GOOSE, part: 0.2, note: "1.1 of 5.4 km" },
+    Badge { title: "After dark", sub: "Set off after the streetlights come on.", art: BADGE_FOX, part: 0.03, note: "Not yet" },
+]
+
+pub fn Badge.won(b: Badge) -> bool { b.date.len() > 0 }
+
+/// `at_x`, `at_y` and `wear` say where it goes on your face and how big it is there.
+pub struct Item { name: str, art: Art, price: f32, x: f32, y: f32, size: f32, at_x: f32, at_y: f32, wear: f32, tag: f32, eyes: bool = false }
+
+pub const ITEMS: [Item; 5] = [
+    Item { name: "bow", art: ITEM_BOW, price: 2.0, x: 60.0, y: 372.0, size: 82.0, at_x: 236.0, at_y: 440.0, wear: 190.0, tag: 60.0 },
+    Item { name: "shades", art: ITEM_SHADES, price: 3.0, x: 131.0, y: 370.0, size: 86.0, at_x: 236.0, at_y: 306.0, wear: 268.0, tag: 131.0, eyes: true },
+    Item { name: "phones", art: ITEM_PHONES, price: 14.0, x: 199.0, y: 306.0, size: 126.0, at_x: 238.0, at_y: 210.0, wear: 420.0, tag: 199.0 },
+    Item { name: "hearts", art: ITEM_HEARTS, price: 5.0, x: 268.0, y: 366.0, size: 86.0, at_x: 236.0, at_y: 306.0, wear: 276.0, tag: 268.0, eyes: true },
+    Item { name: "stars", art: ITEM_STARS, price: 8.0, x: 342.0, y: 380.0, size: 82.0, at_x: 236.0, at_y: 306.0, wear: 276.0, tag: 338.0, eyes: true },
+]
+
+@derive(Copy, Eq, std.Json)
+pub enum Where { Shelf, Moving, Worn }
+
+@derive(Copy, Eq, std.Json)
+pub struct Good { x: Num = Num {}, y: Num = Num {}, size: Num = Num {}, show: Num = Num {}, shook: i64 = 0, place: Where = .Shelf }
+
+@derive(Copy, Eq, std.Json)
+pub enum Kind { Note, Text, Badge, Head, Typing, Photos }
+
+/// One line of a chat. `up` is its height above the composer.
+@derive(Eq, std.Json)
+pub struct Line { key: u64, kind: Kind, text: str = "", me: bool = false, badge: u64 = 0, up: Num = Num {}, pop: Num = Num {} }
+
+pub fn Kind.tall(k: Kind) -> f32 {
+    match k {
+        .Note => 40.0
+        .Text => 41.0
+        .Typing => 41.0
+        .Badge => 158.0
+        .Head => 130.0
+        .Photos => 214.0
+    }
+}
+
+@derive(Eq, std.Json)
+pub struct State {
+    ready: bool = false
+    /// Stage height, and screen points for one point of the design.
+    high: f32 = 874.0
+    zoom: f32 = 1.0
+
+    tab: u64 = 0
+    period: u64 = 0
+    was_period: u64 = 0
+    mode: u64 = 0
+    mode_at: i64 = 0
+    badge: u64 = 2
+    unread: bool = true
+    free: bool = true
+    free_at: i64 = 0
+    sheet: bool = false
+    picking: bool = false
+    worn: u64 = NOTHING
+    flying: u64 = NOTHING
+    landed: u64 = NOTHING
+    landing: u64 = 0
+
+    pages: Vec<Num> = [num(1.0), num(0.0), num(0.0), num(0.0)]
+    hop: Vec<Num> = [num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0)]
+    left: Vec<Pose> = [Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}]
+    slot: Vec<Num> = [num(0.0), num(1.0), num(2.0), num(3.0), num(4.0), num(5.0), num(6.0), num(7.0)]
+    rise: Vec<Num> = [num(0.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0)]
+    born: Vec<Num> = [num(0.0), num(0.0), num(1.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0)]
+    focus: Num = num(2.0)
+    pan_x: Num = Num {}
+    pan_y: Num = Num {}
+    count: Num = num(1.0)
+    stall: Vec<Num> = [num(0.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0), num(0.0)]
+    goods: Vec<Good> = [Good {}, Good {}, Good {}, Good {}, Good {}]
+
+    /// The badge sheet: 0 is closed, 1 is open.
+    up: Num = Num {}
+    ring: Num = num(2.0)
+    strip: Num = Num {}
+    spin: Num = Num {}
+    moved: Vec<Num> = [num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0), num(1.0)]
+    had: Vec<Pose> = [Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}, Pose {}]
+    touch: Num = Num {}
+    touch_x: f32 = 201.0
+    touch_y: f32 = 400.0
+    detail: Num = num(1.0)
+    pick: Num = Num {}
+
+    squash: Num = num(1.0)
+    pin: Num = num(1.0)
+    back: Num = num(1.0)
+    flew_at: i64 = 0
+    flew_from: Pose = Pose {}
+    burst_at: i64 = 0
+
+    chat: bool = false
+    who: u64 = CALLUM
+    mood: Mood = .Calm
+    draft: str = ""
+    caps: bool = true
+    photo: u64 = 0
+    threads: Vec<Vec<Line>> = [[], [], [], [], [], [], [], []]
+    keys: u64 = 0
+    script: u64 = 0
+    todo: Vec<Line> = []
+    chat_up: Num = Num {}
+    board: Num = Num {}
+    head_in: Num = num(1.0)
+    head_from: Pose = Pose {}
+    badge_in: Num = num(1.0)
+    badge_from: Pose = Pose {}
+    swap: Num = Num {}
+
+    /// The drag in progress: where things were, which way it goes, how fast.
+    grip_x: f32 = 0.0
+    grip_y: f32 = 0.0
+    axis: u64 = 0
+    pull: f32 = 0.0
+}
+
+// ───────── the leaderboard
+
+/// 0 for last, 7 for first.
+pub fn rank(period: u64, who: u64) -> u64 {
+    let n: u64 = 0
+    for i in 0..8 {
+        if PEOPLE[i].km[period] < PEOPLE[who].km[period] { n += 1 }
+    }
+    n
+}
+
+pub fn ranked(period: u64, slot: u64) -> u64 {
+    for i in 0..8 {
+        if rank(period, i) == slot { return i }
+    }
+    0
+}
+
+const LEAST: [f32; 3] = [4.2, 31.0, 214.0]
+const MOST: [f32; 3] = [21.4, 88.0, 903.0]
+
+priv fn tall(period: u64, i: u64) -> f32 { (PEOPLE[i].km[period] - LEAST[period]) / (MOST[period] - LEAST[period]) * 211.0 + 26.0 * rank(period, i).to_f32() }
+
+priv fn State.tall(s: State, t: i64, i: u64) -> f32 { lerp(tall(s.was_period, i), tall(s.period, i), s.count.at(t)) }
+
+/// The camera follows the height of whoever is in front.
+pub fn State.camera(s: State, t: i64) -> f32 {
+    let a = clamp(s.focus.at(t), 0.0, 7.0)
+    let low = std.f32.floor(a)
+    let lo = low.to_u64()
+    let hi = std.num.min(7, lo + 1)
+    lerp(s.tall(t, ranked(s.period, lo)), s.tall(t, ranked(s.period, hi)), a - low)
+}
+
+pub fn State.away(s: State, t: i64, i: u64) -> f32 { s.slot[i].at(t) - s.focus.at(t) }
+
+pub fn State.in_front(s: State, t: i64, i: u64) -> f32 { std.f32.max(0.0, 1.0 - abs(s.away(t, i))) }
+
+pub fn State.column_x(s: State, t: i64, i: u64) -> f32 {
+    let d = s.away(t, i)
+    let a = abs(d)
+    201.0 + sign(d) * (if a <= 1.0 { 120.0 * a } else { 120.0 + 107.5 * (a - 1.0) })
+}
+
+pub fn State.column_top(s: State, t: i64, i: u64) -> f32 { 455.0 + 0.45 * s.camera(t) - s.tall(t, i) + (1.0 - s.rise[i].at(t)) * 330.0 }
+
+// ───────── heads
+
+priv fn State.tab_pose(s: State, t: i64, i: u64) -> Pose {
+    let me = i == YOU
+    if s.tab == 0 {
+        let b = s.born[i].at(t)
+        return Pose { op: c01(b * 3.0), ..pose(PEOPLE[i].x + s.pan_x.at(t), PEOPLE[i].y + s.pan_y.at(t), 78.0 * b) }
+    }
+    if s.tab == 1 {
+        let size = lerp(88.0, 118.0, s.in_front(t, i))
+        return pose(s.column_x(t, i), s.column_top(t, i) - size * 0.44 - 2.0, size)
+    }
+    if s.tab == 2 { return if me { pose(50.0, 160.0, 52.0) } else { pose(52.0, PEOPLE[i].row, 62.0) } }
+    if me { pose(201.0, 588.0 + (s.high - 874.0) * 0.5, 306.0) } else { Pose { op: 0.0, ..pose(PEOPLE[i].x, PEOPLE[i].y + 60.0, 0.0) } }
+}
+
+pub fn State.head(s: State, t: i64, i: u64) -> Pose {
+    let to = s.tab_pose(t, i)
+    let k = s.hop[i].at(t)
+    if k == 1.0 { to } else { s.left[i].mix(to, k) }
+}
+
+/// You stand beside the badge sheet while it is open.
+pub fn State.you(s: State, t: i64) -> Pose {
+    let up = s.up.at(t)
+    s.head(t, YOU).mix(pose(62.0, s.sheet_top(t) + 35.0, 97.0), ease(c01(up * 1.15 - 0.1)))
+}
+
+/// The stage point of a spot on your face, given in the drawing's own numbers.
+pub fn State.on_you(s: State, t: i64, x: f32, y: f32) -> Pose {
+    let p = s.head(t, YOU)
+    pose(p.x + (x - 240.0) / 537.6 * p.size, p.y + (y - 240.0) / 537.6 * p.size, p.size)
+}
+
+// ───────── badges
+
+pub fn State.sheet_top(s: State, t: i64) -> f32 { lerp(637.0 + s.high - 874.0, 108.0, s.up.at(t)) }
+
+/// Steps round the ring of nine, the short way.
+pub fn wrap(d: f32) -> f32 { d - 9.0 * std.f32.round(d / 9.0) }
+
+const HIVE: [(f32, f32); 9] = [(201.0, 378.0), (78.0, 281.0), (323.0, 283.0), (201.0, 570.0), (78.0, 477.0), (325.0, 477.0), (201.0, 770.0), (78.0, 672.0), (323.0, 672.0)]
+
+pub fn State.hive_y(s: State, i: u64) -> f32 { lerp(108.0, HIVE[i].1, s.high / 874.0) }
+
+pub fn hive_x(i: u64) -> f32 { HIVE[i].0 }
+
+priv fn State.layout(s: State, t: i64, i: u64) -> Pose {
+    let d = wrap(i.to_f32() - s.ring.at(t))
+    let a = abs(d)
+    let base = s.sheet_top(t) - 108.0
+    if s.mode == 0 {
+        let th = d * 40.0 * PI / 180.0
+        let z = (std.f32.cos(th) + 1.0) * 0.5
+        let op = if z > 0.5 { 1.0 } else { lerp(0.16, 1.0, c01(z / 0.5 * 1.4 - 0.4)) }
+        return Pose { ry: th * 0.92, op, z, ..pose(201.0 + 190.0 * std.f32.sin(th), base + 336.0 - (1.0 - z) * 46.0, 214.0 * (0.4 + 0.6 * std.f32.pow(z, 2.8))) }
+    }
+    if s.mode == 1 {
+        let qx = HIVE[i].0 - s.touch_x
+        let qy = HIVE[i].1 - s.touch_y
+        let far = qx * qx + qy * qy
+        let on = s.touch.at(t)
+        let bump = on * (0.42 * std.f32.exp(0.0 - far / 15000.0) - 0.3 * (1.0 - std.f32.exp(0.0 - far / 50000.0)))
+        return Pose { z: 1.0 + bump, ..pose(HIVE[i].0 + qx * on * 0.05, base + s.hive_y(i) + qy * on * 0.05, 142.0 * (1.0 + bump)) }
+    }
+    let far = std.f32.min(1.0, a - 2.0)
+    let x = if a <= 1.0 { 139.0 * a } else if a <= 2.0 { 139.0 + 57.0 * (a - 1.0) } else { 196.0 + 60.0 * (a - 2.0) }
+    let y = if a <= 1.0 { 326.0 + 98.0 * a * a } else if a <= 2.0 { 424.0 + 118.0 * (a - 1.0) } else { 542.0 + 60.0 * (a - 2.0) }
+    let size = if a <= 1.0 { lerp(214.0, 118.0, a) } else if a <= 2.0 { lerp(118.0, 90.0, a - 1.0) } else { 90.0 - 30.0 * far }
+    let op = if a <= 1.0 { 1.0 } else if a <= 2.0 { lerp(1.0, 0.32, a - 1.0) } else { lerp(0.32, 0.0, far) }
+    Pose { rz: d * 0.05, op, z: 5.0 - a, ..pose(201.0 + sign(d) * x, base + y, size) }
+}
+
+/// Where a badge belongs in the open sheet, blending from the last layout.
+pub fn State.in_sheet(s: State, t: i64, i: u64) -> Pose {
+    let to = s.layout(t, i)
+    let k = s.moved[i].at(t)
+    if k == 1.0 { to } else { s.had[i].mix(to, k) }
+}
+
+pub fn State.badge(s: State, t: i64, i: u64) -> Pose {
+    let away = i == s.flying
+    let k = if away || i == s.landed { std.f32.max(0.0, s.back.at(t)) } else { 1.0 }
+    let x = 49.0 + 75.6 * i.to_f32() - s.strip.at(t)
+    let up = s.up.at(t)
+    let small = pose(x, lerp(724.0 + s.high - 874.0, 330.0, up), 66.0 * k)
+    // badges peel off the strip slightly out of step
+    let u = if up > 0.0 && up < 1.0 { c01(up * 1.25 - 0.06 * std.f32.min(4.0, abs(wrap(i.to_f32() - s.ring.at(t))))) } else { up }
+    let p = small.mix(s.in_sheet(t, i), u)
+    let edge = lerp(c01((x - 12.0) / 34.0) * c01((390.0 - x) / 34.0), 1.0, c01(u * 3.0))
+    Pose { ry: p.ry + (if i == s.badge { s.spin.at(t) } else { 0.0 }), op: if away { 0.0 } else { p.op * edge }, ..p }
+}
+
+priv fn bend(a: f32, b: f32, c: f32, d: f32, u: f32) -> f32 {
+    let v = 1.0 - u
+    v * v * v * a + 3.0 * v * v * u * b + 3.0 * v * u * u * c + u * u * u * d
+}
+
+/// The badge on its way to your hat, `u` from 0 to 1.
+pub fn State.flight(s: State, t: i64, u: f32) -> Pose {
+    let to = s.on_you(t, 306.0, 146.0)
+    let e = ease(u) * 0.5 + u * 0.5
+    Pose { ry: 4.0 * PI * std.f32.pow(u, 0.92), rz: std.f32.sin(u * 9.0) * 0.22, ..pose(bend(s.flew_from.x, 225.0, 455.0, to.x, e), bend(s.flew_from.y, 130.0, 110.0, to.y, e), lerp(s.flew_from.size, 33.0, c01((u - 0.3) / 0.55))) }
+}
+
+// ───────── chat
+
+pub fn State.chat_top(s: State, t: i64) -> f32 { lerp(s.high + 60.0, lerp(380.0 + s.high - 874.0, 108.0, s.board.at(t)), s.chat_up.at(t)) }
+
+pub fn State.composer(s: State, t: i64) -> f32 { lerp(808.0, 514.0, s.board.at(t)) + s.high - 874.0 + (1.0 - s.chat_up.at(t)) * 460.0 }
+
+pub fn State.last_line(s: State, i: u64) -> str {
+    let n = s.threads[i].len()
+    for j in 0..n {
+        let at = n - 1 - j
+        if s.threads[i][at].kind is .Text { return if s.threads[i][at].me { "You: ${s.threads[i][at].text}" } else { s.threads[i][at].text.clone() } }
+    }
+    PEOPLE[i].last.clone()
+}
+
+// ───────── words
+
+pub fn decimal(x: f32) -> str { std.text.fmt_f32_fixed(x, 1) }
+
+const PLACES: [str; 8] = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
+
+pub fn standing(period: u64) -> str {
+    let mine = rank(period, YOU)
+    if mine == 7 { return "You’re 1st · nobody left to catch" }
+    let next = ranked(period, mine + 1)
+    let behind = PEOPLE[next].km[period] - PEOPLE[YOU].km[period]
+    "You’re ${PLACES[7 - mine]} · ${decimal(behind)} km behind ${PEOPLE[next].name}"
+}
+
+/// Kilometres left to spend.
+pub fn State.budget(s: State) -> f32 {
+    let left: f32 = 11.6
+    for i in 0..5 {
+        if s.goods[i].place is .Worn { left -= ITEMS[i].price }
+    }
+    left
+}
+
+const WORDS: [str; 16] = ["Bring", "the", "food?", "for", "you", "where", "morning", "walk", "lake", "coming", "snack", "there", "now", "fancy", "quick", "warm"]
+
+pub fn State.suggestions(s: State) -> [str; 3] {
+    let spoken = false
+    for i in 0..s.threads[s.who].len() {
+        if s.threads[s.who][i].me && s.threads[s.who][i].kind is .Text { spoken = true }
+    }
+    if s.draft.len() == 0 { return if spoken { ["Fancy", "Morning", "I’m"] } else { ["Morning", "Where", "I’m"] } }
+    let word = last_word(s.draft)
+    if word.len() == 0 { return ["the", "food?", "you"] }
+    let low = lower(word)
+    let out = [word, "you", "there"]
+    let n: u64 = 1
+    for i in 0..16 {
+        let w = lower(WORDS[i])
+        if n < 3 && w != low && std.text.starts_with(w, low) {
+            if n == 1 { out[2] = "you" }
+            out[n] = WORDS[i].clone()
+            n += 1
+        }
+    }
+    out
+}
+
+pub fn last_word(text: str) -> str {
+    let from: u64 = 0
+    for i in 0..text.len() {
+        if text.byte(i) == ' ' { from = i + 1 }
+    }
+    text[from..text.len()].clone()
+}
+
+priv fn mapped(text: str, from: u8, to: u8, by: |u8| -> u8) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..text.len() {
+        let c = text.byte(i)
+        out.push_byte(if c >= from && c <= to { by(c) } else { c })
+    }
+    out.into_str_lossy()
+}
+
+pub fn lower(text: str) -> str { mapped(text, 'A', 'Z') { c => c + 32 } }
+
+pub fn upper(text: str) -> str { mapped(text, 'a', 'z') { c => c - 32 } }

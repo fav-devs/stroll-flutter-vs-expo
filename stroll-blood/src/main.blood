@@ -1,0 +1,87 @@
+/// The stage. Nothing here is a separate screen, so anything can fly anywhere.
+namespace app
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.status_bar(.Dark)
+    v.on_open(.Open)
+    v.call("fonts", "fonts", "load", "[]") { move _ => .Ready }
+    v.listen("typed", "keyboard", "key", "[]") { move r => .Key(r.body.clone()) }
+
+    // Drawing happens again only while a spring moves. This one never arrives, so
+    // the faces keep blinking. When motion is reduced, everything is already there.
+    let _ = v.spring_from("clock", 0.0, 1.0, native.Motion { stiffness: 0.0, damping: 0.0 })
+    let t = if v.env.reduce_motion { v.time() + 60_000 } else { v.time() }
+
+    let zoom = v.env.width / 402.0
+    let high = v.env.height / zoom
+    if abs(high - s.high) > 0.5 || abs(zoom - s.zoom) > 0.001 { v.after("room $high $zoom", 0.0, .Room { high, zoom }) }
+
+    v.col("stage", native.Style { overflow: .Hidden, background: PAGE, move_x: (v.env.width - 402.0) / 2.0, move_y: (v.env.height - s.high) / 2.0, scale: zoom, ..full(s) }) { v =>
+        if s.ready { stage(mut v, s, t) }
+    }
+}
+
+priv fn stage(mut v: native.View<Msg>, s: State, t: i64) {
+    v.col("world", native.Style { z: 0.0, ..full(s) }) { v =>
+        v.on_drag { d => .Drag(d) }
+        map_page(mut v, s, t)
+        board_page(mut v, s, t)
+        chats_page(mut v, s, t)
+        shop_page(mut v, s, t)
+        heads(mut v, s, t)
+    }
+    shop_goods(mut v, s, t)
+    map_controls(mut v, s, t)
+    tab_bar(mut v, s, t)
+    scrim(mut v, s, t)
+    badge_sheet(mut v, s, t)
+    if s.up.at(t) > 0.02 { v.col("over", layer(0.0)) { v => me(mut v, s, t, s.you(t)) } }
+    chat_sheet(mut v, s, t)
+    flight(mut v, s, t)
+    if v.env.platform is .Web { pretend_bar(mut v, s) }
+}
+
+priv fn scrim(mut v: native.View<Msg>, s: State, t: i64) {
+    let k = c01(std.f32.max(s.up.at(t), s.chat_up.at(t)))
+    if k < 0.005 { return }
+    frost(mut v, "frost", s, k)
+    let shade = native.Style { background: native.rgb(0x14141E), opacity: 0.3 * k, ..full(s) }
+    if s.sheet || s.chat { tap(mut v, "close", "Close", if s.chat { .CloseChat } else { .Lower }, 1.0, shade) { v => } } else { ghost(mut v, "shade", shade) { v => } }
+}
+
+/// The badge in the air, then a ring in its own outline and the daisy it knocks off.
+priv fn flight(mut v: native.View<Msg>, s: State, t: i64) {
+    if s.flying != NOTHING {
+        let p = s.flight(t, run(t, s.flew_at, 1000.0))
+        ghost(mut v, "flight", layer(0.0)) { v =>
+            posed(mut v, "badge", p, 214.0) { v => badge_face(mut v, s.flying, p.ry, 214.0, Look {}, true) }
+        }
+    }
+    let u = run(t, s.burst_at, 800.0)
+    if s.landed == NOTHING || u >= 1.0 { return }
+    let at = s.on_you(t, 306.0, 146.0)
+    let a = BADGES[s.landed].art
+    ghost(mut v, "landing", layer(0.0)) { v =>
+        let e = 1.0 - std.f32.pow(1.0 - c01(u * 1.33), 3.0)
+        let size = 34.0 + 92.0 * e
+        posed(mut v, "ring", pose(at.x, at.y, size), 126.0) { v =>
+            v.svg("svg", native.Svg { min_x: a.x, min_y: a.y, vb_width: a.w, vb_height: a.h }, area(0.0, 0.0, 126.0, 126.0)) { v =>
+                v.path("rim", SILS[a.sil.from], native.Shape { fill: .None, stroke: .Solid(native.Color { argb: a.accent }), stroke_opacity: 0.75 * (1.0 - e), stroke_width: (9.0 * (1.0 - e) + 2.0) * 0.5 * 268.8 / size, stroke_join: .Round })
+            }
+        }
+        let out = 1.0 - (1.0 - u) * (1.0 - u)
+        posed(mut v, "daisy", Pose { rz: -4.0 * u, op: c01((1.0 - u) * 3.0), ..pose(at.x - 52.0 * out, at.y - 40.0 * std.f32.sin(std.f32.min(1.0, u * 1.1) * PI * 0.9) + 34.0 * u * u, 24.0) }, 24.0) { v => picture(mut v, "art", DAISY, area(0.0, 0.0, 24.0, 24.0), Look {}) }
+    }
+}
+
+/// A phone brings its own status bar. A browser has none.
+priv fn pretend_bar(mut v: native.View<Msg>, s: State) {
+    ghost(mut v, "bar", layer(0.0)) { v =>
+        say(mut v, "time", "9:41", .Semi, 16.5, native.Style { letter_spacing: -0.3, ..area(48.0, 23.0, 60.0, 20.0) })
+        v.space("island", native.Style { radius: 20.0, background: native.BLACK, ..area(139.0, 14.0, 124.0, 36.0) })
+        icon(mut v, "signal", ICON_SIGNAL, 21.0, area(281.0, 22.0, 21.0, 21.0))
+        say(mut v, "net", "5G", .Medium, 15.0, native.Style { letter_spacing: -0.3, ..area(308.0, 24.0, 30.0, 18.0) })
+        v.col("battery", centred(native.Style { radius: 5.0, background: INK, ..area(334.0, 25.0, 26.0, 16.0) })) { v => say(mut v, "level", "88", .Bold, 11.5, native.Style { color: native.WHITE }) }
+        v.space("home", native.Style { radius: 3.0, background: INK, ..area(133.0, s.high - 13.0, 136.0, 5.0) })
+    }
+}

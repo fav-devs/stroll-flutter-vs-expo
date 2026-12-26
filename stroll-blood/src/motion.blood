@@ -1,0 +1,102 @@
+/// Springs as formulas of time.
+///
+/// `draw` may only read, so nothing here ticks. A `Num` remembers where it
+/// started, where it is going and when, and `at(t)` works out the rest. That
+/// gives delays, throw speeds and exact tests for free.
+namespace app
+
+@derive(Copy, Eq, std.Json)
+pub struct Num {
+    from: f32 = 0.0
+    to: f32 = 0.0
+    speed: f32 = 0.0
+    start: i64 = 0
+    k: f32 = 170.0
+    c: f32 = 22.0
+}
+
+pub fn num(x: f32) -> Num { Num { from: x, to: x } }
+
+/// Position and speed at `t`, in units and units per second.
+priv fn Num.now(n: Num, t: i64) -> (f32, f32) {
+    if t < n.start { return (n.from, 0.0) }
+    let s = (t - n.start).to_f32() / 1000.0
+    let a = n.c * 0.5
+    if s * a > 9.0 || (n.from == n.to && n.speed == 0.0) { return (n.to, 0.0) }
+    let w = std.f32.sqrt(std.f32.max(n.k - a * a, 0.01))
+    let x = n.from - n.to
+    let q = (n.speed + a * x) / w
+    let e = std.f32.exp(0.0 - a * s)
+    let sin = std.f32.sin(w * s)
+    let cos = std.f32.cos(w * s)
+    (n.to + e * (x * cos + q * sin), e * ((q * w - a * x) * cos - (x * w + a * q) * sin))
+}
+
+pub fn Num.at(n: Num, t: i64) -> f32 { n.now(t).0 }
+
+pub fn Num.speed_at(n: Num, t: i64) -> f32 { n.now(t).1 }
+
+pub fn Num.set(mut n: Num, x: f32) { n = num(x) }
+
+/// Springs to a target, keeping the speed it already has.
+pub fn Num.go(mut n: Num, t: i64, to: f32, k: f32, c: f32) {
+    let (x, v) = n.now(t)
+    n = Num { from: x, to, speed: v, start: t, k, c }
+}
+
+/// The same after a wait in seconds.
+pub fn Num.go_late(mut n: Num, t: i64, to: f32, k: f32, c: f32, wait: f32) {
+    n = Num { from: n.at(t), to, start: t + (wait * 1000.0).to_i64(), k, c }
+}
+
+/// The same with a push, in units per second.
+pub fn Num.throw(mut n: Num, t: i64, to: f32, k: f32, c: f32, speed: f32) {
+    n = Num { from: n.at(t), to, speed, start: t, k, c }
+}
+
+/// How far a stretch of `ms` that began at `start` has run, 0 to 1.
+pub fn run(t: i64, start: i64, ms: f32) -> f32 { c01((t - start).to_f32() / ms) }
+
+/// The same for one that repeats for ever.
+pub fn lap(t: i64, ms: i64) -> f32 { (t % ms).to_f32() / ms.to_f32() }
+
+pub fn lerp(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+pub fn c01(x: f32) -> f32 { if x <= 0.0 { 0.0 } else if x >= 1.0 { 1.0 } else { x } }
+
+pub fn clamp(x: f32, lo: f32, hi: f32) -> f32 { if x < lo { lo } else if x > hi { hi } else { x } }
+
+pub fn sign(x: f32) -> f32 { if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 } }
+
+pub fn abs(x: f32) -> f32 { if x < 0.0 { 0.0 - x } else { x } }
+
+pub fn ease(t: f32) -> f32 { 0.5 - std.f32.cos(PI * t) * 0.5 }
+
+pub const PI: f32 = 3.1415927
+
+/// Where something is on the stage: centre, size, turn, spin about its own
+/// upright axis, see-through and depth.
+@derive(Copy, Eq, std.Json)
+pub struct Pose {
+    x: f32 = 0.0
+    y: f32 = 0.0
+    size: f32 = 0.0
+    rz: f32 = 0.0
+    ry: f32 = 0.0
+    op: f32 = 1.0
+    z: f32 = 0.0
+}
+
+pub fn pose(x: f32, y: f32, size: f32) -> Pose { Pose { x, y, size } }
+
+pub fn Pose.mix(a: Pose, b: Pose, t: f32) -> Pose {
+    Pose {
+        x: lerp(a.x, b.x, t)
+        y: lerp(a.y, b.y, t)
+        size: lerp(a.size, b.size, t)
+        rz: lerp(a.rz, b.rz, t)
+        ry: lerp(a.ry, b.ry, t)
+        op: lerp(a.op, b.op, c01(t))
+        z: lerp(a.z, b.z, t)
+    }
+}

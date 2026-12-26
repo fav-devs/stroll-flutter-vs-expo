@@ -1,0 +1,164 @@
+namespace app
+
+/// Waits, then draws once: a wait on its own only moves the clock.
+fn later(mut t: native.Test<State, Msg>, ms: f32) {
+    t.wait(ms)
+    t.frame()
+}
+
+fn stroll() -> native.Test<State, Msg> {
+    let t = native.Test.open(State {}, draw, on)
+    t.reply("fonts", 200, "")
+    later(mut t, 1600.0)
+    t
+}
+
+fn badges() -> native.Test<State, Msg> {
+    let t = stroll()
+    t.tap("stage/tabs/Leaderboard")
+    later(mut t, 1200.0)
+    t.tap("stage/sheet/card")
+    later(mut t, 1200.0)
+    t
+}
+
+test "a spring starts late, lands, and can be thrown" {
+    let n = num(0.0)
+    n.go_late(1000, 1.0, 170.0, 22.0, 0.5)
+    assert n.at(1500) == 0.0
+    assert n.at(1600) > 0.2
+    assert n.at(4500) == 1.0
+    n.throw(5000, 1.0, 170.0, 22.0, 9.0)
+    assert n.at(5050) > 1.1
+    assert abs(n.speed_at(5000) - 9.0) < 0.01
+}
+
+test "nothing is drawn before the fonts are in" {
+    let t = native.Test.open(State {}, draw, on)
+    assert !t.has("stage/world")
+    t.reply("fonts", 200, "")
+    later(mut t, 100.0)
+    assert t.has("stage/world")
+}
+
+test "the pages change, and the badge strip belongs to one of them" {
+    let t = stroll()
+    assert t.has("stage/free")
+    assert !t.has("stage/sheet")
+    t.tap("stage/tabs/Leaderboard")
+    later(mut t, 1500.0)
+    assert !t.has("stage/free")
+    assert t.has("stage/sheet")
+    assert t.text("stage/world/board/standing") == "You’re 6th · 0.4 km behind Callum"
+    t.tap("stage/world/board/periods/Month")
+    later(mut t, 1500.0)
+    assert t.text("stage/world/board/standing") == "You’re 7th · 2.7 km behind Callum"
+}
+
+test "a throw lands the podium on a whole column" {
+    let t = stroll()
+    t.tap("stage/tabs/Leaderboard")
+    later(mut t, 1500.0)
+    let before = t.app.state.focus.to
+    t.drag("stage/world", -200.0, 0.0, 250.0)
+    let after = t.app.state.focus.to
+    assert after > before + 1.0
+    assert std.f32.round(after) == after
+}
+
+test "dragging a badge up opens the sheet without pressing the badge" {
+    let t = stroll()
+    t.tap("stage/tabs/Leaderboard")
+    later(mut t, 1200.0)
+    t.drag("stage/sheet/badges/badge1/tap", 0.0, -300.0, 250.0)
+    assert t.app.state.sheet
+    assert t.app.state.badge == 2
+    later(mut t, 1200.0)
+    t.drag("stage/sheet/badges/badge2/tap", 0.0, 330.0, 250.0)
+    assert !t.app.state.sheet
+}
+
+test "a badge flies to the hat, is worn, and comes off" {
+    let t = badges()
+    t.tap("stage/sheet/primary")
+    later(mut t, 400.0)
+    assert t.has("stage/flight/badge")
+    assert t.app.state.worn == NOTHING
+    later(mut t, 1000.0)
+    assert !t.has("stage/flight")
+    assert t.app.state.worn == 2
+    t.tap("stage/sheet/card")
+    later(mut t, 1200.0)
+    assert t.text("stage/sheet/primary/text") == "Take it off"
+    t.tap("stage/sheet/primary")
+    later(mut t, 500.0)
+    assert t.app.state.worn == NOTHING
+}
+
+test "the layouts go round, and only the honeycomb swells" {
+    let t = badges()
+    t.tap("stage/sheet/layout")
+    later(mut t, 1000.0)
+    let before = t.app.state.badge
+    t.drag("stage/sheet/badges/badge0/tap", 60.0, 60.0, 300.0)
+    assert t.app.state.sheet && t.app.state.badge == before
+    t.tap("stage/sheet/badges/badge0/tap")
+    later(mut t, 1000.0)
+    assert t.app.state.badge == 0
+    assert t.app.state.mode == 2
+    assert t.text("stage/sheet/detail0/title") == BADGES[0].title
+}
+
+test "Callum answers a badge, then brings the food" {
+    let t = badges()
+    t.tap("stage/sheet/secondary")
+    later(mut t, 600.0)
+    t.tap("stage/sheet/pal3/tap")
+    later(mut t, 1800.0)
+    assert t.app.state.threads[CALLUM][4].kind is .Typing
+    later(mut t, 4000.0)
+    assert t.app.state.threads[CALLUM].len() == 6
+    for letter in ["f", "o", "o", "d", "return"] { t.emit("keyboard", "key", letter) }
+    later(mut t, 8000.0)
+    let n = t.app.state.threads[CALLUM].len()
+    assert t.app.state.threads[CALLUM][6].text == "Food"
+    assert t.app.state.threads[CALLUM][n - 2].kind is .Photos
+    assert t.app.state.threads[CALLUM][n - 1].text == "Still warm. Better be quick."
+}
+
+test "delete takes a whole character" {
+    let t = stroll()
+    t.app.state.chat = true
+    t.app.state.draft = "I’"
+    t.emit("keyboard", "key", "delete")
+    assert t.app.state.draft == "I"
+}
+
+test "the shop keeps to your budget and one pair of glasses" {
+    let t = stroll()
+    t.tap("stage/tabs/Shop")
+    later(mut t, 2000.0)
+    t.tap("stage/goods/tag1/price")
+    later(mut t, 1000.0)
+    assert t.app.state.goods[1].place is .Worn
+    t.tap("stage/goods/tag3/price")
+    later(mut t, 1000.0)
+    assert t.app.state.goods[1].place is .Shelf
+    assert t.app.state.goods[3].place is .Worn
+    t.tap("stage/goods/tag2/price")
+    later(mut t, 1000.0)
+    assert t.app.state.goods[2].place is .Shelf
+    assert abs(t.app.state.budget() - 6.6) < 0.01
+}
+
+test "an open app never stops moving, and stays still when motion is reduced" {
+    let t = stroll()
+    later(mut t, 3000.0)
+    assert t.screen.frames > 0
+    let calm = native.Env { reduce_motion: true }
+    let still = native.Test.open_in(State {}, calm, draw, on)
+    still.reply("fonts", 200, "")
+    still.tap("stage/tabs/Shop")
+    assert still.has("stage/goods/tag2")
+    assert !still.has("stage/free")
+}

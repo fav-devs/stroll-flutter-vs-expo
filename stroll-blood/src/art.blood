@@ -1,0 +1,192 @@
+/// Draws the shared stickers: a white die-cut border, a stack of shapes and
+/// live "pie" eyes. The drawings themselves are in art_data.blood.
+namespace app
+
+@derive(Copy, Eq)
+pub struct Span { from: u64 = 0, to: u64 = 0 }
+
+pub struct Ink {
+    d: str
+    fill: u32 = 0
+    stroke: u32 = 0
+    width: f32 = 0.0
+    opacity: f32 = 1.0
+    mood: u32 = 0
+    even: bool = false
+}
+
+@derive(Copy, Eq)
+pub struct Eye { x: f32, y: f32, rx: f32, ry: f32, r: f32 }
+
+pub struct Label { text: str, x: f32, y: f32, turn: f32 }
+
+@derive(Copy, Eq)
+pub struct Art {
+    x: f32
+    y: f32
+    w: f32
+    h: f32
+    vb: f32 = 0.0
+    accent: u32 = 0
+    inks: Span = Span {}
+    after: Span = Span {}
+    sil: Span = Span {}
+    eyes: Span = Span {}
+    happy: Span = Span {}
+    rim: Span = Span {}
+}
+
+/// How a sticker looks right now.
+@derive(Copy, Eq)
+pub struct Look {
+    mood: Mood = .Calm
+    life: Life = Life {}
+    glint: f32 = -1.0
+    bare: bool = false
+    tint: native.Color = INK
+}
+
+@derive(Copy, Eq, std.Json)
+pub enum Mood { Calm, Happy, Oh }
+
+/// 0 looks right at you, 1 is wide open.
+@derive(Copy, Eq)
+pub struct Life { gaze: f32 = 0.2, open: f32 = 1.0 }
+
+const GAZES: [f32; 8] = [0.2, 0.2, 0.1, 0.2, -0.35, 0.6, 1.0, 3.3]
+
+@overflow(wrap)
+priv fn dice(seed: i64, turn: i64) -> u64 {
+    let x = (seed * 7919 + turn * 104729 + 12345).to_u64()
+    x = (x ^ (x >> 13)) * 1274126177
+    x = (x ^ (x >> 16)) * 2246822519
+    (x ^ (x >> 15)) & 0xFFFF_FFFF
+}
+
+/// Blinks and glances, worked out from the time alone. The same seed gives the
+/// same face, so two drawings of one person stay in step.
+pub fn life(t: i64, seed: i64) -> Life {
+    let clock = t + seed * 1733
+    let turn = clock / 2600
+    let ms = (clock % 2600).to_f32()
+    let d = dice(seed, turn)
+    let blink = ms - (d % 2000).to_f32()
+    let open = if d % 10 >= 6 || blink < 0.0 || blink > 200.0 { 1.0 } else if blink < 90.0 { 1.0 - blink / 90.0 } else { (blink - 90.0) / 110.0 }
+    let was = GAZES[(dice(seed, turn - 1) / 64) % 8]
+    let next = GAZES[(d / 64) % 8]
+    let u = c01((ms - ((d / 4096) % 2000).to_f32()) / 260.0)
+    Life { gaze: lerp(was, next, u * u * (3.0 - 2.0 * u)), open }
+}
+
+priv fn point(mut out: str, e: Eye, ry: f32, a: f32) {
+    let r = e.r * PI / 180.0
+    let c = std.f32.cos(r)
+    let s = std.f32.sin(r)
+    let x = e.rx * std.f32.cos(a)
+    let y = ry * std.f32.sin(a)
+    out.push("${tenth(e.x + x * c - y * s)} ${tenth(e.y + x * s + y * c)}")
+}
+
+pub fn tenth(x: f32) -> f32 { std.f32.floor(x * 10.0 + 0.5) / 10.0 }
+
+/// Half of an eye from angle `a`. Turning it is looking around, squashing it is blinking.
+priv fn half(mut out: str, e: Eye, open: f32, a: f32, join: str) {
+    let ry = tenth(e.ry * std.f32.max(0.07, open))
+    out.push(join)
+    point(mut out, e, ry, a)
+    out.push("A${e.rx} $ry ${e.r} 0 1 ")
+    point(mut out, e, ry, a + PI)
+}
+
+priv fn draw_eyes(mut v: native.View<Msg>, eyes: Span, l: Life) {
+    let white = ""
+    let dark = ""
+    for i in eyes.from..eyes.to {
+        let e = EYES[i]
+        half(mut white, e, l.open, 0.0 - PI / 2.0, "M")
+        half(mut white, e, l.open, PI / 2.0, "L")
+        half(mut dark, e, l.open, l.gaze - PI / 2.0, "M")
+        dark.push("Z")
+    }
+    v.path("white", white, native.Shape { fill: .Solid(native.WHITE) })
+    v.path("dark", dark, native.Shape { fill: .Solid(native.rgb(0x240A02)) })
+}
+
+priv fn brush(c: u32, tint: native.Color) -> native.Brush { if c == 0 { .None } else if c == 1 { .Solid(tint) } else { .Solid(native.Color { argb: c }) } }
+
+priv fn draw_inks(mut v: native.View<Msg>, name: str, inks: Span, look: Look) {
+    for i in inks.from..inks.to {
+        if (INKS[i].mood == 1 && look.mood is .Oh) || (INKS[i].mood == 2 && !(look.mood is .Oh)) { continue }
+        let line = INKS[i].stroke != 0
+        v.path("$name$i", INKS[i].d, native.Shape {
+            fill: brush(INKS[i].fill, look.tint)
+            fill_rule: if INKS[i].even { .Evenodd } else { .Inherit }
+            stroke: if line { brush(INKS[i].stroke, look.tint) } else { .Inherit }
+            stroke_width: if line { INKS[i].width } else { native.UNSET }
+            stroke_cap: if line { .Round } else { .Inherit }
+            stroke_join: if line { .Round } else { .Inherit }
+            opacity: if INKS[i].opacity == 1.0 { native.UNSET } else { INKS[i].opacity }
+        })
+    }
+}
+
+priv fn border(mut v: native.View<Msg>, a: Art, name: str, color: native.Color, width: f32) {
+    for i in a.sil.from..a.sil.to { v.path("$name$i", SILS[i], native.Shape { fill: .Solid(color), stroke: .Solid(color), stroke_width: width, stroke_join: .Round }) }
+}
+
+/// One drawing in a box of its own. A box of another shape stretches it, which is
+/// how things squash and turn: Blood can only scale both ways at once.
+pub fn picture(mut v: native.View<Msg>, key: str, a: Art, s: native.Style, look: Look) {
+    let frame = native.Svg { min_x: a.x, min_y: a.y, vb_width: a.w, vb_height: a.h, fit: .None }
+    v.svg(key, frame, s) { v =>
+        if !look.bare {
+            border(mut v, a, "g", native.rgb(0xD9D9E0), a.vb * 0.088)
+            border(mut v, a, "b", native.WHITE, a.vb * 0.075)
+        }
+        draw_inks(mut v, "i", a.inks, look)
+        if look.mood is .Happy && a.happy.from != a.happy.to {
+            for i in a.happy.from..a.happy.to { v.path("h$i", SMILES[i], native.Shape { fill: .None, stroke: .Solid(native.rgb(0x1E0B08)), stroke_width: 11.0, stroke_cap: .Round }) }
+        } else if a.eyes.from != a.eyes.to { draw_eyes(mut v, a.eyes, look.life) }
+        draw_inks(mut v, "a", a.after, look)
+        if look.glint > 0.0 && look.glint < 1.0 {
+            v.path("glint", shine(a, look.glint), native.Shape { fill: .Solid(native.WHITE), opacity: 0.36 })
+        }
+    }
+}
+
+/// The band of light that crosses a badge. There is no clip path to hold it inside
+/// the outline, so this cuts the outline down to the band instead.
+priv fn shine(a: Art, t: f32) -> str {
+    let out = ""
+    let x = a.vb * (2.0 * t - 0.5)
+    slice(mut out, a, x, a.vb * 0.17)
+    slice(mut out, a, x + a.vb * 0.21, a.vb * 0.05)
+    out
+}
+
+/// Keeps the part of the outline between two slanted lines (Sutherland–Hodgman).
+priv fn slice(mut out: str, a: Art, x: f32, wide: f32) {
+    let shape: Vec<(f32, f32)> = []
+    for i in a.rim.from..a.rim.to { shape.push(RIMS[i]) }
+    let left = cut(shape, x, 1.0)
+    let band = cut(left, x + wide, -1.0)
+    for i in 0..band.len() { out.push("${if i == 0 { "M" } else { "L" }}${tenth(band[i].0)} ${tenth(band[i].1)}") }
+    if band.len() > 0 { out.push("Z") }
+}
+
+priv fn cut(shape: Vec<(f32, f32)>, x: f32, side: f32) -> Vec<(f32, f32)> {
+    let kept: Vec<(f32, f32)> = []
+    let n = shape.len()
+    for i in 0..n {
+        let p = shape[i]
+        let q = shape[(i + 1) % n]
+        let a = (p.0 + p.1 * 0.5 - x) * side
+        let b = (q.0 + q.1 * 0.5 - x) * side
+        if a >= 0.0 { kept.push(p) }
+        if (a >= 0.0) != (b >= 0.0) {
+            let u = a / (a - b)
+            kept.push((lerp(p.0, q.0, u), lerp(p.1, q.1, u)))
+        }
+    }
+    kept
+}

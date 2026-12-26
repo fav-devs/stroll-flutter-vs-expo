@@ -1,0 +1,312 @@
+/// The badge sheet and the chat sheet.
+namespace app
+
+// ───────── a badge that can turn round
+
+/// Draws a badge turned by `turn` about its upright axis. There is no 3D here, so
+/// turning is drawing it narrower, and past edge-on it shows its back.
+pub fn badge_face(mut v: native.View<Msg>, i: u64, turn: f32, base: f32, look: Look, two_sided: bool) {
+    let c = std.f32.cos(turn)
+    let k = std.f32.max(0.01, abs(c))
+    let left = base * (1.0 - k) / 2.0
+    if !two_sided || c > -0.02 { return picture(mut v, "front", BADGES[i].art, area(left, 0.0, base * k, base), look) }
+    let u = base / 200.0
+    picture(mut v, "back", BADGE_BACK, area(left, 0.0, base * k, base), Look {})
+    picture(mut v, "with", PEOPLE[BADGES[i].with].art, area(left + 50.0 * u * k, 22.0 * u, 100.0 * u * k, 100.0 * u), Look {})
+    v.space("plate", native.Style { radius: 5.0 * u, background: native.WHITE, ..area(left + 41.0 * u * k, 117.0 * u, 118.0 * u * k, 40.0 * u) })
+    // words can't be drawn narrower, so they fade in once the badge is nearly flat
+    v.col("words", centred(native.Style { opacity: c01((k - 0.6) / 0.3), ..area(41.0 * u, 117.0 * u, 118.0 * u, 40.0 * u) })) { v =>
+        say(mut v, "with", if BADGES[i].with == YOU { "on your own" } else { "with ${PEOPLE[BADGES[i].with].name}" }, .Bold, 15.0 * u, native.Style { letter_spacing: -0.4 })
+        say(mut v, "date", BADGES[i].date, .Medium, 11.0 * u, native.Style { color: GREY })
+    }
+}
+
+// ───────── badge sheet
+
+/// How far the closed strip is pushed off the stage on the other tabs.
+priv fn State.hidden(s: State, t: i64) -> f32 { (1.0 - std.f32.max(c01(s.pages[1].at(t)), c01(s.up.at(t)))) * 260.0 }
+
+pub fn badge_sheet(mut v: native.View<Msg>, s: State, t: i64) {
+    let away = s.hidden(t)
+    if away > 258.0 { return }
+    let up = s.up.at(t)
+    let k = c01(up)
+    let top = s.sheet_top(t) + away
+    let hive = s.sheet && s.mode == 1
+    v.col("sheet", layer(0.0)) { v =>
+        if !hive { v.on_drag { d => .Sheet(d) } }
+        let side = lerp(10.0, 0.0, k)
+        v.col("card", native.Style { radius: lerp(38.0, 42.0, k), background: native.rgb(0xFDFDFE), ..area(side, top, 402.0 - side * 2.0, lerp(133.0, s.high - 68.0, up)) }) { v =>
+            v.label("Badges")
+            if !s.sheet { v.on_press(.Raise) }
+        }
+        // on the honeycomb, only the header moves the sheet
+        if hive { v.col("grip", area(0.0, top, 402.0, 80.0)) { v => v.on_drag { d => .Sheet(d) } } }
+        header(mut v, s, t, top)
+        v.col("badges", layer(0.0)) { v =>
+            for i in 0..9 { badge_actor(mut v, s, t, i, away * (1.0 - k), hive) }
+        }
+        for i in 0..9 { details(mut v, s, t, i) }
+        buttons(mut v, s, t)
+    }
+}
+
+priv fn header(mut v: native.View<Msg>, s: State, t: i64, top: f32) {
+    let k = c01(s.up.at(t))
+    let speed = s.up.speed_at(t) + (if s.axis == 2 { s.pull } else { 0.0 })
+    let lag = clamp(speed, -9.0, 9.0)
+    ghost(mut v, "title", layer(0.0)) { v =>
+        handle(mut v, speed, area(182.0, top + 6.0, 38.0, 12.0))
+        say(mut v, "name", "Badges", .Bold, 22.0, about(native.Style { letter_spacing: -0.6, move_x: lerp(33.0, 117.0, k), move_y: top + lerp(20.0, 23.0, k) + lag * 1.2, ..area(0.0, 0.0, 120.0, 27.0) }, lerp(18.5 / 22.0, 1.0, k), 0.0, 0.0))
+        say(mut v, "count", "4 of 9", .Plain, 15.5, native.Style { color: GREY, move_x: lerp(327.0, 118.0, k * k * (3.0 - 2.0 * k)), move_y: top + lerp(22.0, 49.0, k) + lag * 2.2, ..area(0.0, 0.0, 70.0, 19.0) })
+    }
+    let tools = c01(k * 2.0 - 1.0)
+    if tools < 0.01 { return }
+    tap(mut v, "layout", "Change layout", .Layout, 0.86, centred(native.Style { opacity: tools, radius: 22.0, background: CHIP, ..area(285.0, top + 21.0, 44.0, 44.0) })) { v => dots(mut v, s, t) }
+    round(mut v, "close", "Close badges", ICON_DOWN, .Lower, 44.0, 22.0, native.Style { opacity: tools, ..area(337.0, top + 21.0, 44.0, 44.0) })
+}
+
+const ARC: [(f32, f32, f32); 9] = [(11.0, 6.0, 3.4), (5.0, 11.0, 2.2), (17.0, 11.0, 2.2), (2.5, 16.5, 1.4), (19.5, 16.5, 1.4), (11.0, 6.0, 3.0), (11.0, 6.0, 3.0), (5.0, 11.0, 2.0), (17.0, 11.0, 2.0)]
+
+priv fn dot_at(mode: u64, i: u64) -> (f32, f32, f32) {
+    let n = i.to_f32()
+    if mode == 0 { return (11.0 + 8.5 * std.f32.sin(n * 0.698), 11.0 + 6.3 * std.f32.cos(n * 0.698), 1.0 + 1.5 * std.f32.max(0.0, std.f32.cos(n * 0.698))) }
+    if mode == 1 { return (4.5 + 6.5 * (i % 3).to_f32(), 4.0 + 6.2 * (i / 3).to_f32() + (if i % 3 == 1 { 3.0 } else { 0.0 }), 1.8) }
+    ARC[i]
+}
+
+/// The layout button: nine dots that rearrange into ring, grid and arc.
+priv fn dots(mut v: native.View<Msg>, s: State, t: i64) {
+    let u = run(t, s.mode_at, 420.0) - 1.0
+    let k = 1.0 + 2.7 * u * u * u + 1.7 * u * u
+    v.svg("dots", native.Svg { width: 22.0, height: 22.0 }, native.Style {}) { v =>
+        for i in 0..9 {
+            let a = dot_at((s.mode + 2) % 3, i)
+            let b = dot_at(s.mode, i)
+            v.circle("$i", lerp(a.0, b.0, k), lerp(a.1, b.1, k), std.f32.max(0.0, lerp(a.2, b.2, k)), native.Shape { fill: .Solid(INK) })
+        }
+    }
+}
+
+priv fn badge_actor(mut v: native.View<Msg>, s: State, t: i64, i: u64, drop: f32, hive: bool) {
+    let p = s.badge(t, i)
+    let hot = s.sheet && s.badge == i && BADGES[i].won()
+    posed(mut v, "badge$i", Pose { y: p.y + drop, ..p }, 214.0) { v =>
+        if hive { v.on_drag { d => .Explore { badge: i, drag: d } } }
+        tap(mut v, "tap", "Badge ${BADGES[i].title}", .Badge(i), 1.0, area(0.0, 0.0, 214.0, 214.0)) { v => badge_face(mut v, i, p.ry, 214.0, Look { life: life(t, 40 + i.to_i64()), glint: if hot { lap(t, 3600) * 4.235 } else { -1.0 } }, hot) }
+    }
+}
+
+priv fn details(mut v: native.View<Msg>, s: State, t: i64, i: u64) {
+    let d = wrap(i.to_f32() - s.ring.at(t))
+    let det = s.detail.at(t)
+    let op = c01((s.up.at(t) - 0.55) / 0.45) * c01(det) * c01(1.0 - 2.3 * abs(d))
+    if op < 0.01 { return }
+    ghost(mut v, "detail$i", native.Style { opacity: op, align: .Center, move_x: d * 210.0, move_y: s.sheet_top(t) - 108.0 + (1.0 - det) * 34.0, ..area(0.0, 518.0 + (s.high - 874.0) * 0.35, 402.0, 130.0) }) { v =>
+        say(mut v, "title", BADGES[i].title, .Heavy, 34.0, native.Style { letter_spacing: -1.5 })
+        say(mut v, "sub", BADGES[i].sub, .Plain, 16.5, native.Style { color: GREY, letter_spacing: -0.1, margin_top: 7.0, margin_bottom: 14.0 })
+        if BADGES[i].won() {
+            say(mut v, "date", if BADGES[i].with == YOU { BADGES[i].date } else { "${BADGES[i].date} with ${PEOPLE[BADGES[i].with].name}" }, .Medium, 16.0, native.Style { letter_spacing: -0.2 })
+            return
+        }
+        v.col("track", native.Style { width: 192.0, height: 7.0, radius: 4.0, overflow: .Hidden, background: native.rgb(0xECECF0), margin_bottom: 12.0 }) { v => v.space("bar", native.Style { radius: 4.0, background: native.Color { argb: BADGES[i].art.accent }, ..area(0.0, 0.0, std.f32.max(7.0, 192.0 * BADGES[i].part * c01(1.0 - abs(d) * 1.4)), 7.0) }) }
+        say(mut v, "note", BADGES[i].note, .Medium, 15.5, native.Style { letter_spacing: -0.2 })
+    }
+}
+
+priv fn buttons(mut v: native.View<Msg>, s: State, t: i64) {
+    let up = s.up.at(t)
+    let det = s.detail.at(t)
+    let op = c01((up - 0.3) / 0.4) * c01(det)
+    let drop = (1.0 - c01(up)) * 60.0 + (1.0 - det) * 34.0
+    let won = BADGES[s.badge].won()
+    let on = s.worn == s.badge
+    let bar = centred(native.Style { dir: .Row, opacity: op, radius: 28.0, gap: 9.0 })
+    if op > 0.01 {
+        let name = if !won { "Find someone" } else if on { "Take it off" } else { "Wear it" }
+        tap(mut v, "primary", name, .Primary, 0.97, native.Style { move_y: drop, position: .Absolute, left: 29.0, top: 717.0 + s.high - 874.0, width: 344.0, height: 56.0, background: INK, ..bar }) { v =>
+            icon(mut v, "icon", if won { ICON_HAT } else { ICON_PIN }, 21.0, native.Style { color: native.WHITE, rotate: if on { -17.0 } else { 0.0 } })
+            say(mut v, "text", name, .Semi, 16.5, native.Style { color: native.WHITE, letter_spacing: -0.2 })
+        }
+        let other = if won { "Show a friend" } else { "How far" }
+        let ink = c01(1.0 - s.pick.at(t) * 2.5)
+        tap(mut v, "secondary", other, .Secondary, 0.97, native.Style { move_y: drop * 1.4, position: .Absolute, left: 29.0, top: 784.0 + s.high - 874.0, width: 344.0, height: 55.0, background: native.rgb(0xEFEFF2), ..bar }) { v =>
+            icon(mut v, "icon", if won { ICON_FRIEND } else { ICON_RING }, 22.0, native.Style { opacity: ink })
+            say(mut v, "text", other, .Semi, 16.5, native.Style { opacity: ink, letter_spacing: -0.2 })
+        }
+    }
+    if s.pick.at(t) < 0.01 { return }
+    for i in PALS {
+        posed(mut v, "pal$i", s.pal(t, i), 80.0) { v =>
+            tap(mut v, "tap", "Send to ${PEOPLE[i].name}", .Send(i), 1.35, area(0.0, 0.0, 80.0, 80.0)) { v => picture(mut v, "face", PEOPLE[i].art, area(0.0, 0.0, 80.0, 80.0), Look { life: life(t, i.to_i64()) }) }
+        }
+    }
+}
+
+// ───────── chat
+
+pub fn chat_sheet(mut v: native.View<Msg>, s: State, t: i64) {
+    if !s.chat && s.chat_up.at(t) < 0.002 { return }
+    let top = s.chat_top(t)
+    let low = s.composer(t)
+    let who = s.who
+    let n = s.threads[who].len()
+    let sent = n
+    for i in 0..n {
+        if s.threads[who][i].kind is .Badge { sent = i }
+    }
+    v.col("chat", layer(0.0)) { v =>
+        v.col("body", layer(0.0)) { v =>
+            v.on_drag { d => .Pull(d) }
+            v.space("paper", native.Style { radius_top_left: 42.0, radius_top_right: 42.0, background: native.rgb(0xF3F3F6), ..area(0.0, top, 402.0, s.high) })
+            let tall = std.f32.max(0.0, low - 32.0 - top - 84.0)
+            v.col("lines", native.Style { overflow: .Hidden, ..area(0.0, top + 84.0, 402.0, tall) }) { v =>
+                for i in 0..n { row(mut v, s, t, i, tall, i == sent) }
+                v.space("fade", native.Style { background: native.rgb(0xF3F3F6).fade(0.0), gradient_to: native.rgb(0xF3F3F6), gradient_angle: 0.0, ..area(0.0, 0.0, 402.0, 26.0) })
+            }
+            let free = if PEOPLE[who].eta.len() > 0 { "\u{A0}away · free till 13:00" } else { "Not far · free all day" }
+            handle(mut v, (s.chat_up.speed_at(t) + s.pull) * 0.7 + s.board.speed_at(t) * 0.5, area(182.0, top + 6.0, 38.0, 12.0))
+            say(mut v, "name", PEOPLE[who].name, .Bold, 21.0, native.Style { letter_spacing: -0.7, ..area(116.0, top + 18.0, 200.0, 26.0) })
+            v.row("about", area(117.0, top + 45.0, 220.0, 18.0)) { v =>
+                if PEOPLE[who].eta.len() > 0 { say(mut v, "eta", PEOPLE[who].eta, .Semi, 14.5, native.Style { color: GREY }) }
+                say(mut v, "free", free, .Plain, 14.5, native.Style { color: GREY, letter_spacing: -0.1 })
+            }
+            round(mut v, "close", "Close chat", ICON_DOWN, .CloseChat, 44.0, 22.0, area(338.0, top + 21.0, 44.0, 44.0))
+        }
+        let landed = s.badge_in.at(t)
+        if sent < n && landed != 1.0 {
+            let to = pose(324.0, low - 32.0 - s.threads[who][sent].up.at(t) - 158.0 + 62.0, 126.0)
+            ghost(mut v, "flying", layer(0.0)) { v =>
+                let p = s.badge_from.mix(to, landed)
+                posed(mut v, "badge", p, 214.0) { v => badge_face(mut v, s.threads[who][sent].badge, p.ry, 214.0, Look {}, false) }
+            }
+        }
+        ghost(mut v, "friend", layer(0.0)) { v =>
+            posed(mut v, "face", s.head_from.mix(pose(61.0, top + 28.0, 104.0), s.head_in.at(t)), 118.0) { v => picture(mut v, "art", PEOPLE[who].art, area(0.0, 0.0, 118.0, 118.0), Look { life: life(t, who.to_i64()), mood: if who == CALLUM { s.mood } else { .Calm } }) }
+        }
+        composer(mut v, s, t, low)
+        keyboard(mut v, s, t)
+    }
+}
+
+const BLUE: native.Color = native.rgb(0x1B8CF8)
+
+/// One line of the chat. It grows from its own bottom corner.
+priv fn row(mut v: native.View<Msg>, s: State, t: i64, i: u64, tall: f32, last: bool) {
+    let who = s.who
+    let me = s.threads[who][i].me
+    let kind = s.threads[who][i].kind
+    let high = kind.tall()
+    let pop = s.threads[who][i].pop.at(t)
+    let top = tall - 2.0 - high - s.threads[who][i].up.at(t)
+    if top > tall || top + high < -20.0 { return }
+    let calm = kind is .Photos | .Note
+    let k = if calm { 0.6 + 0.4 * std.f32.max(0.01, pop) } else { 0.35 + 0.65 * std.f32.max(0.01, pop) }
+    let side: native.Justify = if kind is .Note { .Center } else if me { .End } else { .Start }
+    v.row("line${s.threads[who][i].key}", about(native.Style { opacity: c01(pop * (if calm { 1.5 } else { 2.0 })), justify: side, align: .End, ..area(16.0, top, 371.0, high) }, k, if me { 1.0 } else { 0.0 }, 1.0)) { v =>
+        match kind {
+            .Note => say(mut v, "note", s.threads[who][i].text, .Plain, 13.0, native.Style { color: native.rgb(0xA6A6AE), margin_bottom: 12.0 })
+            .Text => {
+                let edge = if me { native.Style { radius_bottom_right: 6.0, background: BLUE } } else { native.Style { radius_bottom_left: 6.0, background: native.WHITE } }
+                v.col("bubble", native.Style { height: 41.0, padding_x: 15.0, justify: .Center, radius: 21.0, ..edge }) { v => say(mut v, "text", s.threads[who][i].text, .Plain, 16.5, native.Style { color: if me { native.WHITE } else { INK }, letter_spacing: -0.25 }) }
+            }
+            .Typing => typing(mut v, t)
+            .Photos => photos(mut v, s, t)
+            .Badge => {
+                v.col("sent", native.Style { width: 126.0, height: 158.0, align: .Center, gap: 6.0 }) { v =>
+                    v.col("badge", native.Style { width: 126.0, height: 126.0, opacity: if !last || s.badge_in.at(t) == 1.0 { 1.0 } else { 0.0 } }) { v => picture(mut v, "art", BADGES[s.threads[who][i].badge].art, area(0.0, 0.0, 126.0, 126.0), Look { glint: lap(t, 3600) * 4.235 }) }
+                    say(mut v, "text", s.threads[who][i].text, .Semi, 14.0, native.Style { letter_spacing: -0.2 })
+                }
+            }
+            .Head => picture(mut v, "head", PEOPLE[who].art, native.Style { width: 130.0, height: 130.0, margin_left: 4.0 }, Look { mood: .Happy })
+        }
+    }
+}
+
+priv fn typing(mut v: native.View<Msg>, t: i64) {
+    v.row("typing", centred(native.Style { width: 67.0, height: 41.0, radius: 21.0, radius_bottom_left: 6.0, gap: 4.4, background: native.WHITE })) { v =>
+        for i in 0..3 {
+            let k = std.f32.max(0.0, std.f32.sin((lap(t, 1000) - i.to_f32() * 0.16) * 2.0 * PI))
+            v.space("$i", native.Style { width: 8.0, height: 8.0, radius: 4.0, move_y: -4.0 * k, background: native.rgb(0xCFCFD5).mix(GREY, k) })
+        }
+    }
+}
+
+/// Two photos. Tapping throws them apart sideways and they swap places mid-flight.
+priv fn photos(mut v: native.View<Msg>, s: State, t: i64) {
+    let out = std.f32.sin(c01(s.swap.at(t)) * PI)
+    tap(mut v, "photos", "Photos", .Photos, 0.98, native.Style { width: 270.0, height: 214.0, z: 0.0 }) { v =>
+        for i in 0..2 {
+            let side = if i == 0 { -1.0 } else { 1.0 }
+            let front = s.photo == i
+            let turn = (if i == 0 { -0.1 } else { 0.08 }) + side * out * 0.1
+            v.col("photo$i", native.Style { z: if front { 2.0 } else { 1.0 }, padding: 3.0, radius: 20.0, background: native.WHITE, shadow_y: 5.0, shadow_blur: 14.0, shadow_color: native.rgb(0x000020).fade(0.13), move_x: side * out * 34.0, rotate: turn * 180.0 / PI, scale: if front { 1.0 } else { 0.97 }, ..area(if i == 0 { 6.0 } else { 106.0 }, 8.0, 154.0, 193.0) }) { v =>
+                v.col("print", native.Style { flex: 1.0, radius: 17.0, overflow: .Hidden }) { v =>
+                    picture(mut v, "scene", if i == 0 { PHOTO_BITE } else { PHOTO_TIN }, area(0.0, 0.0, 148.0, 187.0), Look { bare: true })
+                    picture(mut v, "face", HEAD_CALLUM, native.Style { rotate: if i == 0 { 3.4 } else { -2.9 }, ..area(26.0, 38.0, 104.0, 104.0) }, Look { bare: true, mood: if i == 0 { .Happy } else { .Calm }, life: life(t, 60) })
+                }
+            }
+        }
+    }
+}
+
+/// Spaces that keep their width at the end of a line.
+priv fn firm(text: str) -> str {
+    let out = ""
+    for part in std.text.split(text, " ") {
+        if out.len() > 0 || part.len() == 0 { out.push("\u{A0}") }
+        out.push(part)
+    }
+    out
+}
+
+priv fn composer(mut v: native.View<Msg>, s: State, t: i64, low: f32) {
+    let y = low - 23.0
+    let has = s.draft.len() > 0
+    round(mut v, "share", "Share place", ICON_PIN, .Share, 47.0, 23.0, native.Style { background: native.WHITE, ..area(16.0, y, 47.0, 47.0) })
+    v.row("field", native.Style { radius: 24.0, background: native.WHITE, align: .Center, padding_left: 18.0, ..area(71.0, y, 316.0, 47.0) }) { v =>
+        v.on_press(.Keys)
+        v.label("Message")
+        if has { say(mut v, "draft", firm(s.draft), .Plain, 16.5, native.Style { letter_spacing: -0.2 }) }
+        v.space("caret", native.Style { width: 2.0, height: 21.0, margin_x: 1.0, background: BLUE, opacity: if lap(t, 1050) < 0.55 && s.board.at(t) > 0.5 { 1.0 } else { 0.0 } })
+        if has {
+            round(mut v, "send", "Send", ICON_UP, .Key("return"), 37.0, 21.0, native.Style { background: BLUE, color: native.WHITE, ..area(274.0, 5.0, 37.0, 37.0) })
+        } else {
+            say(mut v, "hint", "Message ${PEOPLE[s.who].name}", .Plain, 16.5, native.Style { color: native.rgb(0xA3A3AB), letter_spacing: -0.2 })
+            icon(mut v, "clip", ICON_CLIP, 23.0, native.Style { color: native.rgb(0x77777F), ..area(240.0, 12.0, 23.0, 23.0) })
+            v.col("you", area(269.0, 1.0, 45.0, 45.0)) { v => myself(mut v, s, t, 45.0, 1.0) }
+        }
+    }
+}
+
+const ROWS: [(str, f32); 3] = [("qwertyuiop", 7.5), ("asdfghjkl", 27.0), ("zxcvbnm", 66.0)]
+
+priv fn key(mut v: native.View<Msg>, name: str, sends: str, x: f32, y: f32, wide: f32, body: |mut native.View<Msg>| -> ()) {
+    tap(mut v, "key $name", "Key $name", .Key(sends.clone()), 0.9, centred(native.Style { radius: 9.0, background: native.WHITE, shadow_y: 1.0, shadow_color: native.rgb(0x000020).fade(0.1), ..area(x, y, wide, 44.0) })) { v => body(mut v) }
+}
+
+priv fn keyboard(mut v: native.View<Msg>, s: State, t: i64) {
+    let y = (1.0 - s.board.at(t)) * 330.0 + (1.0 - s.chat_up.at(t)) * 460.0
+    if y > 329.0 { return }
+    v.col("keyboard", native.Style { move_y: y, radius_top_left: 28.0, radius_top_right: 28.0, background: native.rgb(0xE9EAF0), ..area(0.0, s.high - 325.0, 402.0, 400.0) }) { v =>
+        let words = s.suggestions()
+        for i in 0..3 {
+            tap(mut v, "word$i", "Suggest ${words[i]}", .Suggest(words[i].clone()), 0.94, centred(area(4.0 + i.to_f32() * 131.0, 8.0, 131.0, 40.0))) { v => say(mut v, "text", words[i], .Plain, 16.5, native.Style { letter_spacing: -0.2 }) }
+        }
+        v.space("line1", native.Style { background: native.rgb(0xCACBD3), ..area(135.0, 18.0, 1.0, 21.0) })
+        v.space("line2", native.Style { background: native.rgb(0xCACBD3), ..area(266.0, 18.0, 1.0, 21.0) })
+        for r in 0..3 {
+            for i in 0..ROWS[r].0.len() {
+                let letter = ROWS[r].0[i..i + 1].clone()
+                key(mut v, letter, letter, ROWS[r].1 + i.to_f32() * 39.3, 54.0 + r.to_f32() * 52.0, 33.4) { v => say(mut v, "text", if s.caps { upper(letter) } else { letter.clone() }, .Plain, 22.0, native.Style {}) }
+            }
+        }
+        key(mut v, "shift", "shift", 7.5, 158.0, 42.0) { v => icon(mut v, "icon", if s.caps { ICON_SHIFT_ON } else { ICON_SHIFT }, 22.0, native.Style {}) }
+        key(mut v, "delete", "delete", 351.0, 158.0, 43.0) { v => icon(mut v, "icon", ICON_DEL, 23.0, native.Style {}) }
+        key(mut v, "123", "?", 7.5, 210.0, 78.0) { v => say(mut v, "text", "123", .Plain, 16.0, native.Style {}) }
+        key(mut v, "space", " ", 91.5, 210.0, 217.0) { v => }
+        key(mut v, "return", "return", 315.0, 210.0, 79.0) { v => icon(mut v, "icon", ICON_RET, 22.0, native.Style {}) }
+        icon(mut v, "smile", ICON_SMILE, 27.0, area(34.0, 268.0, 27.0, 27.0))
+        icon(mut v, "mic", ICON_MIC, 27.0, area(341.0, 268.0, 27.0, 27.0))
+    }
+}
