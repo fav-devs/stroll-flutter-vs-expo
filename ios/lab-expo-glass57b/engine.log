@@ -1,0 +1,4 @@
+WRONG out/results/expo/expo-20261226-092439-20ed/run.json: glass.move@gesture is left out: it says pass but has no numbers
+WRONG out/results/expo/expo-20261226-092439-20ed/run.json: glass.scale@zero is left out: it says pass but has no numbers
+iOS 26.5 simulator, 402 × 874: Expo (release, 1 runs), 23 tests
+Report: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/report/index.html

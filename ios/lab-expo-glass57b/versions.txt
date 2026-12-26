@@ -1,0 +1,6 @@
+Xcode 26.6
+Build version 17F113
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+com.apple.CoreSimulator.SimRuntime.iOS-26-5 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro

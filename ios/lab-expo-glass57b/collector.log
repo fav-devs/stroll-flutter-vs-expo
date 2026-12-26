@@ -1,0 +1,61 @@
+The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
+  On this computer or a simulator:  http://127.0.0.1:8790
+  Type this into the app on a phone: http://192.168.64.3:8790
+For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
+hello from expo (expo-20261226-091756-79ed), 6488.2 ms after launch
+hello from expo (expo-20261226-091913-cb3f), 6170.5 ms after launch
+hello from expo (expo-20261226-092019-f435), 6998.1 ms after launch
+hello from expo (expo-20261226-092143-6209), 9167.6 ms after launch
+hello from expo (expo-20261226-092306-34c3), 7682.8 ms after launch
+hello from expo (expo-20261226-092324-c855), 4639.9 ms after launch
+hello from expo (expo-20261226-092336-a213), 4520.4 ms after launch
+hello from expo (expo-20261226-092425-f72c), 5238.7 ms after launch
+hello from expo (expo-20261226-092439-20ed), 5096.2 ms after launch
+expo: glass.still look (1)
+expo: glass.still@swiftui look (2)
+expo: glass.move pass (3)
+expo: glass.move@gesture pass (4)
+expo: glass.under pass (5)
+expo: glass.scale pass (6)
+expo: glass.scale@zero pass (7)
+expo: glass.fade-half look (8)
+expo: glass.fade-half@swiftui look (9)
+expo: glass.fade-out look (10)
+expo: glass.fade-out@swiftui look (11)
+expo: glass.fade-out@changed look (12)
+expo: glass.fade-out@changed-style look (13)
+expo: glass.fade-out@changed-scheme look (14)
+expo: glass.fade-out@changed-touch look (15)
+expo: glass.fade-out@container look (16)
+expo: glass.fade-floor look (17)
+expo: glass.fade-floor@swiftui look (18)
+expo: glass.fade-effect look (19)
+expo: glass.fade-effect@swiftui look (20)
+expo: glass.mount-faded look (21)
+expo: glass.mount-faded@swiftui look (22)
+expo: glass.mount-faded@entering look (23)
+expo: glass.mount-faded@zoom look (24)
+expo: glass.mount-faded@late look (25)
+expo: glass.mount-faded@container look (26)
+expo: glass.remount look (27)
+expo: glass.remount@swiftui look (28)
+expo: glass.remount@recycled look (29)
+expo: glass.remount@hidden look (30)
+expo: glass.screen look (31)
+expo: glass.screen@push look (32)
+expo: glass.screen@push-bottom look (33)
+expo: glass.screen@push-modal look (34)
+expo: glass.screen@covered look (35)
+expo: glass.sheet look (36)
+expo: glass.scroll pass (37)
+expo: glass.clip look (38)
+expo: glass.clip@swiftui look (39)
+expo: glass.merge look (40)
+expo: glass.merge@swiftui look (41)
+expo: glass.morph look (42)
+expo: glass.morph@swiftui look (43)
+expo: glass.touch skip (44)
+expo: glass.many pass (45)
+expo: glass.dark look (46)
+expo: glass.dark@swiftui look (47)
+expo is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/expo/expo-20261226-092439-20ed/run.json

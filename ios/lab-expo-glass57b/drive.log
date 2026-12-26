@@ -1,0 +1,10 @@
+calm after 143 s
+still busy after 61 s
+calm after 56 s
+still busy after 62 s
+still busy after 65 s
+calm after 10 s
+calm after 5 s
+calm after 42 s
+starts [6170.5, 6998.1, 9167.6, 7682.8, 4639.9, 4520.4, 5238.7] menu {'cpu_s': 3.67, 'rss_mb': 319.3, 'procs': 1}
+done True, 19 tests with a result, opened again 0 times, 247 s
