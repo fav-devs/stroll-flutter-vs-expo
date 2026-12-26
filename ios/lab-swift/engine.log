@@ -1,0 +1,7 @@
+note  out/results/swift/swift-20261226-081750-afbb/run.json: motion.list@swiftui: blank is missing
+note  out/results/swift/swift-20261226-082743-0b54/run.json: motion.list@swiftui: blank is missing
+note  out/results/swift/swift-20261226-083139-da92/run.json: motion.list@swiftui: blank is missing
+note  out/results/swift/swift-20261226-083605-e4ad/run.json: motion.list@swiftui: blank is missing
+note  out/results/swift/swift-20261226-084037-0a27/run.json: motion.list@swiftui: blank is missing
+iOS 26.5 simulator, 402 × 874: Swift (release, 6 runs), 122 tests
+Report: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/report/index.html
