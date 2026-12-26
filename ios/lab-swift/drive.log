@@ -1,19 +1,238 @@
-calm after 215 s
-calm after 36 s
-calm after 42 s
-calm after 5 s
-still busy after 62 s
-still busy after 78 s
-still busy after 62 s
+calm after 261 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+still busy after 60 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
 still busy after 61 s
-starts [1527.3, 1476.1, 1601.3, 4115.6, 10759.4, 32163.6, 1976.5] menu {'cpu_s': 2.13, 'rss_mb': 248.2, 'procs': 1}
-done True, 118 tests with a result, opened again 0 times, 528 s
-restart check ['store.keep']
-calm after 45 s
-round 2: 45 tests, opened again 0 times, 216 s
-calm after 19 s
-round 3: 45 tests, opened again 0 times, 214 s
-calm after 54 s
-round 4: 45 tests, opened again 0 times, 209 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+calm after 33 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
 still busy after 62 s
-round 5: 45 tests, opened again 0 times, 213 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+calm after 7 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+calm after 24 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+calm after 10 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+starts [] menu {}
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+done False, 0 tests with a result, opened again 15 times, 2453 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+restart check []
+still busy after 62 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+round 2: 0 tests, opened again 15 times, 2448 s
+calm after 5 s
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
+launch failed: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1):
+Simulator device failed to launch com.example.lab.swift.
+The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.example.lab.swift" is unknown to FrontB
+no hello within 30 s
+stuck or crashed in None, opening it again
