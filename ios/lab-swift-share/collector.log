@@ -1,0 +1,4 @@
+The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
+  On this computer or a simulator:  http://127.0.0.1:8790
+  Type this into the app on a phone: http://192.168.64.4:8790
+For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
