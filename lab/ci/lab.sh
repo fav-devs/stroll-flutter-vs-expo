@@ -9,7 +9,7 @@ case $app in
   flutter) flutter --version >> "$OUT/versions.txt"; flutter build ios --simulator --debug >> "$log" 2>&1; built=$(ls -d build/ios/iphonesimulator/*.app 2>/dev/null) ;;
   swift) brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen >> "$log" 2>&1; xcodegen >> "$log" 2>&1
     xcodebuild -project LabSwift.xcodeproj -scheme LabSwift -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- build >> "$log" 2>&1; built=$(ls -d build/Build/Products/Release-iphonesimulator/*.app 2>/dev/null) ;;
-  *) npm ci >> "$log" 2>&1 && npx expo run:ios --configuration Release --device generic --output build >> "$log" 2>&1; built=$(ls -d build/*.app 2>/dev/null) ;;
+  *) npm ci >> "$log" 2>&1 && { [ -z "${SWAP:-}" ] || npm install --no-save $SWAP >> "$log" 2>&1; } && npx expo run:ios --configuration Release --device generic --output build >> "$log" 2>&1; built=$(ls -d build/*.app 2>/dev/null) ;;
 esac
 took=$(($(date +%s) - start)); [ -n "$built" ] && built="$PWD/$built"; cd "$root"
 grep -E "error:|\.swift:[0-9]+:[0-9]+: error" "$log" | sort -u | head -80 > "$OUT/errors.txt"

@@ -24,6 +24,8 @@ jobs:
       apps: ${{ steps.read.outputs.apps }}
       only: ${{ steps.read.outputs.only }}
       rounds: ${{ steps.read.outputs.rounds }}
+      swap: ${{ steps.read.outputs.swap }}
+      into: ${{ steps.read.outputs.into }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,12 +37,14 @@ jobs:
         run: |
           echo "apps=$(jq -c --arg a "$APPS" 'if $a == "" then .apps else ($a | split(",")) end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
           echo "only=$(jq -r --arg o "$ONLY" 'if $o == "" then .only else $o end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
+          echo "swap=$(jq -r '.swap // ""' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
+          echo "into=$(jq -r '.into // ""' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
           echo "rounds=$(jq -r '.rounds // 0' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
   ios:
     name: iOS, ${{ matrix.app }}
     needs: plan
     concurrency:
-      group: lab-${{ matrix.app }}
+      group: lab-${{ matrix.app }}${{ needs.plan.outputs.into }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -74,9 +78,11 @@ jobs:
         env:
           ONLY: ${{ needs.plan.outputs.only }}
           ROUNDS: ${{ needs.plan.outputs.rounds }}
+          # Other package versions for the same app, as in "expo-glass-effect@57.0.1".
+          SWAP: ${{ needs.plan.outputs.swap }}
         run: bash lab/ci/lab.sh "${{ matrix.app }}" "$ONLY" "$ROUNDS"
       - name: Keep results and pictures
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bash lab/ci/keep.sh "ios/lab-${{ matrix.app }}"
+        run: bash lab/ci/keep.sh "ios/lab-${{ matrix.app }}${{ needs.plan.outputs.into }}"
