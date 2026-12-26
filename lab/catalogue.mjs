@@ -118,7 +118,7 @@ export const tests = [
   T('net.small', '50 small requests in a row', 'measure', 'GET /net/json?n=1, one after the other.', { metrics: { each_ms: ['ms', 'less'] } }),
   T('net.many', '40 requests at once', 'measure', 'GET /net/json?n=20 forty times in parallel.', { metrics: { all_ms: ['ms', 'less'] } }),
   T('net.big', 'Big answer', 'measure', 'GET /net/json?n=20000 (about 5 MB). Time to the text and time to parse it into typed values. 5 rounds.', { metrics: { text_ms: ['ms', 'less'], parse_ms: ['ms', 'less'] } }),
-  T('net.smooth', 'Animation during a big answer', 'measure', 'A spinning square while net.big runs twice. Shows whether parsing stops the screen.', { ...FRAMES }),
+  T('net.smooth', 'Animation during a big answer', 'measure', 'A spinning square while net.big runs again and again, at least twice and for at least 1.5 s. Shows whether parsing stops the screen.', { ...FRAMES }),
   T('net.up', 'Upload 5 MB', 'measure', 'POST /net/upload, 3 rounds. The answer’s byte count must match.', { metrics: { up_ms: ['ms', 'less'] } }),
   T('net.stop', 'Cancel', 'measure', 'GET /net/delay?ms=5000, cancel after 100 ms. `stopped` is 1 if the app heard no answer AND /net/aborted counts it.', { metrics: { stopped: ['', 'more'] } }),
   T('net.errors', 'Errors', 'measure', 'Status 404 and 500, a dead port, a 1 s timeout, broken JSON. `handled` counts those that arrived as an ordinary error.', { metrics: { handled: ['of 5', 'more'] } }),
@@ -138,7 +138,7 @@ export const tests = [
   T('work.matrix', 'Multiply 160 × 160 matrices', 'measure', 'Three plain loops, 64-bit floats.', { metrics: { ms: ['ms', 'less'] } }),
   T('work.text', 'Build and search text', 'measure', 'Join 50,000 words, split them again, count the distinct ones in a map.', { metrics: { ms: ['ms', 'less'] } }),
   T('work.bridge', '1000 calls to the system', 'measure', 'Call the cheapest native method there is and wait for each answer.', { metrics: { each_us: ['µs', 'less'] } }),
-  T('work.away', 'Work off the main thread', 'measure', 'The primes test 10 times in the background, if possible, while a square spins.', { ...FRAMES, metrics: { ms: ['ms', 'less'] } }),
+  T('work.away', 'Work off the main thread', 'measure', 'The primes test in the background, if possible, at least 10 times and for at least 1.5 s, while a square spins.', { ...FRAMES, metrics: { ms: ['ms', 'less'] } }),
 
   // ── System features
   T('system.clip', 'Clipboard', 'measure', 'Write a text and read it back.', { metrics: { ok: ['', 'more'] } }),

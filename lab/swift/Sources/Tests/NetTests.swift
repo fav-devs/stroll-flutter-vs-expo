@@ -114,7 +114,13 @@ enum NetTests {
         var trouble: Error?
         let work = Task { @MainActor in
             do {
-                for _ in 0..<2 { _ = try await bigRound(session, url) }
+                try await Task.sleep(nanoseconds: 400_000_000)
+                let began = clockNow()
+                var rounds = 0
+                while rounds < 2 || milliseconds(since: began) < 1500 {
+                    rounds += 1
+                    _ = try await bigRound(session, url)
+                }
             } catch { trouble = error }
             finished = true
         }

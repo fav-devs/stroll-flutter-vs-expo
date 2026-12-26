@@ -354,7 +354,7 @@ enum Catalogue {
                  does: "GET /net/json?n=20000 (about 5 MB). Time to the text and time to parse it into typed values. 5 rounds.",
                  units: ["text_ms": "ms", "parse_ms": "ms"], byRunner: false),
         TestInfo(id: "net.smooth", group: "net", title: "Animation during a big answer", kind: "measure",
-                 does: "A spinning square while net.big runs twice. Shows whether parsing stops the screen.",
+                 does: "A spinning square while net.big runs again and again, at least twice and for at least 1.5 s. Shows whether parsing stops the screen.",
                  units: [:], byRunner: false),
         TestInfo(id: "net.up", group: "net", title: "Upload 5 MB", kind: "measure",
                  does: "POST /net/upload, 3 rounds. The answer’s byte count must match.",
@@ -408,7 +408,7 @@ enum Catalogue {
                  does: "Call the cheapest native method there is and wait for each answer.",
                  units: ["each_us": "µs"], byRunner: false),
         TestInfo(id: "work.away", group: "work", title: "Work off the main thread", kind: "measure",
-                 does: "The primes test 10 times in the background, if possible, while a square spins.",
+                 does: "The primes test in the background, if possible, at least 10 times and for at least 1.5 s, while a square spins.",
                  units: ["ms": "ms"], byRunner: false),
     ]
 
