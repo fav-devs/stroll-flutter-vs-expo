@@ -26,7 +26,7 @@ dependencies:
   http: ^1.7.0
   image_picker: ^1.2.4
   local_auth: ^3.0.4
-  mapkit_flutter: ^0.10.0
+  mapkit_flutter: 0.8.0
   mobile_scanner: ^7.5.1
   path_provider: ^2.1.7
   sensors_plus: ^7.1.1

@@ -753,10 +753,10 @@ packages:
     dependency: "direct main"
     description:
       name: mapkit_flutter
-      sha256: "86de30c2aa20accd1ff26659657dc05e1e9622ed3db0cf834494da52d988c108"
+      sha256: "81e1649d213d1edf64298591b4426bca28e83eecb2a43dadc4902c04e42280f4"
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.0"
+    version: "0.8.0"
   matcher:
     dependency: transitive
     description:
