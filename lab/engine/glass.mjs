@@ -72,16 +72,31 @@ export function glassDifference(a, b) {
   return sum / n / 255
 }
 
+/** How much of the picture under the glass a plain see-through tint explains, 0 to 1: after = none × something + a color. */
+export function flatness(after, none) {
+  const { width: w, height: h } = none; let explained = 0, total = 0
+  for (let c = 0; c < 3; c++) {
+    let n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0
+    for (let y = Math.ceil(h * (158 / 420)); y < Math.floor(h * (262 / 420)); y += 2) for (let x = Math.ceil(w * (76 / 360)); x < Math.floor(w * (284 / 360)); x++) { const i = (y * w + x) * 3 + c, a = none.data[i], b = after.data[i]; n++; sx += a; sy += b; xx += a * a; yy += b * b; xy += a * b }
+    const cov = n * xy - sx * sy, vx = n * xx - sx * sx, vy = n * yy - sy * sy; if (vx) explained += (cov * cov) / vx; total += vy
+  }
+  return total ? explained / total : 0
+}
+
 /*
- * Thresholds. `strength` is how much the glass changes the backdrop: the difference between a picture with glass and one without.
- * Measured on the striped stage in Chromium: a blur of 2, 8 and 20 pixels gives 0.04, 0.16 and 0.30, a 7 % white tint alone 0.03,
- * and the same scene twice 0. These numbers have not been checked against Apple's own glass yet: look at the pictures too.
- *   VISIBLE 0.02  below this there was no glass to lose, so nothing can be decided
- *   SAME    0.15  `after` may differ from `before` by 15 % of the strength (or 0.01): glass picks up its light a little anew after a move
- *   LOST    0.20  less than 20 % of the strength is left: only a faint tint at most, the glass is gone
+ * Limits. `strength` is how much the glass changes the backdrop: the difference between a picture with glass and one without.
+ * Set on pictures of iOS 26.5 in the simulator, from the Swift and the Blood app (regular glass: strength 0.36). There, glass that
+ * came back was the same to the last pixel. Damaged glass was made from the same pictures: the glass faded into `none`, moved, or
+ * replaced by a plain tint. Not checked yet: pictures of a real phone, dark mode, and glass that is really broken.
+ *   VISIBLE 0.02   below this there was no glass to lose, so nothing can be decided
+ *   SAME    0.05   `after` may differ from `before` by 5 % of the strength (or 0.01). Glass at 95 % passes, at 90 % it is `changed`;
+ *                  a shift of 2 points passes, one of 4 points does not
+ *   LOST    0.20   less than 20 % of the strength is left: the glass is gone
+ *   FLAT    0.995  the backdrop shows through sharp and in place, only tinted: no blur and no bending, so the glass is gone too.
+ *                  Whole glass gives 0.75, clear glass 0.93, glass faded to 40 % 0.994, a plain tint 1
  * Everything between is `changed`, and `left` says how much of the strength is left.
  */
-export const LIMITS = { VISIBLE: 0.02, SAME: 0.15, LOST: 0.2, NOISE: 0.01 }
+export const LIMITS = { VISIBLE: 0.02, SAME: 0.05, LOST: 0.2, NOISE: 0.01, FLAT: 0.995 }
 
 export function judgeGlass(before, after, none) {
   const same = (a, b) => Math.abs(a.width - b.width) <= 2 && Math.abs(a.height - b.height) <= 2
@@ -94,5 +109,6 @@ export function judgeGlass(before, after, none) {
   if (strength < LIMITS.VISIBLE) return { verdict: 'unknown', ...out, reason: 'no glass can be seen in the picture before either' }
   if (moved <= Math.max(LIMITS.NOISE, LIMITS.SAME * strength)) return { verdict: 'kept', ...out }
   if (left < LIMITS.LOST) return { verdict: 'gone', ...out }
+  if (flatness(after, none) > LIMITS.FLAT) return { verdict: 'gone', ...out, reason: 'only a plain tint is left, without blur or bending' }
   return { verdict: 'changed', ...out }
 }

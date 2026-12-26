@@ -49,7 +49,7 @@ details { border: 1px solid var(--line); border-radius: 14px; background: var(--
 summary { padding: 12px 16px; cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px }
 summary span { font-weight: 400; color: var(--ink2) }
 .in { padding: 0 16px 16px }
-.shots { display: grid; gap: 16px } .shots .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px } .shots .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px }
 figure { margin: 0; flex: none } figure img { display: block; height: 220px; width: auto; max-width: none; border-radius: 10px; border: 1px solid var(--line); background: var(--line) }
 figcaption { font-size: 12px; color: var(--ink2); margin-top: 4px }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px } .steps button { min-height: 36px; padding: 4px 12px; font-size: 14px } .steps button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
@@ -121,9 +121,9 @@ function place(out, p) {
   const apps = Object.keys(p.apps), used = Object.keys(p.score)
   out.append(el('nav', { 'aria-label': 'Groups' }, el('a', { href: '#overview' }, 'Overview'), used.map((g) => el('a', { href: '#' + g }, S.groups[g]))))
   out.append(el('section', { id: 'overview' }, el('h2', {}, p.label), p.machine && el('p', { class: 'quiet small' }, `Ran on ${p.machine}`),
-    el('ul', { class: 'apps' }, apps.map((a) => el('li', {}, key(a), el('b', {}, name(a)), ` ${p.apps[a].framework}, ${p.apps[a].mode}, ${p.apps[a].hz ?? '?'} Hz, ${p.apps[a].runs.length} ${p.apps[a].runs.length === 1 ? 'run' : 'runs'}${p.apps[a].runs.some((r) => !r.done) ? ' (not all finished)' : ''}`))),
+    el('ul', { class: 'apps' }, apps.map((a) => el('li', {}, key(a), el('b', {}, name(a)), ` ${p.apps[a].framework}, ${p.apps[a].mode}, ${p.apps[a].hz ?? '?'} Hz${p.apps[a].hz_from === 'others' ? ' (as the other apps say)' : ''}, ${p.apps[a].runs.filter((r) => r.tests > 1).length} ${p.apps[a].runs.filter((r) => r.tests > 1).length === 1 ? 'run' : 'runs'}${p.apps[a].runs.some((r) => !r.done) ? ' (not all finished)' : ''}`))),
     p.words.notes.map((t) => el('p', {}, t)), el('h3', {}, 'Scoreboard'), scoreboard(p, apps, used),
-    el('p', { class: 'quiet small' }, `A win is a test where one framework is clearly best in at least one number and clearly behind in none. “Clearly” means the 95 % intervals don’t overlap and the gap is over 5 %. Swift is there as a control and takes no part in winning.`)))
+    el('p', { class: 'quiet small' }, `A win is a test where one framework is clearly best in at least one number and clearly behind in none. “Clearly” means the 95 % intervals don’t overlap and the gap is over 5 %. Swift is there as a control and takes no part in winning. “All smooth” means every app was as fast as the screen can show. That is good, but no evidence for anyone.`)))
   for (const g of used) {
     const list = S.tests.filter((t) => t.group === g && p.tests[t.id])
     out.append(el('section', { id: g, 'aria-labelledby': g + '-h' }, el('h2', { id: g + '-h' }, S.groups[g]), el('p', {}, p.words.groups[g]), results(p, apps, list), list.map((t) => more(p, apps, t))))
@@ -131,7 +131,7 @@ function place(out, p) {
 }
 
 function scoreboard(p, apps, used) {
-  const parts = [['win', 'won'], ['tie', 'level'], ['mixed', 'mixed'], ['behind', 'behind'], ['unsure', 'too few rounds'], ['unsupported', 'not possible'], ['fail', 'failed'], ['gone', 'glass gone'], ['skip', 'not run']]
+  const parts = [['win', 'won'], ['tie', 'level'], ['smooth', 'all smooth'], ['mixed', 'mixed'], ['behind', 'behind'], ['unsure', 'too few rounds'], ['unsupported', 'not possible'], ['fail', 'failed'], ['gone', 'glass gone'], ['skip', 'not run']]
   return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Scoreboard' }, el('table', { id: 'score' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Group'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
     el('tbody', {}, used.map((g) => el('tr', {}, el('th', { scope: 'row' }, S.groups[g]), apps.map((a) => {
       const s = p.score[g][a], has = parts.filter(([k]) => s[k])
@@ -151,14 +151,25 @@ function state(c, numbers = []) {
   const [text, kind] = STATUS[c.status]
   return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && ' ', c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none') }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
           c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason),
-    numbers.map((n) => el('span', { class: 'sub' }, `${n.title} `, el('b', { style: 'color:var(--ink)' }, num(n.value) + unitOf(n.unit)), n.lo !== null && num(n.lo) !== num(n.hi) && ` (${num(n.lo)} to ${num(n.hi)})`)))
+    numbers.map((n) => el('span', { class: 'sub' }, `${n.title} `, figure(n, n.unit), n.lo !== null && num(n.lo) !== num(n.hi) && n.seen !== 0 && ` (${num(n.lo)} to ${num(n.hi)})`, n.noisy && ' ⚠ noisy')))
 }
 function cell(row, a) {
   const v = row.values[a]; if (!v) return el('td', {}, el('span', { class: 'quiet' }, '–'))
-  const x = row.apps[a] ?? {}, u = unitOf(row.unit), wide = v.lo !== null && num(v.lo) !== num(v.hi)
-  const tag = x.verdict === 'best' ? el('span', { class: 'tag good' }, '✓ best') : x.verdict === 'behind' && x.ratio ? el('span', { class: 'tag none' }, `${num(x.ratio)}× worse`) : x.verdict === 'not comparable' ? el('span', { class: 'tag none' }, 'not comparable') : null
-  return el('td', {}, el('b', {}, num(v.value) + u), ' ', tag, wide && el('span', { class: 'sub' }, `${num(v.lo)} to ${num(v.hi)}`), v.lo === null && el('span', { class: 'sub' }, `${v.n} ${v.n === 1 ? 'round' : 'rounds'}, too few to compare`),
-    v.worst !== undefined && el('span', { class: 'sub' }, `95 % under ${num(v.p95)} ms, worst ${num(v.worst)} ms${v.dropped === null ? '' : `, ${num(v.dropped * 100)} % dropped`}`), x.verdict === 'not comparable' && el('span', { class: 'why' }, x.reason))
+  const x = row.apps[a] ?? {}
+  const tag = x.verdict === 'best' ? el('span', { class: 'tag good' }, '✓ best') : x.verdict === 'behind' && x.ratio ? el('span', { class: 'tag none' }, `${v.seen === 0 ? 'at least ' : ''}${num(x.ratio)}× worse`) : x.verdict === 'smooth' ? el('span', { class: 'tag none' }, 'all smooth') : x.verdict === 'not comparable' ? el('span', { class: 'tag none' }, 'not comparable') : null
+  return el('td', {}, figure(v, row.unit), ' ', tag, x.verdict === 'alone' && x.versus && el('span', { class: 'tag none' }, x.versus > 1 ? `${v.seen === 0 ? 'at least ' : ''}${num(x.versus)}× worse than Swift` : `${num(1 / x.versus)}× better than Swift`), about(v), x.verdict === 'unsure' && x.ratio > 1.5 && el('span', { class: 'sub' }, `${num(x.ratio)}× the best, but not certain`), x.verdict === 'not comparable' && el('span', { class: 'why' }, x.reason))
+}
+/** No frame at all in the measured time only gives an upper end. */
+const figure = (v, unit) => el('b', { style: 'color:var(--ink)' }, (v.seen === 0 ? 'under ' : '') + num(v.value) + unitOf(unit))
+function about(v) {
+  const frames = v.worst !== undefined, short = v.time !== undefined && v.time < 1000
+  return [v.lo !== null && num(v.lo) !== num(v.hi) && v.seen !== 0 && el('span', { class: 'sub' }, `${num(v.lo)} to ${num(v.hi)}`),
+    v.lo === null && el('span', { class: 'sub' }, short ? `only ${num(v.time / 1000)} s measured, too short to judge` : `${v.n} ${v.n === 1 ? 'round' : 'rounds'}, too few to compare`),
+    v.noisy && el('span', { class: 'sub' }, `⚠ noisy, don’t rely on it: ${num(v.p5)} to ${num(v.p95)}`),
+    frames && v.seen === 0 && el('span', { class: 'sub' }, `no new picture in ${num(v.time / 1000)} s`), frames && v.seen > 0 && v.time >= 1000 && v.value < 15 && el('span', { class: 'sub' }, `only ${v.seen} frames in ${num(v.time / 1000)} s`),
+    frames && v.seen !== 0 && el('span', { class: 'sub' }, `95 % under ${num(v.p95)} ms, worst ${num(v.worst)} ms${v.dropped === null ? '' : `, ${num(v.dropped * 100)} % dropped`}`),
+    v.thread === 'code' && el('span', { class: 'sub' }, 'its code thread, the slower one'), v.thread === 'only code' && el('span', { class: 'sub' }, 'its code thread; the drawing thread was not measured'),
+    v.js && v.thread === 'screen' && el('span', { class: 'sub' }, `code thread: ${num(v.js.fps)} fps, worst ${num(v.js.worst)} ms`)]
 }
 
 function more(p, apps, t) {
@@ -177,7 +188,7 @@ function more(p, apps, t) {
   if (t.group === 'glass' && shots.length) { d.open = true; fill() }
   return d
 }
-const glassWords = (g) => ({ kept: 'The glass is still there afterwards.', gone: `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
+const glassWords = (g) => ({ kept: 'The glass is still there afterwards.', gone: g.reason ? `The glass is gone: ${g.reason}.` : `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
 
 function frameCharts(p, apps, cells, t) {
   const steps = [...new Set(apps.flatMap((a) => Object.keys(cells[a].frames)))], box = el('div'), holder = el('div')

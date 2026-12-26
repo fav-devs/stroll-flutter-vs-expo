@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { deflateSync, crc32 } from 'node:zlib'
-import { decodePng, encodePng, crop, resize, judgeGlass } from '../glass.mjs'
+import { decodePng, encodePng, crop, resize, judgeGlass, flatness } from '../glass.mjs'
 
 // The stage of SPEC.md at 1 or 2 pixels per point
 const COLORS = ['FF5A2A', '1B8CF8', 'C2EF45', '111114', 'FFFFFF', 'A3123A'].map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)))
@@ -39,6 +39,19 @@ test('unknown: no glass before, other sizes, no reference', () => {
 })
 test('works at 2 pixels per point', () => { const n = stage(2), b = glass(n, 2); assert.equal(judgeGlass(b, b, n).verdict, 'kept'); assert.equal(judgeGlass(b, n, n).verdict, 'gone') })
 
+// Real pictures of the Swift app on iOS 26.5 in the simulator, one pixel per point
+const real = (n) => decodePng(fs.readFileSync(new URL(`./pictures/ios26-${n}.png`, import.meta.url))), bare = real('none'), before = real('before')
+const mix = (a, b, t) => ({ ...a, data: a.data.map((v, i) => Math.round(v * (1 - t) + (typeof b === 'number' ? b : b.data[i]) * t)) })
+const moved = (p, d) => ({ ...p, data: p.data.map((v, i) => { const x = Math.floor(i / 3) % p.width, y = Math.floor(i / 3 / p.width); return y > 143 && y < 277 && x >= d ? p.data[i - 3 * d] : v }) })
+test('real iOS glass: back after a fade, and the same glass damaged by hand', () => {
+  const j = (p) => judgeGlass(before, p, bare).verdict
+  assert.equal(j(real('after')), 'kept'); assert.equal(j(mix(bare, before, 0.96)), 'kept'); assert.equal(j(moved(before, 1)), 'kept')
+  for (const t of [0.9, 0.7, 0.4]) { const r = judgeGlass(before, mix(bare, before, t), bare); assert.equal(r.verdict, 'changed', String(t)); assert.ok(Math.abs(r.left - t) < 0.02) }
+  assert.equal(j(moved(before, 6)), 'changed'); assert.equal(j(real('clear')), 'changed')
+  assert.equal(j(bare), 'gone'); assert.equal(j(mix(bare, before, 0.1)), 'gone')
+  for (const [color, t] of [[255, 0.2], [255, 0.5], [255, 0.8], [0, 0.5], [128, 0.6]]) { const r = judgeGlass(before, mix(bare, color, t), bare); assert.equal(r.verdict, 'gone', `${color} ${t}`); assert.ok(r.left < 0.2 || /plain tint/.test(r.reason)) }
+  assert.ok(flatness(before, bare) < 0.85); assert.ok(flatness(real('clear'), bare) < 0.98)
+})
 test('PNG there and back, crop and resize', () => {
   const back = decodePng(encodePng(blurred)); assert.deepEqual(back, blurred)
   const c = crop(blurred, 24, 40, 24, 10); assert.deepEqual([c.width, c.height, ...c.data.slice(0, 3)], [24, 10, ...COLORS[1]]); assert.throws(() => crop(blurred, 400, 0, 10, 10))

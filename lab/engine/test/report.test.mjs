@@ -23,6 +23,16 @@ test('writes every file, leaves the wrong ones out and says so', () => {
   assert.ok(!fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes(evil))
 })
 
+test('the page says how it read odd numbers', { skip: !chromium && 'no playwright' }, async () => {
+  const dir = path.join(tmp, 'odd'), fill = (n, ms) => Array(n).fill(ms), run = (app, t) => syntheticRun(app, { only: Object.keys(t), change: t }); fs.mkdirSync(dir)
+  const steps = (slow) => ({ frames: { 100: fill(102, 16.7), 400: fill(102, 16.7), 1000: slow ? fill(16, 100) : fill(102, 16.7), 2500: slow ? [] : fill(102, 16.7) }, frame_source: 'ui' }), smooth = { frames: { all: fill(162, 16.7) }, frame_source: 'ui' }
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify(run('blood', { 'motion.canvas': steps(true), 'gpu.flip': { ...smooth, frames_js: { all: fill(54, 50) }, animated_by: 'code' }, 'gpu.mask': smooth, 'net.smooth': { frames: { all: [...fill(120, 16.7), 667] }, frame_source: 'ui' } }))); fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify(run('expo', { 'motion.canvas': steps(false), 'gpu.flip': smooth, 'gpu.mask': smooth, 'net.smooth': smooth })))
+  report([dir], path.join(tmp, 'odd-report')); const browser = await chromium.launch()
+  try {
+    const p = await browser.newPage(); await p.goto('file://' + path.join(tmp, 'odd-report/index.html')); await p.waitForSelector('#motion'); const text = await p.textContent('main')
+    for (const t of ['under 0.588 fps', 'at least 102× worse', 'no new picture in 1.7 s', 'only 16 frames in 1.6 s', 'its code thread, the slower one', 'all smooth', 'longest freeze', '39.9× the best, but not certain']) assert.ok(text.includes(t), t)
+  } finally { await browser.close() }
+})
 test('build time and size from build.json reach the right app', () => {
   const dir = path.join(tmp, 'ci/flutter'); fs.mkdirSync(path.join(dir, 'results/flutter/x'), { recursive: true }); fs.writeFileSync(path.join(dir, 'build.json'), '{"app":"flutter","build_s":100,"size_kb":20480}'); fs.writeFileSync(path.join(dir, 'results/flutter/x/run.json'), JSON.stringify(syntheticRun('flutter')))
   const t = report([path.join(tmp, 'ci')], path.join(tmp, 'ci-report')).places[0].tests; assert.equal(t['life.build'].cells.flutter.metrics.s.value, 100); assert.equal(t['life.size'].cells.flutter.metrics.mb.value, 20)
@@ -47,6 +57,7 @@ test('the page in a browser: alone, with files dropped, from localStorage, and w
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide for a phone')
     await p.locator('#motion details summary').first().click(); await p.waitForSelector('#motion .chart svg polyline')
     await p.goto('file://' + path.join(tmp, 'var-report/index.html')); await p.waitForSelector('#glass'); assert.match(await p.textContent('#glass table'), /extra, not ranked/); assert.match(await p.textContent('#glass'), /Swift, a.*The glass is gone/); assert.equal(await p.evaluate(async () => { const l = [...document.images]; l.forEach((i) => (i.loading = 'eager')); await Promise.all(l.map((i) => i.decode())); return l.length }), 7)
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'a row of pictures makes the page too wide')
     await p.locator('#glass').screenshot({ path: process.env.LAB_PICTURE || path.join(tmp, 'x.png') })
     for (const where of ['/alone', '/engine/report.html']) {
       await p.goto(url + where); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('.empty')

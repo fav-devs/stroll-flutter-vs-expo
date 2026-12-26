@@ -27,6 +27,8 @@ test('frames: average, slowest 1 %, dropped', () => {
   assert.equal(S.frameStats(f, undefined).dropped, null)
   near(S.frameStats(f, 120).dropped, (198 + 10) / (198 + 10 + 200))
   assert.equal(S.frameStats([16, 17], 60).fps_lo, null)
+  near(S.frameStats(Array.from({ length: 200 }, (_, i) => (i % 2 ? 13 : 20)), 60).low1, 60, 1e-9) // a late clock is not a late picture
+  const slow = S.frameStats(Array(16).fill(100), 60); assert.ok(slow.fps_lo !== null && slow.fps_hi < 15); const one = S.frameStats([1700], 60); near(one.fps, 1 / 1.7, 1e-9); assert.equal(one.fps_lo, 0); near(one.fps_hi, 2 / 1.7, 1e-9)
 })
 
 test('a difference needs both: intervals apart and over 5 %', () => {
@@ -39,6 +41,7 @@ test('clear best, level, behind, ratio, and Swift is never ranked', () => {
   const t = only('work.primes', [vals('work.primes', 'flutter', 'ms', [10, 10.1, 9.9, 10, 10.2]), vals('work.primes', 'expo', 'ms', [20, 20.1, 19.9, 20, 20.2]), vals('work.primes', 'swift', 'ms', [5, 5.1, 4.9, 5, 5.2])])
   assert.equal(t.rows[0].best, 'flutter'); assert.equal(t.rows[0].clear, true); assert.equal(t.rows[0].apps.expo.ratio, 2)
   assert.deepEqual(t.outcome, { flutter: 'win', expo: 'behind', swift: 'control' }); assert.equal(t.rows[0].apps.swift.ratio, 0.5)
+  assert.ok(Math.abs(t.rows[0].apps.expo.versus - 4) < 0.01)
   const l = only('work.primes', [vals('work.primes', 'flutter', 'ms', [10, 10.1, 9.9, 10, 10.2]), vals('work.primes', 'expo', 'ms', [10.1, 10.2, 10, 10.1, 10.3])])
   assert.deepEqual(l.outcome, { flutter: 'tie', expo: 'tie' })
 })
@@ -63,6 +66,53 @@ test('real glass and drawn glass are not compared, but how does not matter for c
 test('screen frames and code-thread frames are not compared', () => {
   const js = syntheticRun('expo', { only: ['gpu.shadow'] }); js.tests[0].frame_source = 'js'
   assert.ok(Object.values(only('gpu.shadow', [syntheticRun('flutter', { only: ['gpu.shadow'] }), js]).rows[0].apps).some((a) => /source of frame times/.test(a.reason ?? '')))
+})
+test('the same place under other names is one place, other places are not', () => {
+  const place = (list) => S.analyse(list.map(([app, o, x, machine], i) => ({ data: { ...syntheticRun(app, { seed: i + 1, only: ['work.sort'], ...o }), ...x }, extra: machine && { machine } }))).places
+  const web = { platform: 'web', simulator: false }, names = [['flutter', web, { os: 'HeadlessChrome 159.0.1', device: 'X11; Linux x86_64' }, 'M'], ['expo', web, { os: 'Chrome 159.0.1', device: 'browser' }, 'M'], ['blood', web, { os: 'Chrome 159.0.1', device: 'Linux x86_64' }, 'M']]
+  let p = place(names); assert.equal(p.length, 1); assert.equal(p[0].label, 'Chrome 159.0.1 on the web, 402 × 874'); assert.equal(Object.keys(p[0].apps).length, 3)
+  assert.equal(place([names[0], [...names[1].slice(0, 3), 'N']]).length, 2); assert.equal(place([names[0], ['expo', web, { os: 'Chrome 160.0.1' }, 'M']]).length, 2); assert.equal(place([names[0], ['expo', web, { os: 'Chrome 159.0.1', screen: { width: 390, height: 844, dpr: 2, hz: 60 } }, 'M']]).length, 2)
+  p = place([['swift', {}, { os: 'iOS 26.5', device: 'Lab phone' }, 'M'], ['blood', {}, { os: '26.5', device: 'Simulator iOS' }, 'M']]); assert.equal(p.length, 1); assert.equal(p[0].label, 'iOS 26.5 simulator, 402 × 874')
+  assert.match(place([['swift', {}, { os: '26.5', device: 'Lab phone' }, 'M'], ['blood', {}, { os: '26.5', device: 'iPhone 18 Pro' }, 'M']])[0].label, /^iPhone 18 Pro simulator, iOS 26.5/)
+  assert.equal(place([['swift', {}, { os: '26.5' }, 'M'], ['blood', { simulator: false }, { os: '26.5' }, 'M']]).length, 2)
+  assert.equal(place([['swift', { simulator: false }, { os: '26.5', device: 'iPhone18,1' }], ['blood', { simulator: false }, { os: '26.5', device: 'iPhone18,2' }]]).length, 2)
+})
+const framed = (id, app, x, o = {}) => syntheticRun(app, { only: [id], ...o, change: { [id]: x } }), fill = (n, ms) => Array(n).fill(ms)
+test('animated_by code: the worse of the two threads counts, system: the screen’s alone', () => {
+  const x = { frames: { all: fill(162, 16.7) }, frames_js: { all: fill(54, 50) }, frame_source: 'ui' }, row = (t, k = 'fps@all') => t.rows.find((r) => r.key === k).values.blood
+  let v = row(only('gpu.flip', [framed('gpu.flip', 'blood', { ...x, animated_by: 'code' })])); assert.equal(Math.round(v.value), 20); assert.equal(v.thread, 'code'); near(v.worst, 50)
+  for (const by of [{ animated_by: 'system' }, {}]) { v = row(only('gpu.flip', [framed('gpu.flip', 'blood', { ...x, ...by })])); assert.equal(Math.round(v.value), 60); assert.equal(v.thread, 'screen'); assert.equal(Math.round(v.js.fps), 20) }
+  v = row(only('gpu.flip', [framed('gpu.flip', 'blood', { frames: { all: fill(54, 50) }, frames_js: { all: fill(162, 16.7) }, frame_source: 'ui', animated_by: 'code' })])); assert.equal(v.thread, 'screen'); assert.equal(Math.round(v.value), 20)
+  const jitter = Array.from({ length: 162 }, (_, i) => (i % 2 ? 13 : 20.3)); v = row(only('gpu.flip', [framed('gpu.flip', 'blood', { frames: { all: fill(162, 16.7) }, frames_js: { all: jitter }, frame_source: 'ui', animated_by: 'code' })])); assert.equal(v.thread, 'screen')
+  for (const frames of [undefined, {}, { all: [] }]) { const t = only('gpu.flip', [framed('gpu.flip', 'blood', { frames, frames_js: { all: fill(162, 16.7) }, frame_source: 'ui' })]); assert.equal(row(t).thread, 'only code'); assert.equal(t.cells.blood.source, 'js') }
+  assert.match(S.validate(framed('gpu.flip', 'blood', { frames_js: { all: [1, 'x'] } })).bad.get('gpu.flip'), /frames_js/)
+})
+test('a step without a new picture is very slow, not missing', () => {
+  const x = { frames: { 100: fill(102, 16.7), 400: fill(102, 16.7), 1000: fill(16, 100), 2500: [] }, frames_js: { 2500: fill(102, 16.7) }, frame_source: 'ui' }, t = only('motion.canvas', [framed('motion.canvas', 'blood', x), framed('motion.canvas', 'flutter', { frames: Object.fromEntries([100, 400, 1000, 2500].map((k) => [k, fill(102, 16.7)])), frame_source: 'ui' })]), at = (k) => t.rows.find((r) => r.key === `fps@${k}`)
+  assert.equal(at(1000).apps.blood.verdict, 'behind'); assert.equal(at(1000).apps.flutter.verdict, 'best'); assert.equal(at(2500).values.blood.seen, 0); assert.ok(at(2500).values.blood.value < 0.6); assert.equal(at(2500).apps.flutter.verdict, 'best'); assert.ok(at(2500).values.blood.worst >= 1700); assert.equal(at(100).apps.blood.verdict, 'smooth')
+})
+test('the longest freeze is a number of its own', () => {
+  const run = (app, stop, seed) => framed('net.smooth', app, { frames: { all: [...fill(200, 16.7), stop] }, frame_source: 'ui' }, { seed }), five = (app, stop) => [1, 2, 3, 4, 5].map((s) => run(app, stop + s, s)), row = (l) => only('net.smooth', l).rows.find((r) => r.key === 'freeze')
+  const r = row([...five('blood', 660), ...five('flutter', 30)]); assert.equal(r.values.blood.n, 5); near(r.values.blood.value, 663); assert.equal(r.apps.blood.verdict, 'behind'); assert.equal(r.apps.flutter.verdict, 'best')
+  assert.equal(row([run('blood', 660, 1), run('flutter', 30, 1)]).apps.blood.verdict, 'unsure')
+  assert.equal(only('net.smooth', [framed('net.smooth', 'blood', { frames: { all: [16.7, 16.7] }, frame_source: 'ui' })]).rows[0].values.blood.lo, null)
+})
+test('all at the limit of the screen is “all smooth” and counts for nobody', () => {
+  const at60 = (app) => framed('gpu.shadow', app, { frames: { all: fill(162, 16.67) }, frame_source: 'ui' }), p = S.analyse(['flutter', 'expo'].map((a) => ({ data: at60(a) }))).places[0]
+  assert.deepEqual(p.tests['gpu.shadow'].outcome, { flutter: 'smooth', expo: 'smooth' }); assert.equal(p.score.gpu.flutter.smooth, 1); assert.equal(p.score.gpu.flutter.tie, 0); assert.match(p.words.groups.gpu, /All smooth in 1 test/)
+  const both30 = ['flutter', 'expo'].map((a) => framed('gpu.shadow', a, { frames: { all: fill(81, 33.3) }, frame_source: 'ui' })); assert.deepEqual(only('gpu.shadow', both30).outcome, { flutter: 'tie', expo: 'tie' })
+})
+test('an unknown refresh rate is taken from the others on the same screen, and said so', () => {
+  const a = syntheticRun('flutter', { only: ['gpu.shadow'] }), b = syntheticRun('blood', { only: ['gpu.shadow'] }); b.screen.hz = null; const p = S.analyse([{ data: a }, { data: b }]).places[0]; assert.equal(p.apps.blood.hz, 60); assert.equal(p.apps.blood.hz_from, 'others'); assert.ok(p.tests['gpu.shadow'].cells.blood.frames.all.dropped !== null)
+})
+test('with one framework, the words still tell its distance to Swift', () => {
+  const slow = (app, ms) => ({ data: framed('gpu.shadow', app, { frames: { all: fill(Math.round(2700 / ms), ms) }, frame_source: 'ui' }) })
+  assert.match(S.analyse([slow('swift', 16.7), slow('blood', 50)]).places[0].words.groups.gpu, /^Blood is clearly worse than Swift in at least one number in 1 test: “/); assert.match(S.analyse([slow('swift', 16.7), slow('blood', 16.7)]).places[0].words.groups.gpu, /Nothing stands out/)
+})
+test('noisy numbers are flagged, and win only when even their ranges are apart', () => {
+  const wild = [1850, 2246, 5603, 9715, 13230]; assert.equal(S.summarize(wild).noisy, true); assert.equal(S.summarize([10, 10.5, 9.8, 10.1, 10]).noisy, false); assert.equal(S.summarize([1, 9, 9], true).noisy, false)
+  const pair = (a, b) => only('work.primes', [vals('work.primes', 'flutter', 'ms', a), vals('work.primes', 'expo', 'ms', b)]).outcome, spiky = [10, 10, 10, 10, 10, 10, 10, 30, 30, 30]
+  assert.equal(S.summarize(spiky).noisy, true); assert.equal(pair(spiky, fill(10, 12)).flutter, 'tie'); assert.equal(pair(spiky, fill(10, 90)).flutter, 'win')
 })
 test('simulator, phone and web are kept in different sections', () => {
   const r = S.analyse([syntheticRun('flutter'), syntheticRun('expo', { simulator: false }), syntheticRun('blood', { platform: 'web' })].map((data) => ({ data })))

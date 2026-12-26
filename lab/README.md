@@ -74,12 +74,18 @@ node lab/engine/run.mjs --page some/folder/index.html
 
 How to read it:
 
-- **Each device has its own section.** A simulator, a phone and a browser are never compared with each other.
+- **Each device has its own section.** A simulator, a phone and a browser are never compared with each other. Neither are two computers. The names apps give a browser or a simulator don’t matter: version, screen size and computer do.
 - **The big number** is the median, or the average frame rate. Below it is the range the true value lies in with 95 % certainty.
 - **✓ best** needs two things: the ranges don't overlap, and the gap is over 5 %. Otherwise it is a tie.
+- **All smooth** means every app reached the refresh rate of the screen. That is good, but it says nothing about who is faster, so nobody gets a point.
 - **Too few to compare** means fewer than five rounds. Run it again.
+- **Too short to judge** means under one second of frames was measured. The work was over too soon.
+- **Noisy** means the rounds are far apart: their range is over half of the median. Don’t rely on it. A noisy number only wins if even the ranges don’t touch.
 - **Not comparable** means two different jobs: debug and release builds, a real system control and a drawn copy, or frame times from two different clocks. The reason stands beside it.
-- **Slowest 1 %** is the frame rate if every frame were as slow as the slowest ones. This is what you feel as a stutter.
+- **Slowest 1 %** is the frame rate if every frame were as slow as the slowest ones. This is what you feel as a stutter. Small errors of the clock are taken out first: a gap counts as whole screen refreshes.
+- **Longest freeze** is the longest wait for a new picture. A stop of half a second disappears in an average, so it is compared on its own in the four tests about not getting stuck.
+- **Under 0.6 fps** means no new picture came in the whole step. That is counted as very slow, not as missing. A step lasts 2 s, and the first 0.3 s are not saved.
+- **Code thread** is the thread some frameworks work out their motion on. If a test says `animated_by: "code"`, the slower of the two threads counts, and the report says which. Otherwise the drawing thread counts and the code thread is only shown.
 - **Glass kept, gone or changed** comes from comparing the pictures before and after, and one without glass. The limits are explained in [engine/glass.mjs](engine/glass.mjs). Look at the pictures too.
 - **Swift** is the control. It takes no part in winning. If something breaks there as well, it is Apple's.
 - **Extra, not ranked** is a second way an app did the same test, such as `swiftui` or `expo-ui`. It is only there to look at: it never counts in the scoreboard.
