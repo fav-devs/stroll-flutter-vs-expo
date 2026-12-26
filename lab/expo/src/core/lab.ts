@@ -68,13 +68,16 @@ const pick = (p: Plan) => {
 };
 
 let arrived: ((r: TestResult) => void) | null = null;
-/** A page hands its result over here, by hand or in a run. */
-export async function keep(result: TestResult) {
-  const run = { ...state.run, tests: [...state.run.tests.filter((t) => t.id !== result.id), result] };
+/** The entry that a sudden error belongs to: the test, or its second way once the first result is saved. */
+let doing: string | null = null;
+/** A page hands its result over here, by hand or in a run. `next` names a second way that still follows. */
+export async function keep(result: TestResult, next?: string) {
+  const run = { ...state.run, tests: [...state.run.tests.filter((t) => t.id !== result.id && !t.id.startsWith(`${result.id}@`)), result] };
   set({ run, badges: { ...state.badges, [result.id]: result.status }, saved: state.saved + 1 });
   try { saveRun(run); } catch (e) { log(`could not save the run: ${e}`); }
+  if (next && state.current === result.id) doing = `${result.id}@${next}`;
   await results(run);
-  if (state.current === result.id) arrived?.(result);
+  if (!next && state.current === result.id.split('@')[0]) arrived?.(result);
 }
 
 const blank = (id: string, status: Status, reason: string): TestResult => (
@@ -83,8 +86,8 @@ const blank = (id: string, status: Status, reason: string): TestResult => (
 /** Fails the test that runs now, for errors that reach nobody else. */
 export function blame(e: unknown) {
   const text = e instanceof Error ? e.message : String(e);
-  log(`uncaught in ${state.current ?? 'the menu'}: ${e instanceof Error ? e.stack ?? text : text}`);
-  if (state.auto && state.current) arrived?.(blank(state.current, 'fail', `uncaught: ${text}`));
+  log(`uncaught in ${doing ?? 'the menu'}: ${e instanceof Error ? e.stack ?? text : text}`);
+  if (state.auto && doing) arrived?.(blank(doing, 'fail', `uncaught: ${text}`));
 }
 
 let stopped = false;
@@ -102,9 +105,10 @@ export async function runAll(ids: string[]) {
     if (e.kind === 'hand') { await keep(blank(id, 'skip', 'needs a person and a real phone')); continue; }
     await mark(state.run.run, id, 'start');
     const result = new Promise<TestResult>((done) => { arrived = done; });
+    doing = id;
     set({ current: id });
-    const r = await within(120000, result, id).catch((x: Error) => blank(id, 'fail', x.message));
-    arrived = null;
+    const r = await within(120000, result, id).catch((x: Error) => blank(doing ?? id, 'fail', x.message));
+    arrived = null; doing = null;
     if (!state.run.tests.includes(r)) await keep(r);
     await mark(state.run.run, id, 'end');
     router.dismissTo('/auto');

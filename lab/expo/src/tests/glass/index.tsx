@@ -14,18 +14,21 @@ import { SwiftGlass, SwiftMerge, SwiftMorph } from './swift';
 /** The stage, its place for pictures, and which of the two ways to glass is on it. */
 function useStage() {
   const ref = useRef<ViewRef>(null), [route, setRoute] = useState<Route>('uikit');
-  /** Runs the pictures twice: first as the catalogue names them, then with `swiftui-` before the name. */
-  const both = async (t: T, script: (shot: (phase: string) => Promise<void>) => Promise<void>) => {
-    await script((phase) => t.shot(phase, ref.current));
+  /** Runs the pictures twice: first as the catalogue names them, then with SwiftUI as an entry of its own. */
+  const both = async (t: T, script: (shot: (phase: string) => Promise<void>) => Promise<void>, notes = swift) => {
+    const shot = (phase: string) => t.shot(phase, ref.current);
+    await script(shot);
     if (!hasGlass) return;
-    setRoute('swiftui');
-    await t.sleep(700);
-    await script((phase) => t.shot(`swiftui-${phase}`, ref.current));
-    setRoute('uikit');
+    await t.second('swiftui', 'system', notes, async () => {
+      setRoute('swiftui');
+      await t.sleep(700);
+      await script(shot);
+    });
   };
   const shot = (t: T, phase: string) => t.shot(phase, ref.current);
   return { ref, route, both, shot };
 }
+const swift = `glassEffect of ${v('@expo/ui')}, in a Host inside the same React Native views`;
 const ease = { duration: 600, easing: Easing.inOut(Easing.quad) };
 
 function Still() {
@@ -228,8 +231,9 @@ function Merge() {
     await t.play(2700);
     for (const [phase, x] of [['apart', 180], ['touching', 108], ['one', 30]] as const) { gap.value = withTiming(x, { duration: 400 }); await t.sleep(800); await shot(t, phase); }
     if (!hasGlass) return;
-    for (const [phase, x] of [['apart', 180], ['touching', 108], ['one', 30]] as const) { setSwift(x); await t.sleep(700); await shot(t, `swiftui-${phase}`); }
-    setSwift(null);
+    await t.second('swiftui', 'system', `GlassEffectContainer of ${v('@expo/ui')}, spacing 40, at three distances`, async () => {
+      for (const [phase, x] of [['apart', 180], ['touching', 108], ['one', 30]] as const) { setSwift(x); await t.sleep(700); await shot(t, phase); }
+    });
   });
   return (
     <Stage ref={ref}>
@@ -253,10 +257,11 @@ function Morph() {
     p.value = withTiming(0.5, { duration: 300 }); await t.sleep(400); await shot(t, 'middle');
     p.value = withSpring(1); await t.sleep(1200); await shot(t, 'wide');
     if (!hasGlass) return;
-    setSwift('small'); await t.sleep(700); await shot(t, 'swiftui-small');
-    setSwift('wide'); await t.sleep(250); await shot(t, 'swiftui-middle');
-    await t.sleep(900); await shot(t, 'swiftui-wide');
-    setSwift('off');
+    await t.second('swiftui', 'system', `glassEffectId of ${v('@expo/ui')}. SwiftUI owns this motion, so it can’t be held still and "middle" is only roughly the middle`, async () => {
+      setSwift('small'); await t.sleep(700); await shot(t, 'small');
+      setSwift('wide'); await t.sleep(250); await shot(t, 'middle');
+      await t.sleep(900); await shot(t, 'wide');
+    });
   });
   return (
     <Stage ref={ref}>
@@ -306,7 +311,7 @@ function DarkGlass() {
   useScript((t) => both(t, async (shot) => {
     setNight(true); await t.sleep(900); await shot('dark');
     setNight(false); await t.sleep(900); await shot('light');
-  }));
+  }, `${swift}. The text is SwiftUI’s`));
   const ink = ios ? PlatformColor('label') : '#111114';
   return (
     <Stage ref={ref} backdrop={<View style={[layer, { backgroundColor: night ? '#0B0B10' : '#F4F4F8' }]}>{colors.slice(0, 3).map((c, i) => <View key={c} style={{ position: 'absolute', left: 60 + i * 90, top: 130 + i * 30, width: 60, height: 60, borderRadius: 30, backgroundColor: c, opacity: 0.6 }} />)}</View>}>
@@ -320,30 +325,29 @@ function DarkGlass() {
 }
 
 const pack = `UIVisualEffectView with UIGlassEffect through ${v('expo-glass-effect')}`;
-const two = `${pack}. The pictures called swiftui- show glassEffect of ${v('@expo/ui')}`;
 const how = 'system' as const;
 const unsupported = !ios ? 'liquid glass exists only in iOS 26 and later: GlassView is a plain View here'
   : !hasGlass ? `liquid glass needs iOS 26, this is ${iosVersion}` : undefined;
 const def = (Page: () => ReactNode, notes = pack) => ({ how, Page, notes: unsupported ? 'Opened by hand, the page shows the motion with plain see-through panels' : notes, unsupported });
 
 export const glass: Defs = {
-  'glass.still': def(Still, two),
+  'glass.still': def(Still),
   'glass.move': def(Move, `${pack}. The parent moves with withSpring of Reanimated`),
   'glass.under': def(Under),
   'glass.scale': def(Scale),
-  'glass.fade-half': def(FadeHalf, `${two}. Reanimated fades the parent. UIKit turns the glass off only when the opacity of all parents together is about 0.01 or lower, so half is safe`),
-  'glass.fade-out': def(FadeOut, `${two}. Reanimated fades the parent. This package puts the effect on once, when the view is first visible (it waits for more than 0.02, PR 48994) and takes it off when the view leaves the window (PR 52000). When a parent of glass that is already there reaches 0, UIKit drops the effect and nothing in the package puts it on again (issue 50097)`),
-  'glass.fade-floor': def(FadeFloor, `${two}. The parent never goes below 0.02, which is above the level at which UIKit drops the glass`),
-  'glass.fade-effect': def(FadeEffect, `${two}. glassEffectStyle goes to none and back with animate: true, so no opacity changes`),
-  'glass.mount-faded': def(MountFaded, `${two}. GlassView looks at the opacity of its parents every frame and puts the effect on once it is above 0.02 (PR 48994)`),
-  'glass.remount': def(Remount, `${two}. The neighbour has glass of its own, so React Native can hand its views on to the next glass (issues 51575 and 50097, PR 52000 clears the effect when the view leaves the window)`),
+  'glass.fade-half': def(FadeHalf, `${pack}. Reanimated fades the parent. UIKit turns the glass off only when the opacity of all parents together is about 0.01 or lower, so half is safe`),
+  'glass.fade-out': def(FadeOut, `${pack}. Reanimated fades the parent. This package puts the effect on once, when the view is first visible (it waits for more than 0.02, PR 48994) and takes it off when the view leaves the window (PR 52000). When a parent of glass that is already there reaches 0, UIKit drops the effect and nothing in the package puts it on again (issue 50097)`),
+  'glass.fade-floor': def(FadeFloor, `${pack}. The parent never goes below 0.02, which is above the level at which UIKit drops the glass`),
+  'glass.fade-effect': def(FadeEffect, `${pack}. glassEffectStyle goes to none and back with animate: true, so no opacity changes`),
+  'glass.mount-faded': def(MountFaded, `${pack}. GlassView looks at the opacity of its parents every frame and puts the effect on once it is above 0.02 (PR 48994)`),
+  'glass.remount': def(Remount, `${pack}. The neighbour has glass of its own, so React Native can hand its views on to the next glass (issues 51575 and 50097, PR 52000 clears the effect when the view leaves the window)`),
   'glass.screen': def(Carried),
   'glass.sheet': def(OwnSheet, `${pack}. The sheet is white at 35 %, so the backdrop stays visible through it`),
   'glass.scroll': def(Scroll, `${pack}. ScrollView with all 40 rows, scrolled by scrollTo on the UI thread. "after" is taken back at the top`),
-  'glass.clip': def(Clip, two),
-  'glass.merge': def(Merge, `UIGlassContainerEffect through GlassContainer of ${v('expo-glass-effect')}, spacing 40, moved by Reanimated. The pictures called swiftui- show GlassEffectContainer of ${v('@expo/ui')}`),
-  'glass.morph': def(Morph, `${pack}: the width of the view is animated. The pictures called swiftui- show glassEffectId in ${v('@expo/ui')}; that motion can’t be held still, so its middle is only roughly the middle`),
-  'glass.touch': def(Touch, two),
+  'glass.clip': def(Clip),
+  'glass.merge': def(Merge, `UIGlassContainerEffect through GlassContainer of ${v('expo-glass-effect')}, spacing 40, moved by Reanimated`),
+  'glass.morph': def(Morph, `${pack}: the width of the view is animated`),
+  'glass.touch': def(Touch, `${pack}, and below it glassEffect of ${v('@expo/ui')}`),
   'glass.many': def(Many, `${pack}, one view per tile, without a GlassContainer`),
-  'glass.dark': def(DarkGlass, `${two}. The text is React Native’s in PlatformColor label, and SwiftUI’s Text in the second pair`),
+  'glass.dark': def(DarkGlass, `${pack}. The text is React Native’s in PlatformColor label`),
 };

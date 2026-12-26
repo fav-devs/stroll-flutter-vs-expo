@@ -61,18 +61,24 @@ export function TestPage({ id, auto }: { id: string; auto: boolean }) {
 function Once({ id, auto, again }: { id: string; auto: boolean; again: () => void }) {
   const entry = byId[id], def = tests[id];
   const [t] = useState(() => new T(entry, def, auto, get().run.run, relaunched()));
-  const [result, setResult] = useState<TestResult | null>(null);
+  const [result, setResult] = useState<TestResult | null>(null), [second, setSecond] = useState<TestResult | null>(null);
   const [open, setOpen] = useState(false);
   const c = useColors();
 
   useEffect(() => {
-    const began = performance.now();
+    let began = performance.now();
     t.alive = true;
+    t.save = async (next) => {
+      const r = t.result(t.good, '', performance.now() - began);
+      setResult(r);
+      await keep(r, next);
+      began = performance.now();
+    };
     t.finish = (status, reason = '') => {
       if (!t.alive) return;
       t.alive = false;
       const r = def.unsupported ? t.result('unsupported', def.unsupported, performance.now() - began) : t.result(status, reason, performance.now() - began);
-      setResult(r);
+      (t.variant ? setSecond : setResult)(r);
       void keep(r);
     };
     (async () => {
@@ -92,7 +98,7 @@ function Once({ id, auto, again }: { id: string; auto: boolean; again: () => voi
           <Recorder t={t} />
           {open && <Net caught={(e) => t.finish('fail', `${e.name}: ${e.message}`)}><def.Page /></Net>}
         </View>
-        {!auto && <Numbers id={id} result={result} again={again} />}
+        {!auto && <Numbers id={id} result={result} second={second} again={again} />}
       </View>
     </TContext>
   );
@@ -105,7 +111,7 @@ const short = (list: number[]) => {
   return `middle ${at(0.5)}, 95 % under ${at(0.95)}, worst ${at(1)} (${s.length})`;
 };
 
-function Numbers({ id, result, again }: { id: string; result: TestResult | null; again: () => void }) {
+function Numbers({ id, result, second, again }: { id: string; result: TestResult | null; second: TestResult | null; again: () => void }) {
   const c = useColors(), entry = byId[id];
   const lines: [string, string][] = result ? [
     ...Object.entries(result.metrics).map(([k, x]): [string, string] => [k, `${+x.toFixed(3)} ${entry.metrics[k]?.[0] ?? ''}`]),
@@ -125,6 +131,8 @@ function Numbers({ id, result, again }: { id: string; result: TestResult | null;
       {lines.map(([k, x]) => <Txt key={k} size={13}>{k}: {x}</Txt>)}
       <Txt size={13} dim>{entry.does}</Txt>
       {!!result?.notes && <Txt size={13} dim>{result.notes}</Txt>}
+      {second && <Txt size={13} color={statusColor[second.status]}>{second.id.split('@')[1]}: {statusWord[second.status]} · {second.how} {second.reason}</Txt>}
+      {!!second?.notes && <Txt size={13} dim>{second.notes}</Txt>}
     </ScrollView>
   );
 }

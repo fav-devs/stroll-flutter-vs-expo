@@ -16,23 +16,41 @@ export interface Recorder { start: (ms: number, done: (gaps: number[]) => void) 
 
 /** Everything one test page needs: the clock, the frame recorder, the camera and the notebook. */
 export class T {
-  readonly metrics: Record<string, number> = {};
-  readonly samples: Record<string, number[]> = {};
-  readonly frames: Record<string, number[]> = {};
-  readonly framesJs: Record<string, number[]> = {};
-  readonly notes: string[];
+  metrics: Record<string, number> = {};
+  samples: Record<string, number[]> = {};
+  frames: Record<string, number[]> = {};
+  framesJs: Record<string, number[]> = {};
+  notes: string[];
+  /** The name of the second way that runs now. */
+  variant = '';
   how: How;
   /** Seconds since `play` began. Pages draw themselves from this, so a motion can be held still for a picture. */
   readonly clock: SharedValue<number> = makeMutable(0);
   area: ViewRef | null = null;
   recorder: Recorder | null = null;
   finish: (status: Status, reason?: string) => void = () => {};
+  /** Saves the result of the first way while a second one still follows. */
+  save: (next: string) => Promise<void> = async () => {};
   alive = true;
 
   constructor(readonly entry: Entry, def: Def, readonly auto: boolean, readonly run: string, readonly relaunched: boolean) {
     this.how = def.how;
     this.notes = def.notes ? [def.notes] : [];
   }
+
+  get id() { return this.variant ? `${this.entry.id}@${this.variant}` : this.entry.id; }
+  /** The status of a test that ran to its end. */
+  get good(): Status { return this.entry.kind === 'look' ? 'look' : 'pass'; }
+
+  /** Does the same test in a second way, as an entry of its own. The first result is saved before, so nothing that goes wrong here can touch it. */
+  second = async (name: string, how: How, notes: string, script: () => Promise<void>) => {
+    // An error while the first result travels already belongs to the second way.
+    const saved = this.save(name);
+    this.variant = name; this.how = how; this.notes = [notes];
+    this.metrics = {}; this.samples = {}; this.frames = {}; this.framesJs = {};
+    await saved;
+    await script();
+  };
 
   get server() { return server(); }
   sleep = sleep;
@@ -70,15 +88,15 @@ export class T {
     const { width, height } = Dimensions.get('window');
     const view = where === 'area' ? this.area : where === 'window' ? null : where;
     const rect = view ? await box(view) : [0, 0, width, height];
-    await shot({ run: this.run, test: this.entry.id, phase, rect, dpr: PixelRatio.get() });
+    await shot({ run: this.run, test: this.entry.id, phase: this.variant ? `${phase}@${this.variant}` : phase, rect, dpr: PixelRatio.get() });
   };
 
   result(status: Status, reason: string, ms: number): TestResult {
     // What a page shows by hand where the real thing is missing must never look like a result.
-    if (status === 'unsupported') return { id: this.entry.id, status, how: 'none', ms: Math.round(ms), reason, notes: this.notes.join('. '), metrics: {}, samples: {}, frames: {}, frame_source: '' };
+    if (status === 'unsupported') return { id: this.id, status, how: 'none', ms: Math.round(ms), reason, notes: this.notes.join('. '), metrics: {}, samples: {}, frames: {}, frame_source: '' };
     const filled = Object.keys(this.frames).length > 0;
     return {
-      id: this.entry.id, status, how: this.how, ms: Math.round(ms), reason, notes: this.notes.join('. '),
+      id: this.id, status, how: this.how, ms: Math.round(ms), reason, notes: this.notes.join('. '),
       metrics: { ...this.metrics }, samples: { ...this.samples }, frames: { ...this.frames },
       frame_source: filled ? (web ? 'raf' : 'ui') : '', ...(filled && !web && { frames_js: { ...this.framesJs } }),
     };
@@ -107,7 +125,7 @@ export function useScript(script: (t: T) => Promise<unknown> | void) {
       await sleep(t.auto ? 250 : 650);
       if (!t.alive) return;
       await script(t);
-      t.finish(t.entry.kind === 'look' ? 'look' : 'pass');
+      t.finish(t.good);
     } catch (e) {
       if (e instanceof Stop) t.finish(e.status, e.message);
       else t.finish('fail', e instanceof Error ? `${e.name}: ${e.message}` : String(e));
