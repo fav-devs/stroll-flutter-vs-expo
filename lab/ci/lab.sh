@@ -11,12 +11,12 @@ case $app in
     xcodebuild -project LabSwift.xcodeproj -scheme LabSwift -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- build >> "$log" 2>&1; built=$(ls -d build/Build/Products/Release-iphonesimulator/*.app 2>/dev/null) ;;
   *) npm ci >> "$log" 2>&1 && npx expo run:ios --configuration Release --device generic --output build >> "$log" 2>&1; built=$(ls -d build/*.app 2>/dev/null) ;;
 esac
-took=$(($(date +%s) - start)); cd "$root"
+took=$(($(date +%s) - start)); [ -n "$built" ] && built="$PWD/$built"; cd "$root"
 grep -E "error:|\.swift:[0-9]+:[0-9]+: error" "$log" | sort -u | head -80 > "$OUT/errors.txt"
 [ -d "$built" ] || { echo "no app was built"; cat "$OUT/errors.txt"; tail -60 "$log"; exit 1; }
 [ -s "$OUT/errors.txt" ] || rm "$OUT/errors.txt"
-echo "{\"app\":\"$app\",\"build_s\":$took,\"size_kb\":$(du -sk "lab/$app/$built" | cut -f1)}" > "$OUT/build.json"
-built="lab/$app/$built"; id=$(plutil -extract CFBundleIdentifier raw "$built/Info.plist"); name=$(plutil -extract CFBundleExecutable raw "$built/Info.plist")
+echo "{\"app\":\"$app\",\"build_s\":$took,\"size_kb\":$(du -sk "$built" | cut -f1)}" > "$OUT/build.json"
+id=$(plutil -extract CFBundleIdentifier raw "$built/Info.plist"); name=$(plutil -extract CFBundleExecutable raw "$built/Info.plist")
 read -r runtime kind < <(xcrun simctl list runtimes -j | python3 -c '
 import json, sys
 all = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r.get("platform") == "iOS"]
