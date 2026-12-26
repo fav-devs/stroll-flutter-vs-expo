@@ -23,6 +23,7 @@ jobs:
     outputs:
       apps: ${{ steps.read.outputs.apps }}
       only: ${{ steps.read.outputs.only }}
+      rounds: ${{ steps.read.outputs.rounds }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +35,7 @@ jobs:
         run: |
           echo "apps=$(jq -c --arg a "$APPS" 'if $a == "" then .apps else ($a | split(",")) end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
           echo "only=$(jq -r --arg o "$ONLY" 'if $o == "" then .only else $o end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
+          echo "rounds=$(jq -r '.rounds // 0' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
   ios:
     name: iOS, ${{ matrix.app }}
     needs: plan
@@ -45,7 +47,7 @@ jobs:
       matrix:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       LANG: en_US.UTF-8
       EXPO_NO_TELEMETRY: 1
@@ -71,7 +73,8 @@ jobs:
       - name: Build and run every test
         env:
           ONLY: ${{ needs.plan.outputs.only }}
-        run: bash lab/ci/lab.sh "${{ matrix.app }}" "$ONLY"
+          ROUNDS: ${{ needs.plan.outputs.rounds }}
+        run: bash lab/ci/lab.sh "${{ matrix.app }}" "$ONLY" "$ROUNDS"
       - name: Keep results and pictures
         if: always()
         env:

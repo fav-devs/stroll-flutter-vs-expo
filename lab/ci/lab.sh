@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lab/ci/lab.sh <flutter|expo|blood|swift> [groups]: build one lab app, run every test in the
+# lab/ci/lab.sh <flutter|expo|blood|swift> [groups] [more rounds]: build one lab app, run every test in the
 # iOS simulator with the collector beside it, leave results and pictures in $OUT.
 set -uo pipefail
 app=$1; only=${2:-}; root=$PWD; mkdir -p "$OUT"; log="$OUT/build.log"
@@ -24,6 +24,7 @@ r = sorted(all, key=lambda x: [int(n) for n in x["version"].split(".")])[-1]
 pros = [(int(d["name"].split()[1]), d["identifier"]) for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone 1") and d["name"].endswith("Pro") and d["name"].split()[1].isdigit()]
 print(r["identifier"], max(pros)[1])')
 echo "$runtime $kind" | tee -a "$OUT/versions.txt"
+sudo mdutil -a -i off > /dev/null 2>&1
 phone=$(xcrun simctl create 'Lab phone' "$kind" "$runtime"); xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl install "$phone" "$built"
 xcrun simctl privacy "$phone" grant all "$id" 2>/dev/null || true
@@ -34,8 +35,8 @@ xcrun simctl spawn "$phone" defaults write com.apple.keyboard.preferences DidSho
 xcrun simctl openurl "$phone" http://127.0.0.1:8790/page; sleep 40 # lets the new phone finish setting itself up
 xcrun simctl terminate "$phone" com.apple.mobilesafari
 cat > "$RUNNER_TEMP/drive.py" <<'PY'
-import json, os, subprocess, sys, time, urllib.request
-app, phone, bundle, out, only = sys.argv[1:6]
+import json, re, subprocess, sys, time, urllib.request
+app, phone, bundle, out, only, again = sys.argv[1:7]
 def call(path, body=None):
     r = urllib.request.Request('http://127.0.0.1:8790' + path, None if body is None else json.dumps(body).encode(), {'Content-Type': 'application/json'})
     for left in range(6, -1, -1):
@@ -49,10 +50,13 @@ def sim(*a):
 def say(t): print(t, flush=True); open(out + '/runner.log', 'a').write(t + '\n')
 def me(): return call('/status')['apps'].get(app, {})
 def picture(name): sim('io', phone, 'screenshot', f'{out}/{name}.png')
-def calm(limit=120):
-    began = time.time()
-    while os.getloadavg()[0] > 3.5 and time.time() - began < limit: time.sleep(3)
-    say(f'load {os.getloadavg()[0]:.1f} after waiting {time.time() - began:.0f} s')
+def idle():
+    r = subprocess.run(['top', '-l', '2', '-s', '2', '-n', '0'], capture_output=True, text=True, timeout=60).stdout
+    return float(re.findall(r'([0-9.]+)% idle', r)[-1])
+def calm(limit=60):
+    began, free = time.time(), 0
+    while free < 2 and time.time() - began < limit: free = free + 1 if idle() > 70 else 0
+    say(f'{"calm" if free == 2 else "still busy"} after {time.time() - began:.0f} s')
 def open_app():
     sim('terminate', phone, bundle); time.sleep(2); before = me().get('hellos', 0)
     call('/launch', {'app': app}); r = sim('launch', phone, bundle)
@@ -61,7 +65,7 @@ def open_app():
         time.sleep(.25)
         if me().get('hellos', 0) > before: return me().get('start_ms')
     say('no hello within 30 s'); return None
-calm(400)
+calm(300)
 groups = [x for x in only.split(',') if x]
 call('/plan', {'auto': False})
 open_app(); time.sleep(5); picture('home')
@@ -70,18 +74,21 @@ for _ in range(7):
     calm(); ms = open_app(); starts += [ms] if ms else []
 time.sleep(5); menu = call('/use?app=' + app)
 say(f'starts {starts} menu {menu}')
-call('/plan', {'auto': True, 'only': groups}); open_app()
-opened, last, since, begun = 0, None, time.time(), time.time()
-while time.time() - begun < 3000:
-    time.sleep(3); s = me()
-    if s.get('done'): break
-    now = (s.get('tests'), s.get('marked'), s.get('hellos'))
-    if now != last: last, since = now, time.time()
-    if time.time() - since > 100:
-        say(f'stuck or crashed in {s.get("marked")}, opening it again'); picture(f'stuck-{s.get("marked")}'); opened += 1
-        if opened > 15: say('gave up'); break
-        open_app(); since = time.time()
-s = me(); say(f'done {s.get("done")}, {len(s.get("results", []))} tests with a result, opened again {opened} times, {time.time() - begun:.0f} s')
+def round_of(what):
+    opened, last, since, begun = 0, None, time.time(), time.time()
+    call('/plan', {'auto': True, 'only': what}); open_app()
+    while time.time() - begun < 2400:
+        time.sleep(3); s = me()
+        if s.get('done'): break
+        now = (s.get('tests'), s.get('marked'), s.get('hellos'))
+        if now != last: last, since = now, time.time()
+        if time.time() - since > 100:
+            say(f'stuck or crashed in {s.get("marked")}, opening it again'); picture(f'stuck-{s.get("marked")}'); opened += 1
+            if opened > 15: say('gave up'); break
+            open_app(); since = time.time()
+    return opened, time.time() - begun
+opened, took = round_of(groups)
+s = me(); say(f'done {s.get("done")}, {len(s.get("results", []))} tests with a result, opened again {opened} times, {took:.0f} s')
 end = call('/use?app=' + app); run = s.get('run')
 mb = lambda u: next((u[k] / 1024 / (1024 if k == 'rss_bytes' else 1) for k in ('rss_kb', 'rss_bytes') if u.get(k)), u.get('rss_mb') or u.get('mb'))
 if starts: call('/runner', {'app': app, 'run': run, 'test': {'id': 'life.start', 'status': 'pass', 'samples': {'ms': starts}, 'metrics': {}}})
@@ -90,8 +97,12 @@ if m: call('/runner', {'app': app, 'run': run, 'test': {'id': 'life.memory', 'st
 if not groups or 'store' in groups or 'store.keep' in groups:
     call('/plan', {'auto': True, 'only': ['store.keep'], 'relaunch': True}); open_app(); time.sleep(12); say(f'restart check {me().get("results")}')
 picture('end')
+call('/plan', {'relaunch': False})
+measured = [g for g in ('motion', 'gpu', 'net', 'store', 'work', 'share') if not groups or g in groups]
+for n in range(int(again)):
+    calm(); o, t = round_of(measured); say(f'round {n + 2}: {len(me().get("results", []))} tests, opened again {o} times, {t:.0f} s')
 PY
-python3 "$RUNNER_TEMP/drive.py" "$app" "$phone" "$id" "$OUT" "$only" 2>&1 | tee "$OUT/drive.log"
+python3 "$RUNNER_TEMP/drive.py" "$app" "$phone" "$id" "$OUT" "$only" "${3:-0}" 2>&1 | tee "$OUT/drive.log"
 mkdir -p "$OUT/crashes"; cp ~/Library/Logs/DiagnosticReports/*.ips "$OUT/crashes/" 2>/dev/null; rmdir "$OUT/crashes" 2>/dev/null
 log show --last 60m --predicate "process == \"$name\" && messageType >= 16" --style compact 2>/dev/null | tail -60 | cut -c1-400 > "$OUT/errors.log"
 kill $server; wait $server 2>/dev/null
