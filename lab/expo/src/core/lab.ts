@@ -68,16 +68,17 @@ const pick = (p: Plan) => {
 };
 
 let arrived: ((r: TestResult) => void) | null = null;
-/** The entry that a sudden error belongs to: the test, or its second way once the first result is saved. */
+/** The entry that a sudden error belongs to: the test, or its next way once the result before is saved. */
 let doing: string | null = null;
-/** A page hands its result over here, by hand or in a run. `next` names a second way that still follows. */
+/** A page hands its result over here, by hand or in a run. `next` names another way that still follows. */
 export async function keep(result: TestResult, next?: string) {
-  const run = { ...state.run, tests: [...state.run.tests.filter((t) => t.id !== result.id && !t.id.startsWith(`${result.id}@`)), result] };
+  const [id, variant] = result.id.split('@');
+  const run = { ...state.run, tests: [...state.run.tests.filter((t) => t.id !== result.id && (variant || !t.id.startsWith(`${id}@`))), result] };
   set({ run, badges: { ...state.badges, [result.id]: result.status }, saved: state.saved + 1 });
   try { saveRun(run); } catch (e) { log(`could not save the run: ${e}`); }
-  if (next && state.current === result.id) doing = `${result.id}@${next}`;
+  if (next && state.current === id) doing = `${id}@${next}`;
   await results(run);
-  if (!next && state.current === result.id.split('@')[0]) arrived?.(result);
+  if (!next && state.current === id) arrived?.(result);
 }
 
 const blank = (id: string, status: Status, reason: string): TestResult => (

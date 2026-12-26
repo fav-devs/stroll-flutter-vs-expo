@@ -10,10 +10,13 @@ import { useScript, useT, type T } from '../../core/T';
 import { accent, Txt, type ViewRef } from '../../core/ui';
 import { Backdrop, colors, Glass, H, hasGlass, layer, Stage, UIGlass, W, type Route } from './Glass';
 import { SwiftGlass, SwiftMerge, SwiftMorph } from './swift';
+import { useWays, ways } from './ways';
 
 /** The stage, its place for pictures, and which of the two ways to glass is on it. */
 function useStage() {
-  const ref = useRef<ViewRef>(null), [route, setRoute] = useState<Route>('uikit');
+  const ref = useRef<ViewRef>(null), [route, setRoute] = useState<Route>('uikit'), { way, play } = useWays(ref);
+  /** The further ways to lose the glass, once the others are done. While one runs, `way` stands in for the page. */
+  const more = async (t: T, which: keyof typeof ways) => { if (hasGlass) await play(t, ways[which]); };
   /** Runs the pictures twice: first as the catalogue names them, then with SwiftUI as an entry of its own. */
   const both = async (t: T, script: (shot: (phase: string) => Promise<void>) => Promise<void>, notes = swift) => {
     const shot = (phase: string) => t.shot(phase, ref.current);
@@ -26,7 +29,7 @@ function useStage() {
     });
   };
   const shot = (t: T, phase: string) => t.shot(phase, ref.current);
-  return { ref, route, both, shot };
+  return { ref, route, both, shot, more, way };
 }
 const swift = `glassEffect of ${v('@expo/ui')}, in a Host inside the same React Native views`;
 const ease = { duration: 600, easing: Easing.inOut(Easing.quad) };
@@ -40,7 +43,7 @@ function Still() {
 }
 
 function Move() {
-  const { ref, shot } = useStage(), x = useSharedValue(0);
+  const { ref, shot, more, way } = useStage(), x = useSharedValue(0);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   useScript(async (t) => {
     await t.sleep(500);
@@ -54,8 +57,9 @@ function Move() {
     await t.sleep(1200);
     x.value = 0;
     await shot(t, 'after');
+    await more(t, 'move');
   });
-  return <Stage ref={ref}><Animated.View style={[layer, style]}><Glass /></Animated.View></Stage>;
+  return way ?? <Stage ref={ref}><Animated.View style={[layer, style]}><Glass /></Animated.View></Stage>;
 }
 
 /** Scrolls up at 200 points a second. The pattern repeats every 60. */
@@ -70,7 +74,7 @@ function Under() {
 }
 
 function Scale() {
-  const { ref, shot } = useStage(), s = useSharedValue(1);
+  const { ref, shot, more, way } = useStage(), s = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   useScript(async (t) => {
     await t.sleep(400);
@@ -79,20 +83,24 @@ function Scale() {
     s.value = withTiming(1.6, ease); await t.sleep(700); await shot(t, 'big');
     s.value = withTiming(0.6, ease); await t.sleep(700); await shot(t, 'small');
     s.value = withTiming(1, ease); await t.sleep(700); await shot(t, 'after');
+    await more(t, 'scale');
   });
-  return <Stage ref={ref}><Animated.View style={[layer, style]}><Glass /></Animated.View></Stage>;
+  return way ?? <Stage ref={ref}><Animated.View style={[layer, style]}><Glass /></Animated.View></Stage>;
 }
 
 function Fade({ to, phase }: { to: number; phase: string }) {
-  const { ref, route, both } = useStage(), o = useSharedValue(1);
+  const { ref, route, both, more, way } = useStage(), o = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
-  useScript((t) => both(t, async (shot) => {
-    await t.sleep(400);
-    await shot('before');
-    o.value = withTiming(to, ease); await t.sleep(700); await shot(phase);
-    o.value = withTiming(1, ease); await t.sleep(1200); await shot('after');
-  }));
-  return <Stage ref={ref}><Animated.View style={[layer, style]}><Glass key={route} route={route} /></Animated.View></Stage>;
+  useScript(async (t) => {
+    await both(t, async (shot) => {
+      await t.sleep(400);
+      await shot('before');
+      o.value = withTiming(to, ease); await t.sleep(700); await shot(phase);
+      o.value = withTiming(1, ease); await t.sleep(1200); await shot('after');
+    });
+    if (to === 0) await more(t, 'fade');
+  });
+  return way ?? <Stage ref={ref}><Animated.View style={[layer, style]}><Glass key={route} route={route} /></Animated.View></Stage>;
 }
 const FadeHalf = () => <Fade to={0.5} phase="half" />;
 const FadeOut = () => <Fade to={0} phase="gone" />;
@@ -110,31 +118,37 @@ function FadeEffect() {
 }
 
 function MountFaded() {
-  const { ref, route, both } = useStage(), [on, setOn] = useState(false), o = useSharedValue(0);
+  const { ref, route, both, more, way } = useStage(), [on, setOn] = useState(false), o = useSharedValue(0);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
-  useScript((t) => both(t, async (shot) => {
-    o.value = 0; setOn(false); await t.sleep(300);
-    setOn(true); await t.sleep(200);
-    o.value = withTiming(1, ease); await t.sleep(1200); await shot('after');
-  }));
-  return <Stage ref={ref}>{on && <Animated.View style={[layer, style]}><Glass key={route} route={route} /></Animated.View>}</Stage>;
+  useScript(async (t) => {
+    await both(t, async (shot) => {
+      o.value = 0; setOn(false); await t.sleep(300);
+      setOn(true); await t.sleep(200);
+      o.value = withTiming(1, ease); await t.sleep(1200); await shot('after');
+    });
+    await more(t, 'mount');
+  });
+  return way ?? <Stage ref={ref}>{on && <Animated.View style={[layer, style]}><Glass key={route} route={route} /></Animated.View>}</Stage>;
 }
 
 function Remount() {
-  const { ref, route, both } = useStage(), [near, setNear] = useState(true), [on, setOn] = useState(true);
-  useScript((t) => both(t, async (shot) => {
-    setNear(false); setOn(true); await t.sleep(500);
-    await shot('before');
-    for (let i = 0; i < 5; i++) {
-      setNear(true); await t.sleep(200);
-      setNear(false); await t.sleep(100);
-      setOn(false); await t.sleep(150);
-      setOn(true); await t.sleep(250);
-    }
-    await t.sleep(600);
-    await shot('after');
-  }));
-  return (
+  const { ref, route, both, more, way } = useStage(), [near, setNear] = useState(true), [on, setOn] = useState(true);
+  useScript(async (t) => {
+    await both(t, async (shot) => {
+      setNear(false); setOn(true); await t.sleep(500);
+      await shot('before');
+      for (let i = 0; i < 5; i++) {
+        setNear(true); await t.sleep(200);
+        setNear(false); await t.sleep(100);
+        setOn(false); await t.sleep(150);
+        setOn(true); await t.sleep(250);
+      }
+      await t.sleep(600);
+      await shot('after');
+    });
+    await more(t, 'remount');
+  });
+  return way ?? (
     <Stage ref={ref}>
       {near && <View collapsable={false} style={{ position: 'absolute', left: 20, top: 20, width: 120, height: 60 }}><UIGlass radius={16} style={layer} /></View>}
       {on && <Glass key={route} route={route} />}
@@ -143,7 +157,7 @@ function Remount() {
 }
 
 function Carried() {
-  const { ref, shot } = useStage(), x = useSharedValue(0);
+  const { ref, shot, more, way } = useStage(), x = useSharedValue(0);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const drag = Gesture.Pan().onUpdate((e) => { x.value = e.translationX; }).onEnd((e) => { x.value = withDecay({ velocity: e.velocityX, clamp: [-W, W] }, () => { x.value = withSpring(0); }); });
   useScript(async (t) => {
@@ -154,8 +168,9 @@ function Carried() {
     x.value = 150; await shot(t, 'middle');
     x.value = withSpring(0); await t.sleep(900); x.value = 0;
     await shot(t, 'after');
+    await more(t, 'screen');
   });
-  return (
+  return way ?? (
     <Stage ref={ref} backdrop={<View style={[layer, { backgroundColor: '#8E8E93' }]} />}>
       <GestureDetector gesture={drag}><Animated.View style={[{ width: W, height: H }, style]}><Backdrop /><Glass /></Animated.View></GestureDetector>
     </Stage>
@@ -336,7 +351,7 @@ export const glass: Defs = {
   'glass.under': def(Under),
   'glass.scale': def(Scale),
   'glass.fade-half': def(FadeHalf, `${pack}. Reanimated fades the parent. UIKit turns the glass off only when the opacity of all parents together is about 0.01 or lower, so half is safe`),
-  'glass.fade-out': def(FadeOut, `${pack}. Reanimated fades the parent. This package puts the effect on once, when the view is first visible (it waits for more than 0.02, PR 48994) and takes it off when the view leaves the window (PR 52000). When a parent of glass that is already there reaches 0, UIKit drops the effect and nothing in the package puts it on again (issue 50097)`),
+  'glass.fade-out': def(FadeOut, `${pack}. Reanimated fades the parent. This package puts the effect on once, when the view is first visible (it waits for more than 0.02, PR 48994) and takes it off when the view leaves the window (PR 52000). Nothing in it looks again when a parent of glass that is already there reaches 0 and comes back (issue 50097), so this shows whether UIKit keeps the effect by itself`),
   'glass.fade-floor': def(FadeFloor, `${pack}. The parent never goes below 0.02, which is above the level at which UIKit drops the glass`),
   'glass.fade-effect': def(FadeEffect, `${pack}. glassEffectStyle goes to none and back with animate: true, so no opacity changes`),
   'glass.mount-faded': def(MountFaded, `${pack}. GlassView looks at the opacity of its parents every frame and puts the effect on once it is above 0.02 (PR 48994)`),

@@ -8,7 +8,7 @@ export const W = 360, H = 420;
 export const colors = ['#FF5A2A', '#1B8CF8', '#C2EF45', '#111114', '#FFFFFF', '#A3123A'];
 export const hasGlass = isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 
-export interface GlassLook { variant?: 'regular' | 'clear' | 'none'; tint?: string; interactive?: boolean; radius?: number; animate?: boolean; label?: string }
+export interface GlassLook { variant?: 'regular' | 'clear' | 'none'; tint?: string; interactive?: boolean; radius?: number; animate?: boolean; label?: string; scheme?: 'light' | 'dark' }
 /** `uikit` is expo-glass-effect, `swiftui` is glassEffect of @expo/ui. */
 export type Route = 'uikit' | 'swiftui';
 
@@ -32,10 +32,10 @@ const place: ViewStyle = { position: 'absolute', left: (W - 240) / 2, top: (H - 
 const Panel = ({ style, children }: { style?: StyleProp<ViewStyle>; children?: ReactNode }) => <View style={[{ backgroundColor: '#FFFFFF99', borderWidth: 1, borderColor: '#FFFFFF' }, style]}>{children}</View>;
 
 /** Glass by expo-glass-effect in the given box. */
-export function UIGlass({ variant = 'regular', tint, interactive, radius = 32, animate, style, children }: GlassLook & { style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+export function UIGlass({ variant = 'regular', tint, interactive, radius = 32, animate, scheme, style, children }: GlassLook & { style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   if (!hasGlass) return variant === 'none' ? null : <Panel style={[{ borderRadius: radius }, style]}>{children}</Panel>;
   return (
-    <GlassView glassEffectStyle={animate ? { style: variant, animate: true, animationDuration: 0.6 } : variant} tintColor={tint} isInteractive={interactive} style={[{ borderRadius: radius }, style]}>
+    <GlassView glassEffectStyle={animate ? { style: variant, animate: true, animationDuration: 0.6 } : variant} tintColor={tint} isInteractive={interactive} colorScheme={scheme} style={[{ borderRadius: radius }, style]}>
       {children}
     </GlassView>
   );

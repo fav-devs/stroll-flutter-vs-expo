@@ -1,4 +1,4 @@
-import { Link, useNavigation } from 'expo-router';
+import { Link } from 'expo-router';
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -7,11 +7,8 @@ import { tiles } from '../../core/tiles';
 import { Txt } from '../../core/ui';
 
 export default function Zoom() {
-  const { width } = useWindowDimensions(), navigation = useNavigation();
-  useEffect(() => {
-    screens.ready?.();
-    return navigation.addListener('transitionEnd' as never, ((e: { data: { closing: boolean } }) => screens.ended?.(e.data.closing)) as never);
-  }, [navigation]);
+  const { width } = useWindowDimensions();
+  useEffect(() => { screens.ready?.(); }, []);
   return (
     <View style={{ flex: 1 }}>
       <Link.AppleZoomTarget><Image source={tiles[4]} style={{ width, height: width }} /></Link.AppleZoomTarget>

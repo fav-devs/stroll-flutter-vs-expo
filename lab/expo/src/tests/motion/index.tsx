@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { cancelAnimation, FadeOut, interpolateColor, LinearTransition, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withDecay, withSpring, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, FadeOut, getStaticFeatureFlag, interpolateColor, LinearTransition, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withDecay, withSpring, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { v, web } from '../../core/facts';
+import { ios, v, web } from '../../core/facts';
 import { lazySkia } from '../../core/lazySkia';
 import type { Defs } from '../../core/model';
 import { generator } from '../../core/random';
@@ -15,22 +15,27 @@ import { List } from './List';
 import { orbits, type Orbit } from './orbit';
 import { Spinner } from './Spinner';
 
-function Square({ o }: { o: Orbit }) {
+/** `commit` adds a style that Reanimated can't set on the view itself, so the whole style goes through React Native's shadow tree. */
+function Square({ o, commit }: { o: Orbit; commit: boolean }) {
   const { clock } = useT(), { x, y, r, speed, from } = o;
-  const style = useAnimatedStyle(() => { const a = from + clock.value * speed; return { transform: [{ translateX: x - 6 + Math.cos(a) * r }, { translateY: y - 6 + Math.sin(a) * r }] }; });
+  const style = useAnimatedStyle(() => { const a = from + clock.value * speed; const transform = [{ translateX: x - 6 + Math.cos(a) * r }, { translateY: y - 6 + Math.sin(a) * r }]; return commit ? { transform, zIndex: 0 } : { transform }; });
   return <Animated.View style={[styles.square, { backgroundColor: o.color }, style]} />;
 }
 const Views = sized(function Views({ w, h }) {
-  const [n, setN] = useState(100);
+  const [n, setN] = useState(100), [commit, setCommit] = useState(false);
   useScript(async (t) => {
-    for (const count of [100, 400, 1000, 2500]) {
-      setN(count);
-      await t.sleep(800);
-      await t.play(2000, String(count));
-      if (count === 1000) { await t.hold(1); await t.shot('1000'); }
-    }
+    const all = async () => {
+      for (const count of [100, 400, 1000, 2500]) {
+        setN(count);
+        await t.sleep(800);
+        await t.play(2000, String(count));
+        if (count === 1000) { await t.hold(1); await t.shot('1000'); }
+      }
+    };
+    await all();
+    if (!web) await t.second('commit', 'drawn', `The same with a style that has to go through the shadow tree of React Native, the way all styles go when IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS is left off as ${rea} comes`, () => { setCommit(true); return all(); });
   });
-  return <View style={{ flex: 1 }}>{orbits(n, w, h).map((o, i) => <Square key={`${n} ${i}`} o={o} />)}</View>;
+  return <View style={{ flex: 1 }}>{orbits(n, w, h).map((o, i) => <Square key={`${n} ${i} ${commit}`} o={o} commit={commit} />)}</View>;
 });
 
 function Chaser({ i, tx, ty, still }: { i: number; tx: SharedValue<number>; ty: SharedValue<number>; still: SharedValue<boolean> }) {
@@ -131,8 +136,16 @@ function Count({ i }: { i: number }) {
   const props = useAnimatedProps(() => { const text = String(Math.floor(clock.value * (900 + i * 7)) + i); return { text, defaultValue: text } as object; });
   return <Field editable={false} underlineColorAndroid="transparent" animatedProps={props} style={[{ width: '12.5%', height: 22, padding: 0, borderWidth: 0, fontSize: 13, textAlign: 'center', color: c.ink, fontVariant: ['tabular-nums'], backgroundColor: 'transparent' }, font]} />;
 }
+const Digits = lazySkia('Digits');
+const inputs = `The text of 200 TextInputs set by useAnimatedProps of ${v('react-native-reanimated')}, the usual way to change a text without React. Each frame lays them all out again`;
 function Texts() {
-  useScript(async (t) => { await t.sleep(500); await t.play(3000); await t.hold(1.5); await t.shot('middle'); });
+  const [drawn, setDrawn] = useState(!web);
+  useScript(async (t) => {
+    const all = async () => { await t.sleep(700); await t.play(3000); await t.hold(1.5); await t.shot('middle'); };
+    await all();
+    if (!web) await t.second('textinput', 'drawn', inputs, () => { setDrawn(false); return all(); });
+  });
+  if (drawn) return <Digits />;
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 8, pointerEvents: 'none' }}>{Array.from({ length: 200 }, (_, i) => <Count key={i} i={i} />)}</View>;
 }
 
@@ -183,9 +196,11 @@ const styles = StyleSheet.create({
 });
 
 const rea = v('react-native-reanimated'), skia = v('@shopify/react-native-skia');
+/** Read from the build itself, since a flag in package.json counts only when Reanimated is built from source. */
+const direct = !web && getStaticFeatureFlag(ios ? 'IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS' : 'ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS');
 const drawn = web ? 'WebAssembly and WebGL' : 'Metal, driven from the UI thread';
 export const motion: Defs = {
-  'motion.views': { how: 'drawn', Page: Views, notes: `Animated.View with one useAnimatedStyle each, ${rea}` },
+  'motion.views': { how: 'drawn', Page: Views, notes: `Animated.View with one useAnimatedStyle each, ${rea}${web ? '' : `. Its build flag IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS is ${direct ? 'on, as its guide advises for many animations at once: transforms, opacity and colors go straight to the views' : 'off'}`}` },
   'motion.canvas': { how: 'library', Page: lazySkia('Canvas'), notes: `One Atlas of ${skia}: ${drawn}` },
   'motion.springs': { how: 'drawn', Page: Springs, notes: `withSpring of ${rea} on 60 Animated.Views. The last jump was stopped after 0.17 s for the picture` },
   'motion.list': { how: 'library', Page: List, notes: `${v('@shopify/flash-list')}, scrolled on the UI thread with scrollTo of ${rea}. A frame is blank when a row in sight was not yet committed by React. A committed row can still be a moment later on the screen` },
@@ -194,6 +209,6 @@ export const motion: Defs = {
   'motion.combine': { how: 'drawn', Page: Combine, notes: `Six withSpring values of ${rea} on one Animated.View. The last change was stopped after 0.18 s for the picture` },
   'motion.path': { how: 'library', Page: lazySkia('Morph'), notes: `A path with 200 points built anew for every frame in ${skia}: ${drawn}` },
   'motion.busy': { how: 'drawn', Page: Busy, notes: `The square is moved by ${rea}${web ? ', which in a browser runs on the only thread there is' : ' on the UI thread, the work runs on the JavaScript thread: frames_js shows that thread'}` },
-  'motion.text': { how: 'drawn', Page: Texts, notes: `The text of 200 TextInputs set by useAnimatedProps of ${rea}, the usual way to change text without React` },
+  'motion.text': { how: web ? 'drawn' : 'library', Page: Texts, notes: web ? inputs : `One picture of ${skia}, written anew in a worklet for every frame: ${drawn}` },
   'motion.gesture': { how: 'drawn', Page: Finger, notes: `${v('react-native-gesture-handler')} and ${rea}` },
 };

@@ -34,6 +34,10 @@ export default function Root() {
             <Stack.Screen name="x/tabs" options={{ headerShown: false }} />
             <Stack.Screen name="x/nav" options={{ title: 'Large title', headerLargeTitleEnabled: true }} />
             <Stack.Screen name="x/next" options={{ title: 'Pushed' }} />
+            <Stack.Screen name="x/glass" options={({ route }) => {
+              const how = (route.params as { how?: string } | undefined)?.how;
+              return { title: 'Glass', ...(how === 'modal' ? { presentation: 'modal' } : { animation: how === 'fade' ? 'fade' : 'fade_from_bottom' }) };
+            }} />
             <Stack.Screen name="x/search" options={{ title: 'Search' }} />
             <Stack.Screen name="x/zoom" options={{ title: 'Zoomed' }} />
             <Stack.Screen name="x/sheet" options={{

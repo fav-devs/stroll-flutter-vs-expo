@@ -1,4 +1,4 @@
-import { Atlas, Blur, Canvas as Surface, Circle, ColorMatrix, Fill, Group, LinearGradient, Paint, Path, rect, RoundedRect, Shader as Program, Skia, useColorBuffer, usePathValue, useRSXformBuffer, useTexture, vec } from '@shopify/react-native-skia';
+import { Atlas, Blur, Canvas as Surface, Circle, ColorMatrix, createPicture, Fill, Group, LinearGradient, matchFont, Paint, Path, Picture, rect, RoundedRect, Shader as Program, Skia, useColorBuffer, usePathValue, useRSXformBuffer, useTexture, vec } from '@shopify/react-native-skia';
 import { useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
@@ -6,7 +6,7 @@ import { generator } from '../../core/random';
 import { tints } from '../../core/Rows';
 import { sized } from '../../core/sized';
 import { useScript, useT } from '../../core/T';
-import { accent } from '../../core/ui';
+import { accent, useColors } from '../../core/ui';
 import { orbits } from '../motion/orbit';
 
 const full = { flex: 1 } as const;
@@ -67,6 +67,26 @@ export const Morph = sized(function Morph({ w, h }) {
     p.close();
   });
   return <Surface style={full}><Path path={path} color={accent} /></Surface>;
+});
+
+/** 200 numbers in the system font, eight to a row, written anew into one picture for every frame. */
+export const Digits = sized(function Digits({ w, h }) {
+  const { clock } = useT(), { ink } = useColors();
+  const { font, wide, paint } = useMemo(() => {
+    const font = matchFont({ fontSize: 13 }), paint = Skia.Paint();
+    paint.setColor(Skia.Color(ink));
+    return { font, wide: font.getGlyphWidths(font.getGlyphIDs('0123456789')), paint };
+  }, [ink]);
+  const each = (w - 16) / 8;
+  const picture = useDerivedValue(() => createPicture((canvas) => {
+    for (let i = 0; i < 200; i++) {
+      const text = String(Math.floor(clock.value * (900 + i * 7)) + i);
+      let long = 0;
+      for (let k = 0; k < text.length; k++) long += wide[text.charCodeAt(k) - 48];
+      canvas.drawText(text, 8 + ((i % 8) + 0.5) * each - long / 2, 24 + Math.floor(i / 8) * 22, paint, font);
+    }
+  }, { width: w, height: h }));
+  return <Surface style={full}><Picture picture={picture} /></Surface>;
 });
 
 function Card({ i, w, h, clock }: { i: number; w: number; h: number; clock: SharedValue<number> }) {

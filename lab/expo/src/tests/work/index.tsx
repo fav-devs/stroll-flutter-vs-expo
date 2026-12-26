@@ -20,7 +20,13 @@ async function rounds(t: T, work: () => void) {
 }
 const same = (got: unknown, want: unknown) => { if (got !== want) throw new Error(`the answer is ${String(got)}, not ${String(want)}`); };
 
-const sieve = (t: T) => rounds(t, () => same(primes(), 148933));
+async function sieve(t: T) {
+  await rounds(t, () => same(primes(), 148933));
+  if (web) return;
+  await t.second('worklet', 'library', elsewhere, async () => {
+    for (let i = 0; i < ROUNDS; i++) { await t.rest(); const start = performance.now(); same(await away(), 148933); t.sample('ms', performance.now() - start); }
+  });
+}
 async function sort(t: T) {
   const list = numbers(200000);
   for (let i = 0; i < ROUNDS; i++) {
@@ -70,13 +76,18 @@ function Away() {
   return <Spinner>Primes are counted on another thread.</Spinner>;
 }
 
-const engine = web ? 'JavaScript in the browser' : `TypeScript in Hermes, on the JavaScript thread of React Native ${v('react-native').split(' ')[1]}`;
-const def = (script: (t: T) => Promise<void>, notes = engine): Defs[string] => ({ how: 'library', Page: page(script), notes });
+const hermes = (globalThis as { HermesInternal?: { getRuntimeProperties?: () => Record<string, unknown> } }).HermesInternal?.getRuntimeProperties?.();
+// A function that was compiled ahead has no source to show.
+const compiled = /\[bytecode\]/.test(String(lastOfProduct));
+const engine = web ? 'JavaScript in the browser'
+  : `TypeScript in Hermes ${String(hermes?.['OSS Release Version'] ?? '')} (${String(hermes?.Build ?? 'unknown build')}, ${compiled ? 'compiled to bytecode ahead' : 'from source'}), on the JavaScript thread of React Native ${v('react-native').split(' ')[1]}`;
+const elsewhere = `createWorkletRuntime of ${v('react-native-worklets')}: Hermes on a thread of its own. The time there and back is in it`;
+const def = (script: (t: T) => Promise<void>, notes = engine): Defs[string] => ({ how: 'none', Page: page(script), notes });
 export const work: Defs = {
   'work.primes': def(sieve),
   'work.sort': def(sort, `${engine}. Array.sort with a comparing function`),
   'work.matrix': def(matrix, `${engine}. Float64Array`),
   'work.text': def(text),
   'work.bridge': { how: 'system', Page: page(bridge), notes: about },
-  'work.away': { how: web ? 'system' : 'library', Page: Away, notes: web ? 'A Web Worker' : `createWorkletRuntime of ${v('react-native-worklets')}: Hermes on a thread of its own. The time there and back is in it` },
+  'work.away': { how: web ? 'system' : 'library', Page: Away, notes: web ? 'A Web Worker' : elsewhere },
 };

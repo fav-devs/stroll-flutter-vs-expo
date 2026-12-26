@@ -23,7 +23,7 @@ const swiftui = `SwiftUI through ${v('@expo/ui')}`;
 const day = new Date(2026, 11, 24, 12);
 const words = ['Apple', 'Bread', 'Cheese', 'Dates', 'Eggs'];
 
-/** A page made of SwiftUI. */
+/** A page made of SwiftUI. It keeps clear of the navigation bar by itself, and what scrolls goes below the glass. */
 const Page = ({ children, spacing = 18 }: { children: ReactNode; spacing?: number }) => (
   <Host style={{ flex: 1 }}><VStack spacing={spacing} modifiers={[padding({ all: 20 }), tint(accent)]}>{children}</VStack></Host>
 );
@@ -314,22 +314,22 @@ function Symbols() {
 const needsMaps = iosVersion < 18 ? 'AppleMaps.View of expo-maps needs iOS 18' : undefined;
 export const ui: Defs = {
   ...shared,
-  'ui.buttons': { how: 'system', Page: Buttons, notes: iosVersion >= 26 ? swiftui : `${swiftui}. The two glass styles need iOS 26` },
-  'ui.toggles': { how: 'system', Page: Toggles, notes: swiftui },
-  'ui.segmented': { how: 'system', Page: Segmented, notes: swiftui },
-  'ui.progress': { how: 'system', Page: Progress, notes: swiftui },
-  'ui.fields': { how: 'system', Page: Fields, notes: swiftui },
-  'ui.date': { how: 'system', Page: Dates, notes: swiftui },
-  'ui.picker': { how: 'system', Page: Wheel, notes: swiftui },
-  'ui.menu': { how: 'system', Page: Menus, notes: swiftui },
-  'ui.alert': { how: 'system', Page: AlertBox, notes: swiftui },
+  'ui.buttons': { how: 'system', under: true, Page: Buttons, notes: iosVersion >= 26 ? swiftui : `${swiftui}. The two glass styles need iOS 26` },
+  'ui.toggles': { how: 'system', under: true, Page: Toggles, notes: swiftui },
+  'ui.segmented': { how: 'system', under: true, Page: Segmented, notes: swiftui },
+  'ui.progress': { how: 'system', under: true, Page: Progress, notes: swiftui },
+  'ui.fields': { how: 'system', under: true, Page: Fields, notes: swiftui },
+  'ui.date': { how: 'system', under: true, Page: Dates, notes: swiftui },
+  'ui.picker': { how: 'system', under: true, Page: Wheel, notes: swiftui },
+  'ui.menu': { how: 'system', under: true, Page: Menus, notes: swiftui },
+  'ui.alert': { how: 'system', under: true, Page: AlertBox, notes: swiftui },
   'ui.actions': { how: 'system', Page: Actions, notes: 'UIAlertController through ActionSheetIOS of React Native' },
-  'ui.popover': { how: 'system', Page: Pop, notes: swiftui },
-  'ui.list': { how: 'system', Page: ListPage, notes: swiftui },
-  'ui.rtl': { how: 'system', Page: Rtl, notes: `${swiftui}, with layoutDirection on the Host. A whole React Native app turns with I18nManager.forceRTL and a restart` },
-  'ui.color': { how: 'system', Page: Color, notes: swiftui },
-  'ui.pages': { how: 'system', Page: Pages, notes: `${swiftui}: TabView in the page style around React Native views` },
-  'ui.map': { how: 'system', Page: Map, unsupported: needsMaps, notes: `MapKit for SwiftUI through ${v('expo-maps')}. ready_ms is the first camera report: the package has no event for drawn tiles` },
+  'ui.popover': { how: 'system', under: true, Page: Pop, notes: swiftui },
+  'ui.list': { how: 'system', under: true, Page: ListPage, notes: swiftui },
+  'ui.rtl': { how: 'system', under: true, Page: Rtl, notes: `${swiftui}, with layoutDirection on the Host. A whole React Native app turns with I18nManager.forceRTL and a restart` },
+  'ui.color': { how: 'system', under: true, Page: Color, notes: swiftui },
+  'ui.pages': { how: 'system', under: true, Page: Pages, notes: `${swiftui}: TabView in the page style around React Native views` },
+  'ui.map': { how: 'system', under: true, Page: Map, unsupported: needsMaps, notes: `MapKit for SwiftUI through ${v('expo-maps')}. ready_ms is the first camera report: the package has no event for drawn tiles` },
   'ui.web': { how: 'system', Page: Web, needs: 'collector', notes: `WKWebView through ${v('react-native-webview')}` },
   'ui.video': { how: 'system', Page: Video, needs: 'collector', notes: `AVPlayerViewController through ${v('expo-video')}` },
   'ui.symbols': { how: 'system', Page: Symbols, notes: `${v('expo-symbols')}; the pulse through ${v('@expo/ui')}` },

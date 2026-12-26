@@ -3,7 +3,7 @@ import { Link, router, type LinkProps } from 'expo-router';
 import { useEffect, useState, type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
-import { screens } from '../core/bus';
+import { screens, useArrival } from '../core/bus';
 import { ios, iosVersion, v, web } from '../core/facts';
 import type { Defs } from '../core/model';
 import { sized, type Size } from '../core/sized';
@@ -95,13 +95,14 @@ const Interrupt = sized(function Interrupt({ w, h }) {
   return <Scene w={w} h={h} p={p} />;
 });
 
+/** Squares stay squares, so a transform is enough and nothing has to be laid out again. */
 function Flyer({ i, w, p }: { i: number; w: number; p: SharedValue<number> }) {
   const a = cell(i, w), b = { x: i % 2 ? w - 68 : 20, y: 16 + i * 46, s: 40 };
   const style = useAnimatedStyle(() => {
-    const k = p.value, s = a.width + (b.s - a.width) * k;
-    return { left: a.x + (b.x - a.x) * k, top: a.y + (b.y - a.y) * k, width: s, height: s, borderRadius: Math.max(0, 16 + 4 * k) };
+    const k = p.value, s = 1 + (b.s / a.width - 1) * k;
+    return { transform: [{ translateX: a.x + (b.x - a.x) * k }, { translateY: a.y + (b.y - a.y) * k }, { scale: s }], borderRadius: Math.max(0, 16 + 4 * k) / s };
   });
-  return <Picture source={tiles[i]} style={[{ position: 'absolute' }, style]} />;
+  return <Picture source={tiles[i]} style={[{ position: 'absolute', left: 0, top: 0, width: a.width, height: a.width, transformOrigin: 'top left' }, style]} />;
 }
 const Many = sized(function Many({ w }) {
   const p = useSharedValue(0);
@@ -120,30 +121,33 @@ const Many = sized(function Many({ w }) {
   return <View style={{ flex: 1 }}>{tiles.map((_, i) => <Flyer key={i} i={i} w={w} p={p} />)}</View>;
 });
 
-/** Resolves when the system says that the screen has come or gone. A browser has no such moment. */
-const ended = (closing: boolean) => (web ? new Promise<void>((done) => setTimeout(done, 500))
-  : within(4000, new Promise<void>((done) => { screens.ended = (c) => { if (c === closing) done(); }; }), closing ? 'going back' : 'the push'));
+/** What the page before waits for. */
+const here: { again?: () => void } = {};
+const backAgain = () => here.again?.();
+/** Resolves when the system says that a screen has arrived. A browser has no such moment. */
+const arrival = (what: string, wait: (done: () => void) => void) => (web ? new Promise<void>((done) => setTimeout(done, 500)) : within(4000, new Promise<void>(wait), what));
 
 const Push = sized(function Push({ w }) {
+  useArrival(backAgain);
   useScript(async (t) => {
     await t.sleep(300);
     const run = t.play(5 * 1500);
     let took = 0;
     for (let i = 0; i < 5; i++) {
       const start = performance.now();
-      const there = ended(false); router.push('/x/next'); await there;
-      const back = ended(true); router.back(); await back;
+      const there = arrival('the push', (done) => { screens.there = done; }); router.push('/x/next'); await there;
+      const back = arrival('going back', (done) => { here.again = done; }); router.back(); await back;
       took += performance.now() - start;
     }
     await t.sleep(Math.max(0, 5 * 1500 - took));
     await run;
+    screens.there = undefined; here.again = undefined;
     router.push('/x/next');
     await t.sleep(60);
-    await t.shot('middle', 'window');
+    await t.shot('middle', 'window', true);
     await t.sleep(900);
     router.back();
     await t.sleep(800);
-    screens.ended = undefined;
   });
   return <View style={{ flex: 1 }}>{tiles.map((t, i) => { const b = cell(i, w); return <Image key={i} source={t} style={{ position: 'absolute', left: b.x, top: b.y, width: b.width, height: b.height, borderRadius: 16 }} />; })}</View>;
 });
@@ -165,9 +169,10 @@ function Zoom() {
     const run = t.play(3000);
     const ready = new Promise<void>((done) => { screens.ready = done; });
     hand.press();
+    const middle = t.shot('middle', 'window', true);
     await within(5000, ready, 'the screen');
     screens.ready = undefined;
-    await t.shot('middle', 'window');
+    await middle;
     await run;
     await t.shot('end', 'window');
     await leave(t);
@@ -179,20 +184,20 @@ function Zoom() {
   );
 }
 
-const overlay = `One view moved by ${v('react-native-reanimated')} between two measured places. Reanimated's own shared transitions are experimental and switched off by a build flag (ENABLE_SHARED_ELEMENT_TRANSITIONS) in this version, and Expo's precompiled iOS build is made without them`;
+const overlay = `One view moved by ${v('react-native-reanimated')} between two measured places. Reanimated's own shared transitions are experimental and switched off by a build flag (ENABLE_SHARED_ELEMENT_TRANSITIONS) in this version`;
 const system = `UINavigationController through ${v('react-native-screens')} and ${v('expo-router')}`;
 
 export const share: Defs = {
   'share.hero': { how: 'drawn', Page: Hero, notes: `${overlay}. The size itself is animated, so the picture is cropped, not stretched` },
   'share.zoom': {
     how: 'system', Page: Zoom,
-    notes: `preferredTransition zoom of UIKit through Link.AppleZoom of ${v('expo-router')}. The system owns this motion, so it can't be held still: "middle" is taken as soon as the new screen exists and may show a later moment`,
+    notes: `preferredTransition zoom of UIKit through Link.AppleZoom of ${v('expo-router')}. The system owns this motion, so it can't be held still: "middle" is asked for at the press. A camera that needs longer than the half second of the motion shows the end`,
     unsupported: !ios ? 'the zoom transition is part of UIKit from iOS 18' : iosVersion < 18 ? `the zoom transition needs iOS 18, this is ${iosVersion}` : undefined,
   },
   'share.push': {
     how: web ? 'none' : 'system', Page: Push,
-    notes: web ? `${v('expo-router')} changes screens in a browser without any motion, so the frames only show the cost of changing` : `${system}. The system owns this motion, so it can't be held still: "middle" is taken shortly after the push and may show a later moment`,
+    notes: web ? `${v('expo-router')} changes screens in a browser without any motion, so the frames only show the cost of changing` : `${system}. The system owns this motion, so it can't be held still: "middle" is asked for right after the push. A camera that needs longer than the half second of the motion shows the end`,
   },
-  'share.many': { how: 'drawn', Page: Many, notes: overlay },
+  'share.many': { how: 'drawn', Page: Many, notes: `${overlay}. The squares are moved and scaled by transform` },
   'share.interrupt': { how: 'drawn', Page: Interrupt, notes: `${overlay}. withSpring takes over place and speed when it is sent back. jump_pt is the largest of (step of the centre) - (speed in the frame before) x (time of this frame), without the first moving frame` },
 };

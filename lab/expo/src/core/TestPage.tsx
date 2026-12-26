@@ -1,9 +1,11 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { makeMutable, useFrameCallback } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { tests } from '../tests';
 import { server } from './collector';
+import { iosVersion } from './facts';
 import { get, keep, relaunched } from './lab';
 import { byId, type Status, type TestResult } from './model';
 import { T, TContext } from './T';
@@ -43,6 +45,9 @@ function Recorder({ t }: { t: T }) {
   return null;
 }
 
+/** From iOS 26 the navigation bar is glass, and the page begins below it at the top of the screen. */
+const overlaid = iosVersion >= 26;
+
 class Net extends Component<{ children: ReactNode; caught: (e: Error) => void }, { bad: boolean }> {
   state = { bad: false };
   static getDerivedStateFromError() { return { bad: true }; }
@@ -61,16 +66,17 @@ export function TestPage({ id, auto }: { id: string; auto: boolean }) {
 function Once({ id, auto, again }: { id: string; auto: boolean; again: () => void }) {
   const entry = byId[id], def = tests[id];
   const [t] = useState(() => new T(entry, def, auto, get().run.run, relaunched()));
-  const [result, setResult] = useState<TestResult | null>(null), [second, setSecond] = useState<TestResult | null>(null);
+  const [result, setResult] = useState<TestResult | null>(null), [more, setMore] = useState<TestResult[]>([]);
   const [open, setOpen] = useState(false);
-  const c = useColors();
+  const c = useColors(), bar = useHeaderHeight();
 
   useEffect(() => {
     let began = performance.now();
+    const show = (r: TestResult) => { if (r.id === id) setResult(r); else setMore((list) => [...list, r]); };
     t.alive = true;
     t.save = async (next) => {
-      const r = t.result(t.good, '', performance.now() - began);
-      setResult(r);
+      const r = t.result(...t.ended, performance.now() - began);
+      show(r);
       await keep(r, next);
       began = performance.now();
     };
@@ -78,7 +84,7 @@ function Once({ id, auto, again }: { id: string; auto: boolean; again: () => voi
       if (!t.alive) return;
       t.alive = false;
       const r = def.unsupported ? t.result('unsupported', def.unsupported, performance.now() - began) : t.result(status, reason, performance.now() - began);
-      (t.variant ? setSecond : setResult)(r);
+      show(r);
       void keep(r);
     };
     (async () => {
@@ -89,16 +95,16 @@ function Once({ id, auto, again }: { id: string; auto: boolean; again: () => voi
       setOpen(true);
     })().catch((e) => t.finish('fail', say(e)));
     return () => { t.alive = false; };
-  }, [t, def, auto]);
+  }, [t, def, auto, id]);
 
   return (
     <TContext value={t}>
-      <View style={{ flex: 1, backgroundColor: c.page }}>
+      <View style={{ flex: 1, backgroundColor: c.page, paddingTop: overlaid && !def.under ? bar : 0 }}>
         <View ref={(v) => { t.area = v; }} collapsable={false} style={{ flex: 1, overflow: 'hidden' }}>
           <Recorder t={t} />
           {open && <Net caught={(e) => t.finish('fail', `${e.name}: ${e.message}`)}><def.Page /></Net>}
         </View>
-        {!auto && <Numbers id={id} result={result} second={second} again={again} />}
+        {!auto && <Numbers id={id} result={result} more={more} again={again} />}
       </View>
     </TContext>
   );
@@ -111,7 +117,7 @@ const short = (list: number[]) => {
   return `middle ${at(0.5)}, 95 % under ${at(0.95)}, worst ${at(1)} (${s.length})`;
 };
 
-function Numbers({ id, result, second, again }: { id: string; result: TestResult | null; second: TestResult | null; again: () => void }) {
+function Numbers({ id, result, more, again }: { id: string; result: TestResult | null; more: TestResult[]; again: () => void }) {
   const c = useColors(), entry = byId[id];
   const lines: [string, string][] = result ? [
     ...Object.entries(result.metrics).map(([k, x]): [string, string] => [k, `${+x.toFixed(3)} ${entry.metrics[k]?.[0] ?? ''}`]),
@@ -131,8 +137,12 @@ function Numbers({ id, result, second, again }: { id: string; result: TestResult
       {lines.map(([k, x]) => <Txt key={k} size={13}>{k}: {x}</Txt>)}
       <Txt size={13} dim>{entry.does}</Txt>
       {!!result?.notes && <Txt size={13} dim>{result.notes}</Txt>}
-      {second && <Txt size={13} color={statusColor[second.status]}>{second.id.split('@')[1]}: {statusWord[second.status]} · {second.how} {second.reason}</Txt>}
-      {!!second?.notes && <Txt size={13} dim>{second.notes}</Txt>}
+      {more.map((r) => (
+        <View key={r.id} style={{ gap: 4 }}>
+          <Txt size={13} color={statusColor[r.status]}>{r.id.split('@')[1]}: {statusWord[r.status]} · {r.how} {r.reason}</Txt>
+          <Txt size={13} dim>{r.notes}</Txt>
+        </View>
+      ))}
     </ScrollView>
   );
 }

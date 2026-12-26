@@ -15,6 +15,8 @@ export interface TestResult {
   id: string; status: Status; how: How; ms: number; reason: string; notes: string;
   metrics: Record<string, number>; samples: Record<string, number[]>;
   frames: Record<string, number[]>; frame_source: '' | 'ui' | 'js' | 'raf'; frames_js?: Record<string, number[]>;
+  /** Which thread works out the motion of every frame. */
+  animated_by?: 'code' | 'system';
 }
 
 export interface Run {
@@ -34,6 +36,8 @@ export interface Def {
   /** Skipped with this reason when it returns one. */
   skip?: () => string | undefined | Promise<string | undefined>;
   needs?: 'collector';
+  /** The page runs on below a see-through navigation bar and keeps clear of it by itself. */
+  under?: boolean;
 }
 export type Defs = Record<string, Def>;
 

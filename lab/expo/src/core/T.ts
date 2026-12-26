@@ -42,14 +42,19 @@ export class T {
   /** The status of a test that ran to its end. */
   get good(): Status { return this.entry.kind === 'look' ? 'look' : 'pass'; }
 
-  /** Does the same test in a second way, as an entry of its own. The first result is saved before, so nothing that goes wrong here can touch it. */
+  /** How the way that runs now ended, once it has. */
+  outcome: [Status, string] | null = null;
+  get ended(): [Status, string] { return this.outcome ?? [this.good, '']; }
+
+  /** Does the same test in another way, as an entry of its own. The result so far is saved before, and a failure here costs only this way. */
   second = async (name: string, how: How, notes: string, script: () => Promise<void>) => {
-    // An error while the first result travels already belongs to the second way.
+    if (!this.alive) return;
+    // An error while the last result travels already belongs to the new way.
     const saved = this.save(name);
-    this.variant = name; this.how = how; this.notes = [notes];
+    this.variant = name; this.how = how; this.notes = [notes]; this.outcome = null;
     this.metrics = {}; this.samples = {}; this.frames = {}; this.framesJs = {};
     await saved;
-    await script();
+    try { await script(); } catch (e) { this.outcome = told(e); }
   };
 
   get server() { return server(); }
@@ -82,9 +87,10 @@ export class T {
   /** Until what was set is on the screen. */
   rest = async (ms = 120) => { await frames(2); await sleep(ms); };
 
-  shot = async (phase: string, where: 'area' | 'window' | ViewRef | null = 'area') => {
+  /** `now` is for a motion that can't be held: it saves the wait for the screen. */
+  shot = async (phase: string, where: 'area' | 'window' | ViewRef | null = 'area', now = false) => {
     if (!server()) return;
-    await this.rest();
+    if (!now) await this.rest();
     const { width, height } = Dimensions.get('window');
     const view = where === 'area' ? this.area : where === 'window' ? null : where;
     const rect = view ? await box(view) : [0, 0, width, height];
@@ -99,9 +105,13 @@ export class T {
       id: this.id, status, how: this.how, ms: Math.round(ms), reason, notes: this.notes.join('. '),
       metrics: { ...this.metrics }, samples: { ...this.samples }, frames: { ...this.frames },
       frame_source: filled ? (web ? 'raf' : 'ui') : '', ...(filled && !web && { frames_js: { ...this.framesJs } }),
+      // Reanimated, Skia and UIKit all move things without the JavaScript thread. A browser has only that one.
+      ...(filled && { animated_by: web ? 'code' : 'system' }),
     };
   }
 }
+
+const told = (e: unknown): [Status, string] => (e instanceof Stop ? [e.status, e.message] : ['fail', e instanceof Error ? `${e.name}: ${e.message}` : String(e)]);
 
 const box = (view: ViewRef) => new Promise<number[]>((done) => view.measureInWindow((x, y, w, h) => done([x, y, w, h])));
 
@@ -125,11 +135,8 @@ export function useScript(script: (t: T) => Promise<unknown> | void) {
       await sleep(t.auto ? 250 : 650);
       if (!t.alive) return;
       await script(t);
-      t.finish(t.good);
-    } catch (e) {
-      if (e instanceof Stop) t.finish(e.status, e.message);
-      else t.finish('fail', e instanceof Error ? `${e.name}: ${e.message}` : String(e));
-    }
+      t.finish(...t.ended);
+    } catch (e) { t.finish(...told(e)); }
   });
   useEffect(() => { void go(); }, []);
 }
