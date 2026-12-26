@@ -5,7 +5,7 @@ name: ios
 on:
   push:
     branches: [native-lab]
-    paths: ['.github/workflows/ios.yml', 'lab/**', 'stroll-*/**']
+    paths: ['.github/workflows/ios.yml', 'stroll-*/**']
   workflow_dispatch:
 
 permissions:
