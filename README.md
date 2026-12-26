@@ -14,6 +14,7 @@ Full videos: [side by side](docs/media/side-by-side.mp4), [Flutter](docs/media/f
 | `stroll-blood/` | Blood Native 0.2.1 app. Motion is in `src/motion.blood`, state and poses in `src/world.blood`. |
 | `art/` | The drawings. `node art/build.mjs` rewrites them for all three apps. |
 | `demo/` | The page around the apps, the script that builds `docs/`, and the video recorder. |
+| `lab/` | The native test lab: 122 tests in Flutter, Expo, Blood and plain Swift, and the engine that does the statistics. |
 
 ## How they compare
 
@@ -47,6 +48,16 @@ Full videos: [side by side](docs/media/side-by-side.mp4), [Flutter](docs/media/f
 - It is an early alpha with few examples, so some answers came from reading its source.
 
 Blood was built last, from two finished versions, so this says nothing about which is quickest to build in.
+
+## The native test lab
+
+Can these really feel native? `lab/` runs the same 122 tests in all three, with a plain Swift app as the yardstick: liquid glass, iOS controls, shared transitions, animation, camera, network, storage and system features. Each app saves its own numbers and pictures, and one command turns them into a report.
+
+- **Results:** open `docs/lab/`, or `/lab/` on the live site.
+- **Run it on your iPhone:** [lab/README.md](lab/README.md) has the steps. You need a Mac with Xcode.
+- **What Blood was like to build with:** [lab/blood/FINDINGS.md](lab/blood/FINDINGS.md)
+
+The iPhone results come from a simulator on GitHub's Macs. Pushing to the branch `lab-run` starts a run, and `lab/ci/run.json` says which apps and how many rounds. The results land on the branch `lab-results`.
 
 ## Put it online
 
@@ -91,7 +102,7 @@ cd stroll-blood && npm install && npm run build:web && npx serve dist
 cd stroll-blood && blood check && npm test
 ```
 
-Tested in Chrome only. The JavaScript for Expo and Blood also bundles for iOS and Android, but none of the apps has run on a device, and Blood's compiled phone library hasn't been built.
+Tested in Chrome, and opened in an iPhone simulator (iOS 26.5). None of them has run on a real phone or on Android yet.
 
 ## Credits
 

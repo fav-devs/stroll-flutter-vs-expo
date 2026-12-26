@@ -37,7 +37,7 @@ video{display:block;width:100%;aspect-ratio:1600/1180;border-radius:28px;backgro
 @media(max-width:700px){.watch{grid-template-columns:1fr}.pick{display:flex}.stage{grid-template-columns:1fr}.stage figure{display:none}.stage[data-on=flutter] figure:nth-child(1),.stage[data-on=expo] figure:nth-child(2),.stage[data-on=blood] figure:nth-child(3){display:block}.pair{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="top"><h1>One app, built three times</h1>
-<p>All three phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop.</p>
+<p>All three phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop. Which of the three feels native on an iPhone? <a href="lab/">See the native test lab</a>.</p>
 <div class="pick" role="group" aria-label="Which build"><button id="b-flutter" aria-pressed="true">Flutter</button><button id="b-expo" aria-pressed="false">Expo</button><button id="b-blood" aria-pressed="false">Blood</button></div>
 <div class="stage" data-on="flutter">
 <figure><figcaption>Flutter<button id="r-flutter">Restart</button></figcaption><div class="phone"><iframe id="flutter" title="Flutter version" src="flutter/index.html"></iframe></div></figure>
@@ -86,7 +86,7 @@ video{display:block;width:100%;aspect-ratio:1600/1180;border-radius:28px;backgro
 <div><h3>What Flutter was like</h3><ul><li>One canvas and one clock. A face, a badge or a sheet edge is a number that changes each frame.</li><li>Its bugs were about gestures: drags needed one shared parent, and a sheet without a key lost its drag halfway.</li><li>On phones it draws every pixel itself, so iOS and Android should match.</li></ul></div>
 <div><h3>What Expo was like</h3><ul><li>The motion code was as expressive, but spread over several libraries with rules to know.</li><li>Its main trap was silent: an animation inside a helper function simply never updates unless you connect it by hand.</li><li>On the web it is ordinary page elements, so it starts light. Phones use a different blur from the web.</li></ul></div>
 </section>
-<section><h2>What this doesn’t tell you</h2><p>All three were tested in Chrome on a machine with no graphics card. Expo and Blood held 60 frames a second there and Flutter managed 8 to 25, but most of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. None of them has run as an installed iPhone or Android app yet.</p>
+<section><h2>What this doesn’t tell you</h2><p>All three were tested in Chrome on a machine with no graphics card. Expo and Blood held 60 frames a second there and Flutter managed 8 to 25, but most of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. The iPhone apps have only been opened in a simulator, and Android hasn’t been tried.</p>
 <p>Blood also came last, with two finished versions to copy from, so it can’t be compared on how long it took.</p>
 <small>Recreated from a designer’s screen recording. The artwork is redrawn, and the people and messages are made up.</small></section>
 </main>
