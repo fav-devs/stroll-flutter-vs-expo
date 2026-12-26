@@ -32,7 +32,7 @@ enum ShareTests {
     /// A grid, a detail page above it, and one image view that belongs to both.
     @MainActor
     private final class HeroScene {
-        let hero = UIImageView(image: image)
+        let hero = UIImageView(image: Pictures.tile(4, side: 390))
         let detail = UIView()
         let from: CGRect
         let to: CGRect
