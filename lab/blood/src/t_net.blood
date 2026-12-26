@@ -1,0 +1,271 @@
+/// Requests to the collector, with Blood Native's own fetch where it can do it.
+namespace app
+
+@derive(std.Json)
+priv struct Place {
+    city: str
+    lat: f64
+    lng: f64
+}
+
+@derive(std.Json)
+priv struct Person {
+    id: i64
+    name: str
+    email: str
+    active: bool
+    score: f64
+    age: i64
+    created: str
+    tags: Vec<str>
+    place: Place
+    note: Option<str> = .None
+}
+
+@derive(std.Json)
+priv struct People {
+    n: i64
+    items: Vec<Person>
+}
+
+@derive(std.Json)
+priv struct Counted { count: i64 = 0 }
+
+@derive(std.Json)
+priv struct Uploaded { bytes: i64 = 0 }
+
+const UP: u64 = 5_242_880
+
+pub fn net_script(mut s: State, id: str) -> Vec<Step> {
+    s.how("system", "${if s.room.web { "The browser's fetch" } else { "NSURLSession" }}, by Blood Native's own fetch. An answer comes as text on the code thread")
+    let clock = if s.room.web { ". In a browser the time is taken by the page around the work, because Blood's clock says 0 there" } else { "" }
+    match id {
+        "net.small" => {
+            let steps: Vec<Step> = []
+            for _ in 0..50 {
+                steps.push(.Do(1))
+                steps.push(.Need { name: "answer", ms: 10000 })
+            }
+            steps
+        }
+        "net.many" => {
+            s.note("Every answer is parsed into structs before the time stops")
+            [.Do(1), .Need { name: "all", ms: 20000 }]
+        }
+        "net.big" => {
+            s.note("Parsed by std.json into structs$clock")
+            let steps: Vec<Step> = []
+            for _ in 0..5 {
+                steps.push(.Do(2))
+                steps.push(.Need { name: "parsed", ms: 40000 })
+                steps.push(.Wait(100))
+            }
+            steps
+        }
+        "net.smooth" => {
+            s.note("Blood parses and draws on the same thread")
+            [.Wait(200), .Do(2), .Play { ms: 6000, key: "all", system: false }, .Do(3)]
+        }
+        "net.up" => {
+            s.note("The body is a text of 5,242,880 letters made in Blood: a request body is text only")
+            let steps: Vec<Step> = [.Do(4)]
+            for _ in 0..3 {
+                steps.push(.Do(1))
+                steps.push(.Need { name: "answer", ms: 30000 })
+            }
+            steps
+        }
+        "net.stop" => {
+            s.note("A request is cancelled by not drawing it any more")
+            [.Phase(1), .Need { name: "count", ms: 5000 }, .Phase(2), .Wait(100), .Phase(3), .Wait(900), .Phase(4), .Need { name: "count", ms: 5000 }, .Do(5)]
+        }
+        "net.errors" => {
+            s.note("There is no timeout setting: the page stops drawing the request after 1 s, with v.after")
+            [.Phase(1), .Need { name: "answer", ms: 6000 }, .Phase(2), .Need { name: "answer", ms: 6000 }, .Phase(3), .Need { name: "answer", ms: 6000 }, .Phase(4), .Need { name: "answer", ms: 6000 }, .Phase(5), .Need { name: "answer", ms: 6000 }, .Do(6)]
+        }
+        "net.socket" => {
+            s.how("system", "WebSocket of ${if s.room.web { "the browser" } else { "React Native" }}, through a small service in JavaScript: Blood Native has no socket")
+            [.Phase(1), .Need { name: "done", ms: 20000 }]
+        }
+        "net.stream" => {
+            s.how("system", "${if s.room.web { "The browser's fetch" } else { "expo/fetch" }}, through a small service in JavaScript: Blood Native's fetch gives the whole answer at the end")
+            [.Do(7), .Need { name: "done", ms: 15000 }, .Do(8)]
+        }
+        _ => []
+    }
+}
+
+pub fn net_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    match n {
+        1 => {
+            s.lab.n += 1
+            s.lab.k = 0
+            s.lap(match id {
+                "net.small" => "each_ms"
+                "net.many" => "all_ms"
+                _ => "up_ms"
+            }, mut cmds)
+        }
+        2 => {
+            s.lab.n += 1
+            if id == "net.big" { s.lap("text_ms", mut cmds) }
+        }
+        3 => {
+            if s.lab.k < 2 { s.note("${s.lab.k} of 2 answers were parsed within the 6 s") }
+            s.lab.n = 0
+        }
+        4 => {
+            let text = std.bytes.Bytes.new()
+            for i in 0..UP { text.push_byte('a' + (i % 26).to_u8()) }
+            s.lab.text = text.into_str_lossy()
+        }
+        5 => {
+            let stopped = s.lab.list.len() == 2 && s.lab.list[1] > s.lab.list[0] && s.lab.k == 0
+            s.metric("stopped", if stopped { 1.0 } else { 0.0 })
+            if !stopped { s.fail("answers heard: ${s.lab.k}, the server counted ${s.lab.list.len()} times: ${std.json.encode(s.lab.list)}") }
+        }
+        6 => {
+            s.metric("handled", s.lab.k.to_f64())
+            if s.lab.words.len() > 0 { s.fail("Not handled:${std.text.join(s.lab.words, ",")}") }
+        }
+        7 => {
+            s.lab.phase = 1
+            s.lap("first_ms", mut cmds)
+        }
+        8 => s.metric("parts", s.lab.k.to_f64())
+        _ => {}
+    }
+}
+
+pub fn net_heard(mut s: State, id: str, name: str, ok: bool, status: u32, body: str, mut cmds: native.Cmds<Msg>) {
+    match id {
+        "net.small" => {
+            if !ok {
+                s.fail("Request ${s.lab.n}: $body")
+                return
+            }
+            s.lapped(mut cmds)
+        }
+        "net.many" => {
+            if name != "one" { return }
+            let people = std.json.decode<People>(body) catch { _ => People { n: -1, items: [] } }
+            if !ok || people.items.len() != 20 {
+                s.fail("One of the 40 went wrong: ${if ok { "it could not be parsed" } else { body }}")
+                return
+            }
+            s.lab.k += 1
+            if s.lab.k == 40 {
+                s.lapped(mut cmds)
+                s.arrive("all", mut cmds)
+            }
+        }
+        "net.big" | "net.smooth" => {
+            if name == "text" {
+                if !ok {
+                    s.fail("The big answer did not come: $body")
+                    return
+                }
+                s.lab.text = body.clone()
+                if id == "net.big" {
+                    s.lapped(mut cmds)
+                    s.work("parse_ms", "parse", mut cmds)
+                } else { cmds.send(event("parse", "")) }
+            } else if name == "parse" {
+                s.working()
+                let people = std.json.decode<People>(s.lab.text) catch { _ => People { n: -1, items: [] } }
+                s.lapped(mut cmds)
+                s.lab.text = ""
+                if people.items.len() != 20000 {
+                    s.fail("The big answer could not be parsed")
+                    return
+                }
+                s.lab.k += 1
+                if id == "net.smooth" { s.lab.n = if s.lab.k < 2 { s.lab.n + 1 } else { 0 } }
+                s.arrive("parsed", mut cmds)
+            }
+        }
+        "net.up" => {
+            s.lapped(mut cmds)
+            let taken = std.json.decode<Uploaded>(body) catch { _ => Uploaded {} }
+            if !ok || taken.bytes != UP.to_i64() { s.fail("The server got ${taken.bytes} bytes. $body") }
+        }
+        "net.stop" => { if name == "count" { s.lab.list.push((std.json.decode<Counted>(body) catch { _ => Counted { count: -1 } }).count) } else { s.lab.k += 1 } }
+        "net.errors" => {
+            let fine = match s.lab.phase {
+                1 => status == 404
+                2 => status == 500
+                3 => !ok && status == 0
+                4 => name == "answer" && body == "timeout"
+                _ => status == 200 && (std.json.decode<People>(body) catch { _ => People { n: -7, items: [] } }).n == -7
+            }
+            if fine { s.lab.k += 1 } else { s.lab.words.push(" case ${s.lab.phase} (status $status)") }
+        }
+        "net.socket" => {
+            if body == "error" || !ok {
+                s.fail("The socket failed: $body")
+                return
+            }
+            if body == "open" {} else {
+                if body != "echo ${s.lab.n}" {
+                    s.fail("Sent ${s.lab.n}, got $body")
+                    return
+                }
+                s.lapped(mut cmds)
+                s.lab.n += 1
+            }
+            if s.lab.n == 200 {
+                s.arrive("done", mut cmds)
+                return
+            }
+            s.lap("echo_ms", mut cmds)
+            cmds.call("socket", "send", "[\"${s.lab.n}\"]")
+        }
+        "net.stream" => {
+            if body.starts_with("part ") {
+                if s.lab.k == 0 { s.lapped(mut cmds) }
+                s.lab.k += 1
+            } else if body == "end" { s.arrive("done", mut cmds) } else { s.fail("The stream stopped: $body") }
+        }
+        _ => {}
+    }
+}
+
+pub fn net_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    let at = s.server.clone()
+    let p = s.lab.phase
+    if id == "net.smooth" {
+        spinner(mut v, m, w, h)
+        beat(mut v, s, m, false)
+    } else {
+        v.col("room", mid(native.Style { flex: 1.0, gap: 14.0 })) { v =>
+            v.spinner("busy", l.soft)
+            words(mut v, "count", "Talking to the collector", 17.0, l.soft)
+        }
+    }
+    if s.lab.done { return }
+    match id {
+        "net.small" => { if s.lab.n > 0 { v.fetch("${s.lab.n}", native.Request { url: "$at/net/json?n=1" }) { move r => got("answer", r) } } }
+        "net.many" => { if s.lab.n > 0 { for i in 0..40 { v.fetch("$i", native.Request { url: "$at/net/json?n=20&i=$i" }) { move r => got("one", r) } } } }
+        "net.big" | "net.smooth" => { if s.lab.n > 0 { v.fetch("big ${s.lab.n}", native.Request { url: "$at/net/json?n=20000&round=${s.lab.n}" }) { move r => got("text", r) } } }
+        "net.up" => { if s.lab.n > 0 { v.fetch("up ${s.lab.n}", native.Request { url: "$at/net/upload", method: "POST", body: s.lab.text.clone(), headers: [("content-type", "text/plain")] }) { move r => got("answer", r) } } }
+        "net.stop" => {
+            if p == 1 || p == 4 { v.fetch("count $p", native.Request { url: "$at/net/aborted?at=$p" }) { move r => got("count", r) } }
+            if p == 2 { v.fetch("slow", native.Request { url: "$at/net/delay?ms=5000" }) { move r => got("slow", r) } }
+        }
+        "net.errors" => {
+            let url = match p {
+                1 => "$at/net/status?code=404"
+                2 => "$at/net/status?code=500"
+                3 => "http://127.0.0.1:47911/"
+                4 => "$at/net/delay?ms=4000"
+                _ => "$at/net/broken"
+            }
+            if p > 0 { v.fetch("case $p", native.Request { url }) { move r => got("answer", r) } }
+            if p == 4 { v.after("timeout", 1000.0, event("answer", "timeout")) }
+        }
+        "net.socket" => { if p == 1 { v.listen("socket", "socket", "message", "[${native.quoted("ws${at[4..at.len()]}/net/ws")}]") { move r => got("message", r) } } }
+        "net.stream" => { if p == 1 { v.listen("stream", "stream", "part", "[${native.quoted("$at/net/stream")}]") { move r => got("part", r) } } }
+        _ => {}
+    }
+}

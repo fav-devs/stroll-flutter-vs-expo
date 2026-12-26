@@ -1,0 +1,107 @@
+/// The run as the JSON all four apps save.
+namespace app
+
+priv fn put(mut out: std.bytes.Bytes, name: str, value: str) {
+    native.quote(mut out, name)
+    out.push_str(":")
+    native.quote(mut out, value)
+}
+
+/// At most three decimals: a thousandth of a millisecond.
+priv fn number(mut out: std.bytes.Bytes, x: f64) {
+    let bad = !(x > -1.0e12 && x < 1.0e12)
+    if bad {
+        out.push_str("null")
+        return
+    }
+    let neat = (x * 1000.0 + (if x < 0.0 { -0.5 } else { 0.5 })).to_i64()
+    let whole = if neat < 0 { 0 - neat } else { neat }
+    if neat < 0 { out.push_str("-") }
+    let rest = whole % 1000
+    out.push_str("${whole / 1000}")
+    if rest == 0 { return }
+    out.push_str(if rest < 10 { ".00" } else if rest < 100 { ".0" } else { "." })
+    out.push_str("$rest")
+}
+
+priv fn series(mut out: std.bytes.Bytes, name: str, all: Vec<Series>) {
+    native.quote(mut out, name)
+    out.push_str(":{")
+    for i in 0..all.len() {
+        if i > 0 { out.push_str(",") }
+        native.quote(mut out, all[i].name)
+        out.push_str(":[")
+        for k in 0..all[i].values.len() {
+            if k > 0 { out.push_str(",") }
+            number(mut out, all[i].values[k])
+        }
+        out.push_str("]")
+    }
+    out.push_str("}")
+}
+
+priv fn result(mut out: std.bytes.Bytes, r: Result) {
+    out.push_str("{")
+    put(mut out, "id", r.id)
+    out.push_str(",")
+    put(mut out, "status", r.status)
+    out.push_str(",")
+    put(mut out, "how", r.how)
+    out.push_str(",\"ms\":")
+    number(mut out, r.ms)
+    out.push_str(",")
+    put(mut out, "reason", r.reason)
+    out.push_str(",")
+    put(mut out, "notes", r.notes)
+    out.push_str(",\"metrics\":{")
+    for i in 0..r.metrics.len() {
+        if i > 0 { out.push_str(",") }
+        native.quote(mut out, r.metrics[i].name)
+        out.push_str(":")
+        number(mut out, r.metrics[i].value)
+    }
+    out.push_str("},")
+    series(mut out, "samples", r.samples)
+    if r.frames.len() > 0 {
+        out.push_str(",")
+        series(mut out, "frames", r.frames)
+        out.push_str(",")
+        put(mut out, "frame_source", r.source)
+    }
+    if r.frames_js.len() > 0 {
+        out.push_str(",")
+        series(mut out, "frames_js", r.frames_js)
+    }
+    out.push_str("}")
+}
+
+pub fn State.to_json(s: State, done: bool) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"schema\":1,\"app\":\"blood\",")
+    put(mut out, "run", s.run)
+    out.push_str(",\"framework\":\"Blood Native 0.2.1, Blood 0.0.23\",")
+    put(mut out, "mode", s.boot.mode)
+    out.push_str(",")
+    put(mut out, "engine", s.boot.engine)
+    out.push_str(",\"platform\":\"${if s.room.web { "web" } else if s.room.ios { "ios" } else { "android" }}\",")
+    put(mut out, "os", s.boot.os)
+    out.push_str(",")
+    put(mut out, "device", s.boot.device)
+    out.push_str(",\"simulator\":${s.boot.simulator},\"screen\":{\"width\":")
+    number(mut out, s.room.w.to_f64())
+    out.push_str(",\"height\":")
+    number(mut out, s.room.h.to_f64())
+    out.push_str(",\"dpr\":")
+    number(mut out, s.room.dpr.to_f64())
+    out.push_str(",\"hz\":${if s.boot.hz > 0 { "${s.boot.hz}" } else { "null" }}},")
+    put(mut out, "started", s.started)
+    out.push_str(",\"done\":$done,\"tests\":[")
+    for i in 0..s.results.len() {
+        if i > 0 { out.push_str(",") }
+        result(mut out, s.results[i])
+    }
+    out.push_str("]}")
+    out.into_str_lossy()
+}
+
+pub fn two(n: i64) -> str { if n < 10 { "0$n" } else { "$n" } }

@@ -1,0 +1,234 @@
+/// Liquid glass, over the same stage in all four apps. The glass is the system's own
+/// (expo-glass-effect); what moves, grows and fades is the Blood view around it.
+namespace app
+
+pub const STAGE_W: f32 = 360.0
+pub const STAGE_H: f32 = 420.0
+const GLASS_X: f32 = 60.0
+const GLASS_Y: f32 = 150.0
+const STRIPES: [u32; 6] = [0xFF5A2A, 0x1B8CF8, 0xC2EF45, 0x111114, 0xFFFFFF, 0xA3123A]
+
+pub fn glass_script(mut s: State, id: str) -> Vec<Step> {
+    if s.room.web {
+        s.unsupported(NO_WEB)
+        return []
+    }
+    if !s.boot.glass {
+        s.unsupported("The system's glass starts with iOS 26, this is ${s.boot.os}")
+        return []
+    }
+    s.how("system", "UIGlassEffect through expo-glass-effect 58.0.6, inside a Blood view that is the one to move, grow or fade")
+    if s.lab.second { s.how("system", "SwiftUI's glassEffect through @expo/ui 58.2.1, inside the same Blood view that is the one to move, grow or fade") }
+    if id == "glass.dark" { s.how("system", "SwiftUI's glassEffect on a Text, through @expo/ui 58.2.1, because the text has to belong to the glass to change its color") }
+    if id == "glass.merge" { s.note("Both glasses are in a GlassContainer and move by their left edge") }
+    if id == "glass.morph" { s.note("Width, height and place change every frame from Blood; there is no glass morph of the system in this") }
+    if id == "glass.fade-effect" { s.note("glassEffectStyle goes to none and back with animate and 0.6 s") }
+    if id == "glass.scroll" { s.note("Blood Native's list, moved by its contentOffset prop every frame") }
+    match id {
+        "glass.still" => [.Phase(0), .Wait(400), .Shot("none"), .Phase(1), .Wait(700), .Shot("regular"), .Phase(2), .Wait(700), .Shot("clear"), .Phase(3), .Wait(700), .Shot("tinted")]
+        "glass.move" => [.Wait(700), .Shot("before"), .Play { ms: 3000, key: "all", system: false }, .Wait(400), .Shot("after"), .Hold(560), .Wait(200), .Shot("middle"), .Hold(3000)]
+        "glass.under" => [.Wait(700), .Play { ms: 3000, key: "all", system: false }, .Hold(1500), .Shot("middle")]
+        "glass.scale" => [.Wait(700), .Play { ms: 3200, key: "all", system: false }, .Wait(400), .Shot("after"), .Hold(800), .Wait(200), .Shot("big"), .Hold(2400), .Wait(200), .Shot("small"), .Hold(3200)]
+        "glass.fade-half" | "glass.fade-out" | "glass.fade-floor" => [.Wait(700), .Shot("before"), .Phase(1), quiet(600), .Wait(300), .Shot(if id == "glass.fade-half" { "half" } else { "gone" }), .Phase(2), quiet(600), .Wait(700), .Shot("after")]
+        "glass.fade-effect" => [.Wait(700), .Shot("before"), .Phase(1), .Wait(1000), .Shot("gone"), .Phase(2), .Wait(1200), .Shot("after")]
+        "glass.mount-faded" => [.Wait(400), .Phase(1), quiet(600), .Wait(700), .Shot("after")]
+        "glass.remount" => {
+            let steps: Vec<Step> = [.Wait(700), .Shot("before")]
+            for _ in 0..5 {
+                for n in 1..4 {
+                    steps.push(.Phase(n.to_i64()))
+                    steps.push(.Wait(200))
+                }
+                steps.push(.Phase(0))
+                steps.push(.Wait(300))
+            }
+            steps.push(.Wait(500))
+            steps.push(.Shot("after"))
+            steps
+        }
+        "glass.screen" => [.Wait(700), .Shot("before"), .Play { ms: 2600, key: "all", system: false }, .Wait(500), .Shot("after"), .Hold(450), .Wait(200), .Shot("middle"), .Hold(2600)]
+        "glass.sheet" => [.Wait(300), .Play { ms: 3000, key: "all", system: false }, .Wait(500), .Shot("after"), .Hold(1700), .Wait(200), .Shot("middle"), .Hold(3000)]
+        "glass.scroll" => [.Wait(900), .Play { ms: 3000, key: "all", system: false }, .Wait(500), .Shot("after"), .Hold(1500), .Wait(400), .Shot("middle")]
+        "glass.clip" => [.Wait(700), .Shot("show")]
+        "glass.merge" => [.Wait(700), .Shot("apart"), .Play { ms: 3000, key: "all", system: false }, .Hold(750), .Wait(300), .Shot("touching"), .Hold(1500), .Wait(300), .Shot("one")]
+        "glass.morph" => [.Wait(700), .Shot("small"), quiet(900), .Wait(400), .Shot("wide"), .Hold(260), .Wait(300), .Shot("middle"), .Hold(900)]
+        "glass.many" => {
+            let steps: Vec<Step> = []
+            for n in [4i64, 16, 36] {
+                steps.push(.Phase(n))
+                steps.push(.Wait(700))
+                steps.push(.Play { ms: 2000, key: "$n", system: false })
+            }
+            steps.push(.Hold(1000))
+            steps.push(.Shot("36"))
+            steps
+        }
+        "glass.dark" => [.Phase(0), .Wait(800), .Shot("dark"), .Phase(1), .Wait(1000), .Shot("light")]
+        _ => []
+    }
+}
+
+priv fn quiet(ms: i64) -> Step { .Play { ms, key: "", system: false } }
+
+pub fn glass(mut v: native.View<Msg>, key: str, props: str, s: native.Style, body: |mut native.View<Msg>| -> ()) {
+    v.native(key, "ExpoGlassEffect.GlassView", props, s) { v => body(mut v) }
+}
+
+const REGULAR: str = "{\"glassEffectStyle\":\"regular\"}"
+
+/// The stripes and lines behind everything. `x` slides them.
+priv fn backdrop(mut v: native.View<Msg>, x: f32) {
+    let off = frac(x / 144.0) * 144.0 - 144.0
+    v.col("backdrop", native.Style { overflow: .Hidden, ..area(0.0, 0.0, STAGE_W, STAGE_H) }) { v =>
+        v.col("stripes", native.Style { move_x: off, ..area(0.0, 0.0, STAGE_W + 144.0, STAGE_H) }) { v =>
+            for i in 0..21 { v.space("$i", native.Style { background: native.rgb(STRIPES[i % 6]), ..area(i.to_f32() * 24.0, 0.0, 24.0, STAGE_H) }) }
+        }
+        for i in 0..7 { v.space("line $i", native.Style { background: native.WHITE, ..area(0.0, 30.0 + i.to_f32() * 60.0, STAGE_W, 3.0) }) }
+    }
+}
+
+/// The parent that is moved, grown and faded, with the glass inside in the agreed place.
+priv fn parent(mut v: native.View<Msg>, s: State, props: str, style: native.Style) {
+    v.col("parent", native.Style { ..style }) { v =>
+        v.set_bool(v.parent(), native.K_COLLAPSABLE, false)
+        let at = area(GLASS_X, GLASS_Y, 240.0, 120.0)
+        if s.lab.second {
+            host(mut v, "glass", "{}", at) { v => said(mut v, "text", " ", r#"{"$type":"frame","width":240,"height":120},{"$type":"glassEffect","glass":{"variant":"regular"},"shape":"roundedRectangle","cornerRadius":32}"#) }
+            return
+        }
+        glass(mut v, "glass", props, native.Style { radius: 32.0, ..at }) { v => }
+    }
+}
+
+const WHOLE: native.Style = native.Style { position: .Absolute, left: 0.0, top: 0.0, width: 360.0, height: 420.0 }
+
+pub fn glass_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let p = s.lab.phase
+    v.col("stage", native.Style { overflow: .Hidden, ..area((w - STAGE_W) / 2.0, (h - STAGE_H) / 2.0, STAGE_W, STAGE_H) }) { v =>
+        let slides = id == "glass.under" || id == "glass.many"
+        if id != "glass.dark" { backdrop(mut v, if slides { m * 0.144 } else { 0.0 }) }
+        match id {
+            "glass.still" => {
+                if p == 1 { parent(mut v, s, REGULAR, WHOLE) }
+                if p == 2 { parent(mut v, s, "{\"glassEffectStyle\":\"clear\"}", WHOLE) }
+                if p == 3 { parent(mut v, s, "{\"glassEffectStyle\":\"regular\",\"tintColor\":\"#5B3DF5\"}", WHOLE) }
+            }
+            "glass.move" => parent(mut v, s, REGULAR, native.Style { move_x: travel(m), ..WHOLE })
+            "glass.under" => parent(mut v, s, REGULAR, WHOLE)
+            "glass.scale" => parent(mut v, s, REGULAR, native.Style { scale: growth(m), ..WHOLE })
+            "glass.fade-half" => parent(mut v, s, REGULAR, native.Style { opacity: fade(p, m, 0.5), ..WHOLE })
+            "glass.fade-out" => parent(mut v, s, REGULAR, native.Style { opacity: fade(p, m, 0.0), ..WHOLE })
+            "glass.fade-floor" => parent(mut v, s, REGULAR, native.Style { opacity: fade(p, m, 0.02), ..WHOLE })
+            "glass.fade-effect" => parent(mut v, s, if p == 1 { "{\"glassEffectStyle\":{\"style\":\"none\",\"animate\":true,\"animationDuration\":0.6}}" } else { "{\"glassEffectStyle\":{\"style\":\"regular\",\"animate\":true,\"animationDuration\":0.6}}" }, WHOLE)
+            "glass.mount-faded" => { if p == 1 { parent(mut v, s, REGULAR, native.Style { opacity: ease(c01(m / 600.0)), ..WHOLE }) } }
+            "glass.remount" => {
+                if p == 0 || p == 3 { v.space("neighbour", native.Style { radius: 20.0, background: ACCENT, ..area(130.0, 20.0, 100.0, 80.0) }) }
+                if p == 0 || p == 1 { parent(mut v, s, REGULAR, WHOLE) }
+            }
+            "glass.screen" => {
+                v.col("screen", native.Style { move_x: thrown(m), ..WHOLE }) { v =>
+                    v.set_bool(v.parent(), native.K_COLLAPSABLE, false)
+                    v.space("edge", native.Style { border_width: 4.0, border_color: ACCENT, radius: 28.0, ..WHOLE })
+                    parent(mut v, s, REGULAR, WHOLE)
+                }
+            }
+            "glass.sheet" => {
+                v.col("sheet", native.Style { move_y: sheet_at(m), ..WHOLE }) { v =>
+                    v.set_bool(v.parent(), native.K_COLLAPSABLE, false)
+                    v.space("paper", native.Style { radius: 36.0, background: native.WHITE.fade(0.35), border_width: 2.0, border_color: native.WHITE, ..area(0.0, 90.0, 360.0, 400.0) })
+                    v.space("grabber", native.Style { radius: 3.0, background: native.BLACK.fade(0.4), ..area(162.0, 102.0, 36.0, 5.0) })
+                    parent(mut v, s, REGULAR, WHOLE)
+                }
+            }
+            "glass.scroll" => capsules(mut v, m)
+            "glass.clip" => {
+                v.col("clip", native.Style { overflow: .Hidden, radius: 48.0, border_width: 2.0, border_color: native.BLACK, ..area(90.0, 130.0, 180.0, 160.0) }) { v => glass(mut v, "glass", REGULAR, native.Style { radius: 32.0, ..area(-32.0, 18.0, 240.0, 120.0) }) { v => } }
+            }
+            "glass.merge" => {
+                let far = 100.0 * (0.5 + 0.5 * cos(m / 3000.0 * TAU))
+                v.native("box", "ExpoGlassEffect.GlassContainer", "{\"spacing\":40}", WHOLE) { v =>
+                    glass(mut v, "one", REGULAR, native.Style { radius: 50.0, ..area(130.0 - far, 160.0, 100.0, 100.0) }) { v => }
+                    glass(mut v, "two", REGULAR, native.Style { radius: 50.0, ..area(130.0 + far, 160.0, 100.0, 100.0) }) { v => }
+                }
+            }
+            "glass.morph" => {
+                let k = if m <= 0.0 { 0.0 } else if m >= 900.0 { 1.0 } else { Num { from: 0.0, to: 1.0, k: 170.0, c: 18.0 }.at(m) }
+                let wide = 72.0 + 208.0 * k
+                glass(mut v, "glass", REGULAR, native.Style { radius: 36.0, overflow: .Hidden, ..area(180.0 - wide / 2.0, 174.0, wide, 72.0) }) { v =>
+                    for i in 0..3 {
+                        let shows = if i == 1 { 1.0 } else { c01(k * 2.0 - 1.0) }
+                        v.native("icon $i", "SymbolModule", if i == 0 { "{\"name\":\"heart.fill\"}" } else if i == 1 { "{\"name\":\"plus\"}" } else { "{\"name\":\"star.fill\"}" }, native.Style { opacity: shows, ..area(wide / 2.0 - 14.0 + (i.to_f32() - 1.0) * 86.0 * k, 22.0, 28.0, 28.0) }) { v => v.prop_color("tintColor", native.BLACK) }
+                    }
+                }
+            }
+            "glass.touch" => glass(mut v, "glass", "{\"glassEffectStyle\":\"regular\",\"isInteractive\":true}", native.Style { radius: 32.0, ..area(GLASS_X, GLASS_Y, 240.0, 120.0) }) { v => }
+            "glass.many" => {
+                let side: u64 = if p == 4 { 2 } else if p == 16 { 4 } else { 6 }
+                let step = STAGE_W / side.to_f32()
+                for i in 0..side * side { glass(mut v, "$i", REGULAR, native.Style { radius: step * 0.2, ..area((i % side).to_f32() * step + 5.0, 30.0 + (i / side).to_f32() * step + 5.0, step - 10.0, step - 10.0) }) { v => } }
+            }
+            "glass.dark" => {
+                v.space("paper", native.Style { background: if p == 0 { native.rgb(0x111114) } else { native.WHITE }, ..WHOLE })
+                host(mut v, "host", "{}", area(GLASS_X, GLASS_Y, 240.0, 120.0)) { v =>
+                    said(mut v, "text", "Can you read this?", r#"{"$type":"font","size":20,"weight":"semibold"},{"$type":"frame","width":240,"height":120},{"$type":"glassEffect","glass":{"variant":"regular"},"shape":"roundedRectangle","cornerRadius":32}"#)
+                }
+            }
+            _ => {}
+        }
+    }
+    beat(mut v, s, m, false)
+}
+
+/// ±120 points with a spring, and back to exactly 0.
+priv fn travel(m: f32) -> f32 {
+    if m >= 3000.0 { return 0.0 }
+    let x = num(0.0)
+    x.go(0.0, 120.0, 170.0, 20.0)
+    if m > 750.0 { x.go(750.0, -120.0, 170.0, 20.0) }
+    if m > 1500.0 { x.go(1500.0, 120.0, 170.0, 20.0) }
+    if m > 2250.0 { x.go(2250.0, 0.0, 170.0, 20.0) }
+    x.at(m)
+}
+
+priv fn growth(m: f32) -> f32 {
+    let up = if m < 1600.0 { 0.6 } else { -0.4 }
+    1.0 + up * sin(frac(m / 1600.0) * PI)
+}
+
+priv fn fade(phase: i64, m: f32, low: f32) -> f32 {
+    let k = ease(c01(m / 600.0))
+    if phase == 1 { lerp(1.0, low, k) } else if phase == 2 { lerp(low, 1.0, k) } else { 1.0 }
+}
+
+/// Dragged by a hand for 900 ms, thrown off, and springing back.
+priv fn thrown(m: f32) -> f32 {
+    if m >= 2600.0 { return 0.0 }
+    let x = num(0.0)
+    let drag = 170.0 * ease(c01(m / 900.0))
+    if m <= 900.0 { return drag }
+    x = num(170.0)
+    x.go(900.0, 380.0, 150.0, 24.0)
+    if m > 1600.0 { x.go(1600.0, 0.0, 130.0, 20.0) }
+    x.at(m)
+}
+
+/// Up, half way down again by a hand, and settled.
+priv fn sheet_at(m: f32) -> f32 {
+    if m >= 3000.0 { return 0.0 }
+    let y = num(420.0)
+    y.go(0.0, 0.0, 150.0, 22.0)
+    if m <= 1000.0 { return y.at(m) }
+    if m <= 1900.0 { return 200.0 * ease((m - 1000.0) / 900.0) }
+    y = num(200.0)
+    y.go(1900.0, 0.0, 170.0, 20.0)
+    y.at(m)
+}
+
+priv fn capsules(mut v: native.View<Msg>, m: f32) {
+    v.col("room", WHOLE) { v =>
+        let list = v.leaf("before", native.V_VIEW, native.Style { height: 0.0 }) + 1
+        v.list("rows", 40, 90.0, native.Style { flex: 1.0 }) { v, i => glass(mut v, "glass", REGULAR, native.Style { radius: 32.0, ..area(50.0, 13.0, 260.0, 64.0) }) { v => } }
+        let offset = v.name("contentOffset")
+        v.set_json(list, offset, "{\"x\":0,\"y\":${one(m)}}")
+    }
+}

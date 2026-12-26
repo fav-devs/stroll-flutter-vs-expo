@@ -1,0 +1,209 @@
+/// Things of the phone itself.
+namespace app
+
+pub fn system_script(mut s: State, id: str) -> Vec<Step> {
+    let phone_only = id == "system.notify" || id == "system.face" || id == "system.place" || id == "system.sensor"
+    if s.room.web && phone_only {
+        s.unsupported("The page is made with a phone's module (Expo), and Blood Native's browser host can't bring in packages")
+        return []
+    }
+    match id {
+        "system.clip" => {
+            s.how("system", "${if s.room.web { "The browser's clipboard" } else { "UIPasteboard, through expo-clipboard" }}, through a small service in JavaScript: Blood Native can write to the clipboard but not read it")
+            [.Phase(1), .Need { name: "copied", ms: 5000 }, .Phase(2), .Need { name: "pasted", ms: 10000 }]
+        }
+        "system.info" => {
+            let r = s.room
+            let known: [(str, str); 8] = [
+                ("model", s.boot.device.clone()),
+                ("system", s.boot.os.clone()),
+                ("screen", if r.w > 0.0 { "${r.w} × ${r.h}" } else { "" }),
+                ("scale", if r.dpr > 0.0 { "${r.dpr}" } else { "" }),
+                ("refresh rate", if s.boot.hz > 0 { "${s.boot.hz} Hz" } else { "" }),
+                ("safe areas", "${r.top} above, ${r.bottom} below"),
+                ("low power mode", if s.boot.low_power >= 0 { "${s.boot.low_power == 1}" } else { "" }),
+                ("reduce motion", "${r.calm}"),
+            ]
+            let count: f64 = 0.0
+            for (name, value) in known {
+                if value.len() > 0 { count += 1.0 }
+                s.lab.words.push("$name: ${if value.len() > 0 { value } else { "not known" }}")
+            }
+            s.metric("known", count)
+            s.how("system", "Screen, scale, safe areas and reduce motion are in Blood Native's env. Model, version, refresh rate and low power mode come from JavaScript and the lab's Swift")
+            [.Wait(300)]
+        }
+        "system.voice" => {
+            s.how("system", "Labels and roles by Blood Native. The slider is SwiftUI's. The live message goes through JavaScript: Blood Native has no announcements")
+            []
+        }
+        "system.notify" => {
+            s.how("system", "expo-notifications, through a small service in JavaScript")
+            []
+        }
+        "system.face" => {
+            s.how("system", "expo-local-authentication, called from Blood")
+            []
+        }
+        "system.place" => {
+            s.how("system", "expo-location, called from Blood")
+            []
+        }
+        "system.away" => {
+            s.how("system", "Blood Native's on_leave and on_return. Memory warnings come through JavaScript")
+            []
+        }
+        _ => {
+            s.how("system", "expo-sensors, listened to from Blood")
+            []
+        }
+    }
+}
+
+pub fn system_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {}
+
+@derive(std.Json)
+priv struct Answer {
+    success: bool = false
+    error: str = ""
+    granted: bool = false
+}
+
+@derive(std.Json)
+priv struct Coords {
+    latitude: f64 = 0.0
+    longitude: f64 = 0.0
+}
+
+@derive(std.Json)
+priv struct Where { coords: Coords = Coords {} }
+
+@derive(std.Json)
+priv struct Pull {
+    x: f64 = 0.0
+    y: f64 = 0.0
+}
+
+@derive(std.Json)
+priv struct Tilt { accelerationIncludingGravity: Pull = Pull {} }
+
+pub fn system_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        "copied" => { if !ok { s.fail("Writing: $body") } }
+        "pasted" => {
+            let same = ok && body == secret(s)
+            s.metric("ok", if same { 1.0 } else { 0.0 })
+            if !same { s.fail("Read back: $body") }
+        }
+        "ask" => {
+            s.lab.n += 1
+            s.lab.phase = 1
+        }
+        "sent" => {
+            s.lab.text = if ok { "It comes in 3 seconds" } else { body.clone() }
+            s.by_hand(if ok { "pass" } else { "fail" }, if ok { "" } else { body }, mut cmds)
+        }
+        "face" => {
+            let answer = std.json.decode<Answer>(body) catch { _ => Answer {} }
+            s.lab.text = if answer.success { "It is you" } else { "No: ${if answer.error.len() > 0 { answer.error } else { body }}" }
+            s.by_hand(if answer.success { "pass" } else { "look" }, "", mut cmds)
+        }
+        "place allowed" => {
+            let answer = std.json.decode<Answer>(body) catch { _ => Answer {} }
+            if answer.granted { s.lab.phase = 2 } else { s.by_hand("skip", "Location is not allowed", mut cmds) }
+        }
+        "place" => {
+            let at = std.json.decode<Where>(body) catch { _ => Where {} }
+            s.lab.text = if ok { "${at.coords.latitude}, ${at.coords.longitude}" } else { body.clone() }
+            s.by_hand(if ok { "pass" } else { "fail" }, if ok { "" } else { body }, mut cmds)
+        }
+        "leave" | "return" | "memory" => {
+            s.lab.words.push(name.clone())
+            s.by_hand("look", "", mut cmds)
+        }
+        "tilt" => {
+            let tilt = std.json.decode<Tilt>(body) catch { _ => Tilt {} }
+            let half_w = s.room.w / 2.0 - 30.0
+            let half_h = s.body().3 / 2.0 - 30.0
+            s.lab.x = std.f32.max(0.0 - half_w, std.f32.min(half_w, s.lab.x + tilt.accelerationIncludingGravity.x.to_f32() * 1.2))
+            s.lab.y = std.f32.max(0.0 - half_h, std.f32.min(half_h, s.lab.y - tilt.accelerationIncludingGravity.y.to_f32() * 1.2))
+            s.lab.n += 1
+            if s.lab.n == 60 { s.by_hand("look", "", mut cmds) }
+        }
+        "say" => {
+            s.lab.n += 1
+            cmds.call("system", "say", "[\"Pressed ${s.lab.n} times\"]")
+            s.by_hand("look", "", mut cmds)
+        }
+        _ => {}
+    }
+}
+
+priv fn secret(s: State) -> str { "Lab Blood ${s.run} 👩🏽‍🚀" }
+
+pub fn system_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    let n = s.lab.n
+    match id {
+        "system.clip" => {
+            v.col("room", mid(native.Style { flex: 1.0, padding: 24.0 })) { v => words(mut v, "text", secret(s), 17.0, l.ink) }
+            if s.lab.phase == 1 { v.call("copy", "system", "copy", "[${native.quoted(secret(s))}]") { move r => got("copied", r) } }
+            if s.lab.phase == 2 && !s.lab.done { v.call("paste", "system", "paste", "[]") { move r => got("pasted", r) } }
+        }
+        "system.info" => { v.scroll("facts", native.Style { padding: 20.0, gap: 14.0 }) { v => for i in 0..s.lab.words.len() { words(mut v, "$i", s.lab.words[i], 17.0, l.ink) } } }
+        "system.notify" => {
+            asking(mut v, s, l, "Send me one in 3 s")
+            if n > 0 { v.call("send $n", "system", "notify", "[\"Hello from Lab Blood\",3]") { move r => got("sent", r) } }
+        }
+        "system.face" => {
+            asking(mut v, s, l, "Ask for my face")
+            if n > 0 { v.call("face $n", "ExpoLocalAuthentication", "authenticateAsync", "[{\"promptMessage\":\"The lab asks who you are\"}]") { move r => got("face", r) } }
+        }
+        "system.place" => {
+            asking(mut v, s, l, "Where am I?")
+            if s.lab.phase == 1 { v.call("allow $n", "ExpoLocation", "requestForegroundPermissionsAsync", "[]") { move r => got("place allowed", r) } }
+            if s.lab.phase == 2 { v.call("place $n", "ExpoLocation", "getCurrentPositionAsync", "[{\"accuracy\":3}]") { move r => got("place", r) } }
+        }
+        "system.away" => {
+            v.on_leave(event("leave", ""))
+            v.on_return(event("return", ""))
+            v.listen("memory", "system", "memoryWarning", "[]") { move r => got("memory", r) }
+            let left: u64 = 0
+            let back: u64 = 0
+            let memory: u64 = 0
+            for word in s.lab.words {
+                if word == "leave" { left += 1 }
+                if word == "return" { back += 1 }
+                if word == "memory" { memory += 1 }
+            }
+            v.col("room", mid(native.Style { flex: 1.0, gap: 10.0 })) { v =>
+                words(mut v, "left", "Left: $left", 20.0, l.ink)
+                words(mut v, "back", "Came back: $back", 20.0, l.ink)
+                words(mut v, "memory", "Memory warnings: $memory", 20.0, l.ink)
+            }
+        }
+        "system.sensor" => {
+            v.listen("tilt", "ExponentDeviceMotion", "deviceMotionDidUpdate", "[]") { move r => got("tilt", r) }
+            v.space("ball", native.Style { radius: 28.0, background: ACCENT, move_x: s.lab.x, move_y: s.lab.y, ..area(w / 2.0 - 28.0, h / 2.0 - 28.0, 56.0, 56.0) })
+        }
+        "system.voice" => {
+            v.scroll("all", native.Style { padding: 20.0, gap: 18.0 }) { v =>
+                v.col("heading", native.Style {}) { v =>
+                    v.text("words", "A heading", native.Style { font_size: 28.0, weight: .Bold, color: l.ink })
+                    v.role(.Header)
+                }
+                push(mut v, "press", "Press me", event("say", ""), false)
+                words(mut v, "count", "Pressed $n times", 17.0, l.soft)
+                if !s.room.web { host(mut v, "host", "{}", native.Style { height: 60.0 }) { v => end(mut v, "slider", "SliderView", r#"{"value":0.6,"min":0,"max":1,"modifiers":[{"$type":"accessibilityLabel","label":"Volume"},{"$type":"accessibilityValue","value":"60 percent"}]}"#) } }
+            }
+        }
+        _ => {}
+    }
+}
+
+priv fn asking(mut v: native.View<Msg>, s: State, l: Look, label: str) {
+    v.col("room", mid(native.Style { flex: 1.0, gap: 16.0, padding: 20.0 })) { v =>
+        push(mut v, "ask", label, event("ask", ""), false)
+        if s.lab.text.len() > 0 { words(mut v, "answer", s.lab.text, 17.0, l.ink) }
+    }
+}

@@ -1,0 +1,475 @@
+/// The phone's own controls. On iOS they are SwiftUI, reached by name through @expo/ui.
+namespace app
+
+const FONT_TITLE: str = r#"{"$type":"font","textStyle":"headline"}"#
+
+priv fn in_browser(id: str) -> bool { id == "ui.fields" || id == "ui.tabs" || id == "ui.nav" || id == "ui.dark" || id == "ui.type" || id == "ui.mount" || id == "ui.share" || id == "ui.haptics" }
+
+pub fn ui_script(mut s: State, id: str) -> Vec<Step> {
+    if s.room.web && id == "ui.keyboard" {
+        s.stop("skip", "A browser on a computer has no keyboard on the screen")
+        return []
+    }
+    if s.room.web && id == "ui.refresh" {
+        s.unsupported("Blood Native's browser host leaves the refresh control out: web/runtime.js has no case for it")
+        return []
+    }
+    if s.room.web && !in_browser(id) {
+        s.unsupported(NO_WEB)
+        return []
+    }
+    if !s.room.ios && !s.room.web {
+        s.unsupported("This page is made of SwiftUI views, which are only on iOS")
+        return []
+    }
+    match id {
+        "ui.fields" | "ui.keyboard" => s.how("system", "UITextField and UITextView, by Blood Native's own field")
+        "ui.tabs" => s.how("system", "UITabBarController through react-native-screens, by Blood Native's own tabs")
+        "ui.nav" => s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. The bar buttons are words: Blood Native's Screen takes a string, one per side, not an SF Symbol. Two buttons on one side are not possible, so one is left and one is right")
+        "ui.refresh" => s.how("system", "UIRefreshControl, by Blood Native's own refresh")
+        "ui.map" => s.how("system", "MapKit through expo-maps 58.0.11, by name. ready_ms runs to the first onCameraMove, which is the first event the view sends")
+        "ui.web" => s.how("system", "WKWebView through react-native-webview 14.0.1, by name. JavaScript has to answer its onShouldStartLoadWithRequest")
+        "ui.video" => s.how("system", "AVPlayerViewController through expo-video 58.0.14, by name")
+        "ui.type" => s.how("system", "Text views follow the system size by themselves")
+        "ui.dark" => s.how("system", "SwiftUI list with system colors. JavaScript asks for the scheme with Appearance.setColorScheme, because Blood Native can only read it")
+        "ui.mount" => s.how("system", "UISwitch, by Blood Native's own switch. mount_ms runs from the message that asks for them to the second animation frame after the drawing")
+        "ui.menu" => s.how("system", "SwiftUI through @expo/ui 58.2.1, by name. Menus can't be opened by code, so the picture shows them closed")
+        "ui.share" => s.how("system", "Blood Native's cmds.share")
+        "ui.haptics" => s.how("system", "Blood Native's cmds.haptic")
+        "ui.photos" => s.how("system", "expo-image-picker, called from Blood")
+        "ui.files" => s.how("system", "expo-document-picker, called from Blood")
+        "ui.symbols" => s.how("system", "SwiftUI through @expo/ui 58.2.1. The multicolor and the hierarchical one are expo-symbols, because @expo/ui has no symbolRenderingMode")
+        "ui.search" => s.how("system", "SwiftUI through @expo/ui 58.2.1, by name. JavaScript has to make the state object the search field wants")
+        _ => s.how("system", "SwiftUI through @expo/ui 58.2.1, by name")
+    }
+    if s.room.web { s.how("drawn", "Blood Native's browser host draws a likeness of the system control") }
+    if s.room.web && id == "ui.haptics" { s.how("system", "navigator.vibrate, 10 ms for every kind, where the browser has it") }
+    if s.room.web && id == "ui.share" { s.how("system", "The browser's share sheet, or its clipboard where it has none") }
+    match id {
+        "ui.keyboard" => [.Wait(600), .Shot("before"), .Do(1), .Need { name: "keyboard", ms: 4000 }, .Wait(900), .Shot("open"), .Do(2), .Wait(500)]
+        "ui.search" => [.Need { name: "words", ms: 3000 }, .Wait(1200), .Shot("show")]
+        "ui.alert" | "ui.actions" | "ui.popover" => [.Wait(500), .Phase(1), .Wait(1300), .Shot("open"), .Phase(2), .Wait(900)]
+        "ui.sheet" => [.Wait(500), .Phase(1), .Wait(1500), .Shot("medium"), .Phase(2), .Wait(1300), .Shot("large"), .Phase(3), .Wait(1000)]
+        "ui.tabs" => [.Wait(900), .Shot("top"), .Do(1), .Wait(1100), .Shot("scrolled")]
+        "ui.nav" => [.Wait(900), .Shot("top"), .Do(1), .Wait(1100), .Shot("scrolled"), .Phase(1), .Wait(1200), .Shot("pushed")]
+        "ui.refresh" => [.Wait(500), .Phase(1), .Wait(700), .Shot("open"), .Wait(700), .Phase(2), .Wait(500)]
+        "ui.map" | "ui.web" | "ui.video" => [.Do(1), .Need { name: "ready", ms: 12000 }, .Wait(1500), .Shot("show")]
+        "ui.dark" => [.Do(1), .Wait(900), .Shot("dark"), .Do(2), .Wait(900), .Shot("light")]
+        "ui.type" => {
+            s.metric("scale", s.room.type_scale.to_f64())
+            [.Wait(500), .Shot("show")]
+        }
+        "ui.mount" => {
+            let steps: Vec<Step> = [.Wait(400)]
+            for _ in 0..10 {
+                steps.push(.Do(1))
+                steps.push(.Need { name: "painted", ms: 5000 })
+                steps.push(.Phase(0))
+                steps.push(.Wait(150))
+            }
+            steps
+        }
+        "ui.share" | "ui.photos" | "ui.files" | "ui.haptics" => []
+        _ => [.Wait(1000), .Shot("show")]
+    }
+}
+
+pub fn ui_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    match id {
+        "ui.keyboard" => {
+            if n == 1 {
+                s.lap("focus_ms", mut cmds)
+                cmds.focus("all/body/bottom/field")
+            } else { cmds.blur() }
+        }
+        "ui.tabs" => cmds.scroll_to("all/body/tabs/one/rows", 300.0)
+        "ui.nav" => cmds.scroll_to("all/body/stack/home/rows", 300.0)
+        "ui.map" | "ui.web" | "ui.video" => {
+            s.lap("ready_ms", mut cmds)
+            s.lab.phase = 1
+        }
+        "ui.dark" => s.theme(if n == 1 { "dark" } else { "light" }, mut cmds)
+        "ui.mount" => {
+            s.lab.n += 1
+            s.lab.phase = 1
+            s.lap("mount_ms", mut cmds)
+        }
+        _ => {}
+    }
+}
+
+@derive(std.Json)
+priv struct Picked {
+    uri: str = ""
+    name: str = ""
+    width: f64 = 0.0
+    height: f64 = 0.0
+}
+
+@derive(std.Json)
+priv struct Picking {
+    canceled: bool = false
+    assets: Vec<Picked> = []
+}
+
+pub fn ui_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        "missing" => s.fail("The native view was not found: $body")
+        "keyboard" | "painted" => s.lapped(mut cmds)
+        "ready" => { if s.lab.lap.len() > 0 { s.lapped(mut cmds) } }
+        "words" => { s.lab.n = std.json.decode<i64>(body) catch { _ => 0 } }
+        "load" => cmds.call("lab", "navigate", "[$body]")
+        "share" => {
+            cmds.share("Hello from Blood Native")
+            s.by_hand("look", "", mut cmds)
+        }
+        "pick" => { s.lab.n += 1 }
+        "picked" => {
+            if !ok {
+                s.by_hand("fail", body, mut cmds)
+                return
+            }
+            let answer = std.json.decode<Picking>(body) catch { bad => Picking { canceled: true, assets: [Picked { name: bad.format() }] } }
+            if answer.canceled || answer.assets.len() == 0 {
+                s.lab.text = "Nothing was chosen"
+                return
+            }
+            s.lab.text = answer.assets[0].name.clone()
+            s.lab.words = [answer.assets[0].uri.clone()]
+            s.by_hand("look", "", mut cmds)
+        }
+        _ => {
+            if !name.starts_with("haptic ") { return }
+            cmds.haptic(match name[7..name.len()] {
+                "Light" => .Light
+                "Medium" => .Medium
+                "Heavy" => .Heavy
+                "Success" => .Success
+                "Warning" => .Warning
+                "Error" => .Error
+                _ => .Select
+            })
+            s.by_hand("look", "", mut cmds)
+        }
+    }
+}
+
+pub fn ui_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    let p = s.lab.phase
+    match id {
+        "ui.fields" => fields(mut v, l)
+        "ui.keyboard" => keyboard(mut v, s, l, w, h)
+        "ui.tabs" => tabs(mut v, l)
+        "ui.nav" => bars(mut v, l, p)
+        "ui.refresh" => {
+            v.refresh("pull", p == 1, l.accent, .Nothing) { v => v.scroll("rows", native.Style { flex: 1.0 }) { v => plain_rows(mut v, l, 12) } }
+        }
+        "ui.dark" => { if s.room.web { drawn_dark(mut v, l, s) } else { system_list(mut v, w, h, "leftToRight", false) } }
+        "ui.type" => {
+            v.scroll("text", native.Style { padding: 20.0, gap: 12.0 }) { v =>
+                v.text("title", "Text size ×${(s.room.type_scale * 100.0 + 0.5).to_i64().to_f64() / 100.0}", native.Style { font_size: 28.0, weight: .Bold, color: l.ink })
+                v.text("body", "This paragraph is 17 points and grows with the size chosen in Settings. Nothing in the app does that: the text view asks the system.", native.Style { font_size: 17.0, line_height: 24.0, color: l.ink })
+                v.text("small", "And this is 13 points.", native.Style { font_size: 13.0, color: l.soft })
+            }
+        }
+        "ui.mount" => {
+            if p != 1 { return }
+            v.col("many", native.Style { dir: .Row, wrap: true, gap: 8.0, padding: 12.0 }) { v => for i in 0..50 { v.switch("$i", i % 2 == 0, ACCENT) { _ => .Nothing } } }
+            v.call("painted ${s.lab.n}", "lab", "painted", "[]") { move r => got("painted", r) }
+        }
+        "ui.map" => {
+            if p != 1 { return }
+            v.native("map", "ExpoAppleMaps", r#"{"cameraPosition":{"coordinates":{"latitude":51.5072,"longitude":-0.1276},"zoom":13},"markers":[{"id":"london","coordinates":{"latitude":51.5072,"longitude":-0.1276},"title":"London","systemImage":"star.fill"}]}"#, native.Style { flex: 1.0 }) { v =>
+                sent(mut v, "onCameraMove", "ready")
+                sent(mut v, "onMissing", "missing")
+            }
+        }
+        "ui.web" => {
+            if p != 1 { return }
+            v.native("web", "RNCWebView", "{\"newSource\":{\"uri\":${native.quoted("${s.server}/page")}}}", native.Style { flex: 1.0 }) { v =>
+                sent(mut v, "onShouldStartLoadWithRequest", "load")
+                sent(mut v, "onLoadingFinish", "ready")
+                sent(mut v, "onLoadingError", "missing")
+                sent(mut v, "onMissing", "missing")
+            }
+        }
+        "ui.video" => {
+            if p != 1 { return }
+            v.native("video", "ExpoVideo", "{\"nativeControls\":true,\"contentFit\":\"contain\"}", native.Style { height: w * 9.0 / 16.0, margin_top: 24.0 }) { v =>
+                v.prop_object("player", "ExpoVideo", "VideoPlayer", "[{\"uri\":${native.quoted("${s.server}/img/clip.mp4")}},false]")
+                sent(mut v, "onFirstFrameRender", "ready")
+                sent(mut v, "onMissing", "missing")
+            }
+        }
+        "ui.share" => {
+            v.col("room", mid(native.Style { flex: 1.0 })) { v => push(mut v, "open", "Open the share sheet", event("share", ""), false) }
+        }
+        "ui.photos" => {
+            picker(mut v, s, l, "Choose a photo", "ExponentImagePicker", "launchImageLibraryAsync", "[{\"mediaTypes\":[\"images\"],\"quality\":1}]")
+        }
+        "ui.files" => {
+            picker(mut v, s, l, "Choose a file", "ExpoDocumentPicker", "getDocumentAsync", "[{\"type\":[\"*/*\"],\"copyToCacheDirectory\":true,\"multiple\":false}]")
+        }
+        "ui.haptics" => {
+            v.scroll("all", native.Style { padding: 20.0, gap: 10.0 }) { v => for name in ["Light", "Medium", "Heavy", "Success", "Warning", "Error", "Selection"] { push(mut v, name, name, event("haptic $name", ""), true) } }
+        }
+        "ui.search" => {
+            v.call("words", "lab", "words", "[]") { move r => got("words", r) }
+            if s.lab.n > 0 { search(mut v, s.lab.n, w, h) }
+        }
+        "ui.list" => system_list(mut v, w, h, "leftToRight", false)
+        "ui.rtl" => system_list(mut v, w, h, "rightToLeft", true)
+        _ => {
+            host(mut v, "host", "{}", area(0.0, 0.0, w, h)) { v => sw(mut v, "all", "VStackView", "{\"spacing\":14,\"modifiers\":[{\"$$type\":\"padding\",\"horizontal\":20,\"top\":16},{\"$$type\":\"frame\",\"width\":$w,\"height\":$h,\"alignment\":\"${if p > 0 { "center" } else { "top" }}\"}]}") { v => controls(mut v, id, p) } }
+            if id == "ui.symbols" {
+                for (i, name, kind) in [(0u64, "cloud.sun.rain.fill", "multicolor"), (1, "person.3.sequence.fill", "hierarchical")] {
+                    v.native(name, "SymbolModule", "{\"name\":\"$name\",\"type\":\"$kind\",\"weight\":\"regular\"}", area(w / 2.0 - 90.0 + i.to_f32() * 100.0, 170.0, 80.0, 60.0)) { v => if i == 1 { v.prop_color("tintColor", l.accent) } }
+                }
+            }
+        }
+    }
+}
+
+// ───────── SwiftUI
+
+priv fn button(mut v: native.View<Msg>, label: str, symbol: str, role: str, modifiers: str) {
+    let extra = "${if symbol.len() > 0 { ",\"systemImage\":\"$symbol\"" } else { "" }}${if role.len() > 0 { ",\"role\":\"$role\"" } else { "" }}"
+    end(mut v, label, "Button", "{\"label\":\"$label\"$extra,\"modifiers\":[$modifiers]}")
+}
+
+priv fn styled(name: str) -> str { "{\"$$type\":\"buttonStyle\",\"style\":\"$name\"},{\"$$type\":\"controlSize\",\"size\":\"large\"}" }
+
+priv fn controls(mut v: native.View<Msg>, id: str, p: i64) {
+    match id {
+        "ui.buttons" => {
+            button(mut v, "Plain", "star", "", styled("plain"))
+            button(mut v, "Bordered", "star", "", styled("bordered"))
+            button(mut v, "Bordered prominent", "star.fill", "", styled("borderedProminent"))
+            button(mut v, "Glass", "sparkles", "", styled("glass"))
+            button(mut v, "Glass prominent", "sparkles", "", styled("glassProminent"))
+            button(mut v, "Delete", "trash", "destructive", styled("bordered"))
+            button(mut v, "Disabled", "lock", "", "${styled("bordered")},{\"$$type\":\"disabled\",\"disabled\":true}")
+        }
+        "ui.toggles" => {
+            end(mut v, "on", "ToggleView", r#"{"isOn":true,"label":"Wi-Fi","systemImage":"wifi"}"#)
+            end(mut v, "off", "ToggleView", r#"{"isOn":false,"label":"Flight mode","systemImage":"airplane"}"#)
+            end(mut v, "slider", "SliderView", r#"{"value":0.6,"min":0,"max":1}"#)
+            end(mut v, "stepper", "StepperView", r#"{"label":"Guests: 3","value":3,"min":0,"max":10,"step":1}"#)
+        }
+        "ui.segmented" => {
+            sw(mut v, "picker", "PickerView", r#"{"label":"Range","selection":"week","modifiers":[{"$type":"pickerStyle","style":"segmented"}]}"#) { v =>
+                slot(mut v, "content") { v =>
+                    said(mut v, "day", "Day", r#"{"$type":"tag","tag":"day"}"#)
+                    said(mut v, "week", "Week", r#"{"$type":"tag","tag":"week"}"#)
+                    said(mut v, "month", "Month", r#"{"$type":"tag","tag":"month"}"#)
+                }
+            }
+        }
+        "ui.progress" => {
+            end(mut v, "bar", "ProgressView", r#"{"value":0.4,"modifiers":[{"$type":"progressViewStyle","style":"linear"}]}"#)
+            end(mut v, "spinner", "ProgressView", r#"{"modifiers":[{"$type":"progressViewStyle","style":"circular"},{"$type":"controlSize","size":"large"}]}"#)
+            sw(mut v, "gauge", "GaugeView", r#"{"value":0.7,"min":0,"max":1,"modifiers":[{"$type":"gaugeStyle","style":"circular"}]}"#) { v =>
+                slot(mut v, "label") { v => said(mut v, "label", "Battery", "") }
+                slot(mut v, "currentValue") { v => said(mut v, "value", "70", "") }
+            }
+        }
+        "ui.date" => {
+            end(mut v, "compact", "DatePickerView", r#"{"title":"Compact","selection":"2026-12-24T12:00:00.000Z","displayedComponents":["date"],"modifiers":[{"$type":"datePickerStyle","style":"compact"}]}"#)
+            end(mut v, "inline", "DatePickerView", r#"{"title":"Inline","selection":"2026-12-24T12:00:00.000Z","displayedComponents":["date"],"modifiers":[{"$type":"datePickerStyle","style":"graphical"},{"$type":"frame","height":320}]}"#)
+            end(mut v, "wheel", "DatePickerView", r#"{"title":"Wheels","selection":"2026-12-24T12:00:00.000Z","displayedComponents":["date"],"modifiers":[{"$type":"datePickerStyle","style":"wheel"},{"$type":"labelsHidden"},{"$type":"frame","height":150}]}"#)
+        }
+        "ui.picker" => {
+            sw(mut v, "picker", "PickerView", r#"{"label":"Fruit","selection":"Cherry","modifiers":[{"$type":"pickerStyle","style":"wheel"}]}"#) { v => slot(mut v, "content") { v => for name in ["Apple", "Banana", "Cherry", "Mango", "Orange"] { said(mut v, name, name, "{\"$$type\":\"tag\",\"tag\":\"$name\"}") } } }
+        }
+        "ui.menu" => {
+            sw(mut v, "menu", "MenuView", r#"{"label":"Options","systemImage":"ellipsis.circle","modifiers":[{"$type":"buttonStyle","style":"bordered"}]}"#) { v =>
+                button(mut v, "Copy", "doc.on.doc", "", "")
+                sw(mut v, "more", "MenuView", r#"{"label":"Sort by","systemImage":"arrow.up.arrow.down"}"#) { v =>
+                    button(mut v, "Name", "textformat", "", "")
+                    button(mut v, "Date", "calendar", "", "")
+                }
+                button(mut v, "Delete", "trash", "destructive", "")
+            }
+            sw(mut v, "context", "ContextMenu", "{}") { v =>
+                slot(mut v, "trigger") { v => said(mut v, "hold", "Press and hold me", r#"{"$type":"font","size":20,"weight":"semibold"},{"$type":"padding","all":24}"#) }
+                slot(mut v, "items") { v =>
+                    button(mut v, "Share", "square.and.arrow.up", "", "")
+                    button(mut v, "Remove", "trash", "destructive", "")
+                }
+                slot(mut v, "preview") { v => said(mut v, "preview", "This is the preview", r#"{"$type":"font","size":28,"weight":"bold"},{"$type":"padding","all":60}"#) }
+            }
+        }
+        "ui.alert" => {
+            sw(mut v, "alert", "AlertView", "{\"title\":\"Delete this trip?\",\"isPresented\":${p == 1}}") { v =>
+                slot(mut v, "trigger") { v => said(mut v, "page", "The page behind the alert", "") }
+                slot(mut v, "message") { v => said(mut v, "why", "It can't be brought back.", "") }
+                slot(mut v, "actions") { v =>
+                    button(mut v, "Delete", "", "destructive", "")
+                    button(mut v, "Keep", "", "cancel", "")
+                }
+            }
+        }
+        "ui.actions" => {
+            sw(mut v, "dialog", "ConfirmationDialogView", "{\"title\":\"This photo\",\"titleVisibility\":\"visible\",\"isPresented\":${p == 1}}") { v =>
+                slot(mut v, "trigger") { v => said(mut v, "page", "The page behind the sheet", "") }
+                slot(mut v, "actions") { v =>
+                    button(mut v, "Save", "", "", "")
+                    button(mut v, "Copy", "", "", "")
+                    button(mut v, "Delete", "", "destructive", "")
+                    button(mut v, "Cancel", "", "cancel", "")
+                }
+            }
+        }
+        "ui.sheet" => {
+            said(mut v, "page", "The page behind the sheet", FONT_TITLE)
+            sw(mut v, "sheet", "BottomSheetView", "{\"isPresented\":${p == 1 || p == 2},\"fitToContents\":false}") { v =>
+                sw(mut v, "inside", "VStackView", "{\"spacing\":12,\"modifiers\":[{\"$$type\":\"padding\",\"all\":32},{\"$$type\":\"presentationDetents\",\"detents\":[\"medium\",\"large\"],\"selection\":\"${if p == 2 { "large" } else { "medium" }}\"},{\"$$type\":\"presentationDragIndicator\",\"visibility\":\"visible\"}]}") { v =>
+                    said(mut v, "title", "A system sheet", FONT_TITLE)
+                    said(mut v, "text", "With a medium and a large stop.", "")
+                }
+            }
+        }
+        "ui.popover" => {
+            sw(mut v, "popover", "PopoverView", "{\"isPresented\":${p == 1},\"arrowEdge\":\"top\"}") { v =>
+                slot(mut v, "trigger") { v => said(mut v, "anchor", "The word it points at", FONT_TITLE) }
+                slot(mut v, "popover") { v => said(mut v, "content", "A small popover", r#"{"$type":"padding","all":20}"#) }
+            }
+        }
+        "ui.color" => {
+            v.native("color", "ExpoUI.ColorPickerView", "{\"label\":\"Accent\",\"selection\":\"#5B3DF5\"}", NONE) { v => sent(mut v, "onSelectionChange", "color") }
+        }
+        "ui.pages" => {
+            sw(mut v, "pages", "TabView", r#"{"selection":"two","modifiers":[{"$type":"tabViewStyle","type":"page","indexDisplayMode":"always"},{"$type":"indexViewStyle","type":"page","backgroundDisplayMode":"always"},{"$type":"frame","height":360}]}"#) { v =>
+                for (key, name) in [("one", "Page one"), ("two", "Page two"), ("three", "Page three")] { sw(mut v, key, "Tab", "{\"value\":\"$key\"}") { v => said(mut v, "words", name, r#"{"$type":"font","size":28,"weight":"bold"}"#) } }
+            }
+        }
+        "ui.symbols" => symbols(mut v)
+        _ => {}
+    }
+}
+
+priv fn symbols(mut v: native.View<Msg>) {
+    let rows: [[(str, str); 3]; 2] = [
+        [
+            ("heart", r#"{"$type":"font","size":40,"weight":"ultraLight"}"#),
+            ("heart.fill", r#"{"$type":"font","size":40,"weight":"regular"},{"$type":"foregroundStyle","style":{"type":"color","color":"red"}}"#),
+            ("star", r#"{"$type":"font","size":40,"weight":"black"}"#),
+        ]
+        [
+            ("wifi", r#"{"$type":"font","size":40,"weight":"semibold"}"#),
+            ("speaker.wave.3.fill", r#"{"$type":"font","size":40}"#),
+            ("bell.fill", r#"{"$type":"font","size":40},{"$type":"symbolEffect","effect":{"effect":"bounce"},"options":{"repeatKind":"continuous"}}"#),
+        ]
+    ]
+    for i in 0..2 {
+        sw(mut v, "row $i", "HStackView", "{\"spacing\":26}") { v =>
+            for (name, modifiers) in rows[i] { end(mut v, name, "ImageView", "{\"systemName\":\"$name\"${if name.starts_with("speaker") { ",\"variableValue\":0.5" } else { "" }},\"modifiers\":[$modifiers]}") }
+        }
+    }
+}
+
+priv fn pick(second: bool, a: str, b: str) -> str { if second { b.clone() } else { a.clone() } }
+
+priv fn system_list(mut v: native.View<Msg>, w: f32, h: f32, direction: str, arabic: bool) {
+    host(mut v, "host", "{\"layoutDirection\":\"$direction\"}", area(0.0, 0.0, w, h)) { v =>
+        sw(mut v, "list", "ListView", r#"{"modifiers":[{"$type":"listStyle","style":"insetGrouped"}]}"#) { v =>
+            sw(mut v, "first", "SectionView", "{\"title\":\"${pick(arabic, "Settings", "الإعدادات")}\"}") { v =>
+                end(mut v, "a", "LabelView", "{\"title\":\"${pick(arabic, "Wi-Fi", "شبكة لاسلكية")}\",\"systemImage\":\"wifi\"}")
+                end(mut v, "b", "LabelView", "{\"title\":\"${pick(arabic, "Notifications", "الإشعارات")}\",\"systemImage\":\"bell.badge\"}")
+                end(mut v, "c", "ToggleView", "{\"isOn\":true,\"label\":\"${pick(arabic, "Bluetooth", "بلوتوث")}\",\"systemImage\":\"dot.radiowaves.left.and.right\"}")
+            }
+            sw(mut v, "second", "SectionView", "{\"title\":\"${pick(arabic, "More", "المزيد")}\"}") { v =>
+                sw(mut v, "open", "DisclosureGroupView", "{\"label\":\"${pick(arabic, "Details", "تفاصيل")}\",\"isExpanded\":true}") { v =>
+                    said(mut v, "one", pick(arabic, "Inside the group", "داخل المجموعة"), "")
+                    said(mut v, "two", pick(arabic, "And another", "وواحدة أخرى"), "")
+                }
+                sw(mut v, "swipe", "SwipeActionsView", "{}") { v =>
+                    said(mut v, "text", pick(arabic, "Swipe me", "اسحبني"), "")
+                    v.native("actions", "ExpoUI.SlotView", r#"{"name":"actions","extraProps":{"edge":"trailing","allowsFullSwipe":true}}"#, NONE) { v => button(mut v, "Delete", "trash", "destructive", "") }
+                }
+            }
+        }
+    }
+}
+
+priv fn search(mut v: native.View<Msg>, words: i64, w: f32, h: f32) {
+    host(mut v, "host", "{}", area(0.0, 0.0, w, h)) { v =>
+        sw(mut v, "stack", "NavigationStackView", "{}") { v =>
+            sw(mut v, "list", "ListView", "{\"modifiers\":[{\"$$type\":\"navigationTitle\",\"title\":\"Places\"},{\"$$type\":\"searchable\",\"text\":$words,\"placement\":\"navigationBarDrawer\",\"prompt\":\"Search places\"}]}") { v => for name in ["Hyde Park", "Regent's Canal", "Primrose Hill", "South Bank", "Hampstead Heath"] { end(mut v, name, "LabelView", "{\"title\":${native.quoted(name)},\"systemImage\":\"mappin\"}") } }
+        }
+    }
+}
+
+// ───────── Blood Native's own
+
+priv fn fields(mut v: native.View<Msg>, l: Look) {
+    let box = native.Style { height: 48.0, padding_x: 14.0, radius: 12.0, background: l.card, font_size: 17.0, color: l.ink }
+    v.scroll("all", native.Style { padding: 20.0, gap: 12.0 }) { v =>
+        v.field("empty", "", native.Field { placeholder: "Your name", tint: ACCENT }, box) { move _ => .Nothing }
+        v.field("filled", "Ada Lovelace", native.Field { placeholder: "Your name", tint: ACCENT }, box) { move _ => .Nothing }
+        v.field("secret empty", "", native.Field { placeholder: "Password", secure: true, tint: ACCENT }, box) { move _ => .Nothing }
+        v.field("secret", "correct horse", native.Field { placeholder: "Password", secure: true, tint: ACCENT }, box) { move _ => .Nothing }
+        let tall = native.Style { height: 110.0, padding_y: 12.0, ..box }
+        v.field("long empty", "", native.Field { placeholder: "Write something longer", multiline: true, tint: ACCENT }, tall) { move _ => .Nothing }
+        v.field("long", "The first line of a longer note.\nAnd a second one, long enough to need another line.", native.Field { multiline: true, tint: ACCENT }, tall) { move _ => .Nothing }
+    }
+}
+
+priv fn keyboard(mut v: native.View<Msg>, s: State, l: Look, w: f32, h: f32) {
+    let below = s.room.h - (s.room.top + HEAD + h)
+    let lift = v.spring("lift", std.f32.max(0.0, v.env.keyboard - below), native.Motion { stiffness: 320.0, damping: 34.0 })
+    v.col("text", native.Style { padding: 20.0 }) { v => words(mut v, "about", "The field at the bottom takes focus. Blood is told the keyboard's height and moves the field itself.", 17.0, l.soft) }
+    v.col("bottom", native.Style { padding: 12.0, background: l.card, move_y: 0.0 - lift, ..area(0.0, h - 68.0, w, 68.0) }) { v => v.field("field", "", native.Field { placeholder: "Write a message", tint: ACCENT }, native.Style { height: 44.0, padding_x: 14.0, radius: 22.0, background: l.paper, font_size: 17.0, color: l.ink }) { move _ => .Nothing } }
+    if v.env.keyboard > 0.0 { v.after("keyboard", 0.0, event("keyboard", "")) }
+}
+
+priv fn plain_rows(mut v: native.View<Msg>, l: Look, count: u64) {
+    for i in 0..count {
+        v.row("$i", native.Style { height: 60.0, padding_x: 16.0, gap: 12.0 }) { v =>
+            v.space("dot", native.Style { width: 36.0, height: 36.0, radius: 10.0, background: hue(i) })
+            v.text("name", "Row number ${i + 1}", native.Style { font_size: 17.0, color: l.ink })
+        }
+    }
+}
+
+priv fn tabs(mut v: native.View<Msg>, l: Look) {
+    v.tabs("tabs", native.Tabs { tint: l.accent }) { v =>
+        v.tab("one", native.Tab { title: "Home", symbol: "house.fill" }, true, .Nothing) { v => v.scroll("rows", native.Style { padding_top: v.env.top }) { v => plain_rows(mut v, l, 40) } }
+        v.tab("two", native.Tab { title: "Inbox", symbol: "tray.fill", badge: "3" }, false, .Nothing) { v => }
+        v.tab("three", native.Tab { title: "Profile", symbol: "person.crop.circle" }, false, .Nothing) { v => }
+    }
+}
+
+priv fn bars(mut v: native.View<Msg>, l: Look, p: i64) {
+    v.stack("stack") { v =>
+        v.screen("home", native.Screen { title: "Library", large_title: true, left: "Edit", right: "Add", tint: l.accent }) { v =>
+            v.on_left(.Nothing)
+            v.on_right(.Nothing)
+            v.scroll("rows", native.Style {}) { v => plain_rows(mut v, l, 40) }
+        }
+        if p == 1 {
+            v.screen("detail", native.Screen { title: "One book", back: "Library", tint: l.accent }) { v =>
+                v.on_back(.Nothing)
+                v.scroll("text", native.Style { padding: 20.0 }) { v => words(mut v, "about", "A pushed screen, with the system's own back button and swipe.", 17.0, l.ink) }
+            }
+        }
+    }
+}
+
+priv fn drawn_dark(mut v: native.View<Msg>, l: Look, s: State) {
+    v.col("card", native.Style { margin: 20.0, padding: 20.0, gap: 10.0, radius: 16.0, background: l.card }) { v =>
+        v.text("title", if v.env.dark { "Dark" } else { "Light" }, native.Style { font_size: 28.0, weight: .Bold, color: l.ink })
+        words(mut v, "text", "Colors chosen in Blood from env.dark.", 17.0, l.soft)
+        v.switch("switch", true, ACCENT) { _ => .Nothing }
+    }
+}
+
+priv fn picker(mut v: native.View<Msg>, s: State, l: Look, label: str, module: str, method: str, args: str) {
+    v.col("room", mid(native.Style { flex: 1.0, gap: 16.0, padding: 20.0 })) { v =>
+        push(mut v, "open", label, event("pick", ""), false)
+        if s.lab.n > 0 { v.call("pick ${s.lab.n}", module, method, args) { move r => got("picked", r) } }
+        if s.lab.text.len() > 0 { words(mut v, "name", s.lab.text, 17.0, l.ink) }
+        if s.lab.words.len() > 0 && s.lab.out.id == "ui.photos" { v.image("photo", s.lab.words[0], .Contain, native.Style { width: 260.0, height: 260.0, radius: 16.0 }) }
+    }
+}

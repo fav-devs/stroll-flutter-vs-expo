@@ -1,0 +1,80 @@
+/// Which file answers for which group.
+namespace app
+
+pub fn State.needs_collector(s: State, id: str) -> bool {
+    id == "ui.web" || id == "ui.video" || id == "gpu.zoom" || (id.starts_with("image.") && id != "image.text") || id.starts_with("net.")
+}
+
+pub fn script(mut s: State, id: str) -> Vec<Step> {
+    match s.lab.group {
+        "ui" => ui_script(mut s, id)
+        "glass" => glass_script(mut s, id)
+        "share" => share_script(mut s, id)
+        "motion" => motion_script(mut s, id)
+        "gpu" => gpu_script(mut s, id)
+        "image" => image_script(mut s, id)
+        "camera" => camera_script(mut s, id)
+        "net" => net_script(mut s, id)
+        "store" => store_script(mut s, id)
+        "work" => work_script(mut s, id)
+        _ => system_script(mut s, id)
+    }
+}
+
+pub fn show(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    match s.lab.group {
+        "ui" => ui_page(mut v, s, id, m, w, h)
+        "glass" => glass_page(mut v, s, id, m, w, h)
+        "share" => share_page(mut v, s, id, m, w, h)
+        "motion" => motion_page(mut v, s, id, m, w, h)
+        "gpu" => gpu_page(mut v, s, id, m, w, h)
+        "image" => image_page(mut v, s, id, m, w, h)
+        "camera" => camera_page(mut v, s, id, m, w, h)
+        "net" => net_page(mut v, s, id, m, w, h)
+        "store" => store_page(mut v, s, id)
+        "work" => work_page(mut v, s, id, m, w, h)
+        _ => system_page(mut v, s, id, m, w, h)
+    }
+}
+
+pub fn perform(mut s: State, n: i64, mut cmds: native.Cmds<Msg>) {
+    let id = s.lab.out.id.clone()
+    match s.lab.group {
+        "ui" => ui_do(mut s, id, n, mut cmds)
+        "share" => share_do(mut s, id, n, mut cmds)
+        "motion" => motion_do(mut s, id, n, mut cmds)
+        "image" => image_do(mut s, id, n, mut cmds)
+        "camera" => camera_do(mut s, id, n, mut cmds)
+        "net" => net_do(mut s, id, n, mut cmds)
+        "store" => store_do(mut s, id, n, mut cmds)
+        "work" => work_do(mut s, id, n, mut cmds)
+        "system" => system_do(mut s, id, n, mut cmds)
+        _ => {}
+    }
+}
+
+pub fn heard(mut s: State, name: str, ok: bool, status: u32, body: str, mut cmds: native.Cmds<Msg>) {
+    let id = s.lab.out.id.clone()
+    match s.lab.group {
+        "ui" => ui_heard(mut s, id, name, ok, body, mut cmds)
+        "glass" => {}
+        "share" => {}
+        "motion" => motion_heard(mut s, id, name, ok, body, mut cmds)
+        "gpu" => gpu_heard(mut s, id, name, ok, body, mut cmds)
+        "image" => image_heard(mut s, id, name, ok, body, mut cmds)
+        "camera" => camera_heard(mut s, id, name, ok, body, mut cmds)
+        "net" => net_heard(mut s, id, name, ok, status, body, mut cmds)
+        "store" => store_heard(mut s, id, name, ok, body, mut cmds)
+        "work" => work_heard(mut s, id, name, ok, body, mut cmds)
+        _ => system_heard(mut s, id, name, ok, body, mut cmds)
+    }
+}
+
+pub fn dragged(mut s: State, d: native.Drag, mut cmds: native.Cmds<Msg>) { if s.lab.group == "motion" { motion_dragged(mut s, d, mut cmds) } }
+
+/// An answer or event for the test that is open.
+pub fn got(name: str, r: native.Reply) -> Msg { .Got { name: name.clone(), ok: r.ok, status: r.status, body: r.body.clone() } }
+
+pub fn event(name: str, body: str) -> Msg { .Got { name: name.clone(), ok: true, status: 200, body: body.clone() } }
+
+pub const NO_WEB: str = "Blood Native's browser host is a preview: it draws native views by name as labelled boxes, so this needs a phone"

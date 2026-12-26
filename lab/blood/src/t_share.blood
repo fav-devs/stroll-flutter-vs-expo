@@ -1,0 +1,115 @@
+/// Shared transitions. Blood Native has none built in: one view is drawn at the place in between.
+namespace app
+
+const LEG: f32 = 700.0
+
+pub fn share_script(mut s: State, id: str) -> Vec<Step> {
+    if id == "share.zoom" {
+        s.unsupported("react-native-screens 4.31.0 has no prop that sets UIKit's preferredTransition to zoom, and @expo/ui 58.2.1 has no matchedTransitionSource or navigationTransition modifier. It would take new Swift code")
+        return []
+    }
+    if id == "share.push" { s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. A transition of the system can't be stopped, so the picture is taken 150 ms after a push and may show the end") } else { s.how("drawn", "One view drawn between two places with a spring worked out in Blood. Blood Native has no shared element of its own") }
+    if s.room.web && id == "share.push" { s.how("drawn", "Blood Native's browser host slides the screens itself") }
+    match id {
+        "share.hero" => [.Wait(500), .Shot("start"), .Play { ms: 4200, key: "all", system: false }, .Hold(150), .Shot("middle"), .Hold(690), .Shot("end")]
+        "share.push" => [.Wait(500), .Play { ms: 7000, key: "all", system: true }, .Phase(0), .Wait(700), .Phase(1), .Wait(150), .Shot("middle"), .Phase(0), .Wait(700)]
+        "share.many" => [.Wait(500), .Play { ms: 4200, key: "all", system: false }, .Hold(160), .Shot("middle")]
+        _ => [.Wait(500), .Play { ms: 4500, key: "all", system: false }]
+    }
+}
+
+pub fn share_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {}
+
+pub fn share_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    match id {
+        "share.hero" => hero(mut v, s, l, there(m), w, h)
+        "share.interrupt" => hero(mut v, s, l, half_way(m), w, h)
+        "share.many" => fliers(mut v, l, m, w)
+        "share.push" => {
+            let pushed = if s.lab.playing { (m / LEG).to_u64() % 2 == 1 } else { s.lab.phase == 1 }
+            v.stack("stack") { v =>
+                v.screen("first", native.Screen { title: "First", tint: l.accent }) { v => v.scroll("rows", native.Style { padding: 20.0, gap: 12.0 }) { v => for i in 0..12 { v.space("$i", native.Style { height: 64.0, radius: 14.0, background: hue(i) }) } } }
+                if pushed {
+                    v.screen("second", native.Screen { title: "Second", back: "First", tint: l.accent }) { v =>
+                        v.on_back(.Nothing)
+                        v.col("text", native.Style { padding: 20.0, padding_top: v.env.top + 60.0, gap: 16.0 }) { v =>
+                            v.space("picture", native.Style { height: 220.0, radius: 20.0, background: ACCENT })
+                            words(mut v, "about", "A screen pushed by code.", 17.0, l.ink)
+                        }
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    beat(mut v, s, m, false)
+}
+
+/// 0 in the grid, 1 on the page: there and back, three times.
+priv fn there(m: f32) -> f32 {
+    if m >= 4200.0 { return 0.0 }
+    let k = num(0.0)
+    for j in 0..(m / LEG).to_u64() + 1 { k.go(j.to_f32() * LEG, if j % 2 == 0 { 1.0 } else { 0.0 }, 210.0, 25.0) }
+    k.at(m)
+}
+
+const TURN: f32 = 900.0
+
+/// Opened, and called back at 40 %, five times, keeping its speed.
+pub fn half_way(m: f32) -> f32 {
+    let t = frac(m / TURN) * TURN
+    let k = num(0.0)
+    k.go(0.0, 1.0, 210.0, 25.0)
+    let back = 0.0
+    while k.at(back) < 0.4 { back += 2.0 }
+    if t > back { k.go(back, 0.0, 210.0, 25.0) }
+    k.at(t)
+}
+
+/// The biggest step between two frames minus the step that the speed explains, in points.
+/// The places are worked out for the times at which the frames came.
+pub fn biggest_jump(times: Vec<f64>, w: f32) -> f64 {
+    let far = std.f32.max(w, 280.0)
+    let worst: f32 = 0.0
+    for i in 1..times.len() {
+        let from = times[i - 1].to_f32()
+        let to = times[i].to_f32()
+        if to >= 4500.0 { break }
+        let step = abs(half_way(to) - half_way(from)) * far
+        let fastest: f32 = 0.0
+        for j in 0..9 {
+            let at = lerp(from, to, j.to_f32() / 8.0)
+            fastest = std.f32.max(fastest, abs(half_way(at + 0.5) - half_way(at - 0.5)))
+        }
+        worst = std.f32.max(worst, step - fastest * far * (to - from))
+    }
+    worst.to_f64()
+}
+
+priv fn picture(mut v: native.View<Msg>, s: State, key: str, i: u64, at: native.Style) { if s.alive { v.image(key, "${s.server}/img/thumb/$i.jpg", .Cover, native.Style { background: hue(i), ..at }) } else { v.space(key, native.Style { background: hue(i), ..at }) } }
+
+priv fn hero(mut v: native.View<Msg>, s: State, l: Look, k: f32, w: f32, h: f32) {
+    let side = (w - 48.0) / 3.0
+    for i in 0..12 {
+        if i == 4 { continue }
+        picture(mut v, s, "$i", i, native.Style { radius: 14.0, ..area(12.0 + (i % 3).to_f32() * (side + 12.0), 12.0 + (i / 3).to_f32() * (side + 12.0), side, side) })
+    }
+    v.col("page", native.Style { background: l.paper, opacity: c01(k * 1.6), padding: 20.0, padding_top: 300.0, gap: 10.0, ..area(0.0, 0.0, w, h) }) { v =>
+        v.text("title", "The picture's own page", native.Style { font_size: 28.0, weight: .Bold, color: l.ink })
+        words(mut v, "text", "It came from the grid as the same view, and goes back the same way.", 17.0, l.soft)
+    }
+    picture(mut v, s, "hero", 4, native.Style { radius: std.f32.max(0.0, lerp(14.0, 0.0, k)), ..area(lerp(24.0 + side, 0.0, k), lerp(24.0 + side, 0.0, k), lerp(side, w, k), lerp(side, 280.0, k)) })
+}
+
+priv fn fliers(mut v: native.View<Msg>, l: Look, m: f32, w: f32) {
+    let side = (w - 60.0) / 4.0
+    for i in 0..12 {
+        let k = there(std.f32.max(0.0, m - i.to_f32() * 12.0))
+        let x = lerp(12.0 + (i % 4).to_f32() * (side + 12.0), 16.0, k)
+        let y = lerp(12.0 + (i / 4).to_f32() * (side + 12.0), 8.0 + i.to_f32() * 44.0, k)
+        let size = lerp(side, 36.0, k)
+        v.space("$i", native.Style { radius: std.f32.max(0.0, lerp(18.0, 10.0, k)), background: hue(i), ..area(x, y, size, size) })
+        v.lines("name $i", "Element ${i + 1}", 1, native.Style { font_size: 17.0, color: l.ink, opacity: c01(k * 2.0 - 1.0), ..area(66.0, 14.0 + i.to_f32() * 44.0, 200.0, 24.0) })
+    }
+}

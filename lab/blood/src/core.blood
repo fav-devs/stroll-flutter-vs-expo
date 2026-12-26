@@ -1,0 +1,606 @@
+/// What a test is, what it leaves behind, and the runner that takes it step by step.
+namespace app
+
+@derive(Copy, Eq)
+pub enum Kind { Look, Measure, Hand }
+
+pub struct Info {
+    pub id: str
+    pub group: str
+    pub title: str
+    pub kind: Kind
+    pub does: str
+}
+
+@derive(Eq, std.Json)
+pub enum Step {
+    Phase(i64)
+    Do(i64)
+    Wait(i64)
+    /// Runs the page's motion from 0 to `ms`. With a key the frames are saved under it.
+    /// `system` means the phone moves things by itself, so every tick of the main thread counts.
+    Play { ms: i64, key: str, system: bool }
+    /// Stops the motion at a moment, for a picture.
+    Hold(i64)
+    Shot(str)
+    /// Goes on when an answer or event with this name has come.
+    Need { name: str, ms: i64 }
+    Mark(str)
+}
+
+@derive(Eq, std.Json)
+pub struct Series {
+    name: str
+    values: Vec<f64> = []
+}
+
+@derive(Eq, std.Json)
+pub struct Metric {
+    name: str
+    value: f64
+}
+
+@derive(Eq, std.Json)
+pub struct Result {
+    id: str = ""
+    status: str = ""
+    how: str = "none"
+    ms: f64 = 0.0
+    reason: str = ""
+    notes: str = ""
+    metrics: Vec<Metric> = []
+    samples: Vec<Series> = []
+    frames: Vec<Series> = []
+    frames_js: Vec<Series> = []
+    source: str = ""
+}
+
+/// The test that is open.
+@derive(Eq, std.Json)
+pub struct Lab {
+    out: Result = Result {}
+    group: str = ""
+    second: bool = false
+    steps: Vec<Step> = []
+    pc: u64 = 0
+    turn: u64 = 0
+    wait: i64 = -1
+    need: str = ""
+    got: Vec<str> = []
+    shot: str = ""
+    mark: str = ""
+    key: str = ""
+    system: bool = false
+    collect: bool = false
+    playing: bool = false
+    from: i64 = 0
+    len: i64 = 0
+    hold: i64 = -1
+    phase: i64 = 0
+    began: i64 = 0
+    clock: u64 = 0
+    lap: str = ""
+    lapped: bool = false
+    job: str = ""
+    jobs: i64 = 0
+    sum: bool = false
+    done: bool = false
+    /// Free for the test itself.
+    n: i64 = 0
+    k: i64 = 0
+    list: Vec<i64> = []
+    words: Vec<str> = []
+    text: str = ""
+    x: f32 = 0.0
+    y: f32 = 0.0
+    held: bool = false
+}
+
+@derive(Eq, std.Json)
+pub struct Boot {
+    id: str = "0000"
+    server: str = ""
+    os: str = ""
+    device: str = ""
+    simulator: bool = false
+    hz: i64 = 0
+    low_power: i64 = -1
+    glass: bool = false
+    mode: str = "debug"
+    engine: str = ""
+    beats: bool = false
+    runs: i64 = 0
+}
+
+@derive(Copy, Eq, std.Json)
+pub struct Room {
+    w: f32 = 393.0
+    h: f32 = 852.0
+    dpr: f32 = 3.0
+    top: f32 = 59.0
+    bottom: f32 = 34.0
+    type_scale: f32 = 1.0
+    calm: bool = false
+    os: i64 = 0
+    ios: bool = true
+    web: bool = false
+}
+
+@derive(Eq, std.Json)
+pub struct Plan {
+    auto: bool = false
+    only: Vec<str> = []
+    skip: Vec<str> = []
+    relaunch: bool = false
+}
+
+@derive(Eq, std.Json)
+pub struct State {
+    page: str = ""
+    picking: bool = false
+    boot: Boot = Boot {}
+    room: Room = Room {}
+    seen: bool = false
+    asked: bool = false
+    /// boot, address, hello, plan, ready
+    stage: str = "boot"
+    server: str = ""
+    alive: bool = false
+    run: str = ""
+    started: str = ""
+    auto: bool = false
+    relaunch: bool = false
+    queue: Vec<u64> = []
+    results: Vec<Result> = []
+    saved: i64 = 0
+    dark: str = "auto"
+    note: str = ""
+    lab: Lab = Lab {}
+}
+
+@derive(Eq)
+pub enum Msg {
+    Nothing
+    Boot(str)
+    Room(Room)
+    Address { ok: bool, body: str }
+    Hello(bool)
+    Plan(str)
+    Type(str)
+    Connect
+    Open(str)
+    Back
+    RunAll
+    RunGroup(str)
+    Pick
+    Share
+    Saved { ok: bool, body: str }
+    Again
+    Next(u64)
+    Frames { turn: u64, body: str }
+    Sum(str)
+    Got { name: str, ok: bool, status: u32, body: str }
+    Drag(native.Drag)
+}
+
+/// The id without the second way's name: `glass.move@swiftui` is `glass.move`.
+pub fn plain(id: str) -> str {
+    for i in 0..id.len() {
+        if id.byte(i) == '@' { return id[0..i].clone() }
+    }
+    id.clone()
+}
+
+/// Glass tests that are done a second time with SwiftUI's glass in the same Blood view.
+priv const TWICE: [str; 9] = ["glass.move", "glass.scale", "glass.fade-half", "glass.fade-out", "glass.fade-floor", "glass.mount-faded", "glass.remount", "glass.screen", "glass.sheet"]
+
+priv fn twice(id: str) -> bool {
+    for each in TWICE {
+        if each == id { return true }
+    }
+    false
+}
+
+pub fn find(id: str) -> u64 {
+    let id = plain(id)
+    for i in 0..TESTS.len() {
+        if TESTS[i].id == id { return i }
+    }
+    TESTS.len()
+}
+
+/// In a browser Blood's own clock always says 0, so there the page's clock is asked.
+pub fn has_clock() -> bool { std.perf.now_ns() > 0 }
+
+/// Milliseconds since `from`, by the monotonic clock.
+pub fn since(from: u64) -> f64 { (std.perf.now_ns() - from).to_f64() / 1_000_000.0 }
+
+// ───────── starting and ending a test
+
+pub fn State.open(mut s: State, id: str, mut cmds: native.Cmds<Msg>) {
+    let i = find(id)
+    if i == TESTS.len() { return }
+    let turn = s.lab.turn + 1
+    let plain_id = plain(id)
+    s.page = plain_id.clone()
+    s.lab = Lab { second: plain_id.len() < id.len(), turn, group: TESTS[i].group.clone(), began: cmds.time(), out: Result { id: id.clone() } }
+    let steps: Vec<Step> = [.Mark("start")]
+    if s.needs_collector(id) && !s.alive {
+        s.stop("skip", "no collector")
+    } else {
+        for step in script(mut s, plain_id) { steps.push(step.clone()) }
+    }
+    if s.lab.done { steps = [.Wait(if s.auto { 60 } else { 0 })] } else { steps.push(.Mark("end")) }
+    s.lab.steps = move steps
+    if TESTS[i].kind is .Hand && !s.lab.done { return }
+    s.go(mut cmds)
+}
+
+/// Ends the test early: it can't be done, or not here.
+pub fn State.stop(mut s: State, status: str, reason: str) {
+    s.lab.out.status = status.clone()
+    s.lab.out.reason = reason.clone()
+    s.lab.done = true
+}
+
+pub fn State.unsupported(mut s: State, reason: str) { s.stop("unsupported", reason) }
+
+/// It should work and doesn't. The rest of the steps are left out.
+pub fn State.fail(mut s: State, reason: str) {
+    if s.lab.out.status == "fail" { return }
+    s.lab.out.status = "fail"
+    s.lab.out.reason = reason.clone()
+    if s.lab.steps.len() > 0 { s.lab.pc = s.lab.steps.len() - 1 }
+}
+
+pub fn State.how(mut s: State, how: str, notes: str) {
+    s.lab.out.how = how.clone()
+    s.lab.out.notes = notes.clone()
+}
+
+pub fn State.note(mut s: State, more: str) {
+    if s.lab.out.notes.len() > 0 { s.lab.out.notes.push(". ") }
+    s.lab.out.notes.push(more)
+}
+
+pub fn State.metric(mut s: State, name: str, value: f64) { s.lab.out.metrics.push(Metric { name: name.clone(), value }) }
+
+pub fn State.sample(mut s: State, name: str, value: f64) {
+    for i in 0..s.lab.out.samples.len() {
+        if s.lab.out.samples[i].name == name {
+            s.lab.out.samples[i].values.push(value)
+            return
+        }
+    }
+    s.lab.out.samples.push(Series { name: name.clone(), values: [value] })
+}
+
+/// Starts timing something for the metric `name`.
+pub fn State.lap(mut s: State, name: str, mut cmds: native.Cmds<Msg>) {
+    s.lab.lap = name.clone()
+    s.lab.clock = std.perf.now_ns()
+    if has_clock() { return }
+    s.lab.lapped = true
+    cmds.call("lab", "lap", "[${native.quoted(name)},0]")
+}
+
+/// Ends it.
+pub fn State.lapped(mut s: State, mut cmds: native.Cmds<Msg>) {
+    let name = std.mem.take(mut s.lab.lap)
+    if name.len() == 0 { return }
+    if has_clock() { s.sample(name, since(s.lab.clock)) } else { cmds.call("lab", "lap", "[${native.quoted(name)},1]") }
+}
+
+/// Times one piece of work in Blood. It is done in the next message, `what`: where Blood has no clock, that
+/// message comes from the page, which looks at its own clock just before.
+pub fn State.work(mut s: State, name: str, what: str, mut cmds: native.Cmds<Msg>) {
+    s.lab.lap = name.clone()
+    if has_clock() {
+        cmds.send(event(what, ""))
+        return
+    }
+    s.lab.lapped = true
+    s.lab.job = what.clone()
+    s.lab.jobs += 1
+}
+
+/// The work starts now.
+pub fn State.working(mut s: State) {
+    s.lab.job = ""
+    if has_clock() { s.lab.clock = std.perf.now_ns() }
+}
+
+// ───────── the steps
+
+/// Takes steps until one has to be waited for.
+pub fn State.go(mut s: State, mut cmds: native.Cmds<Msg>) {
+    s.lab.wait = -1
+    s.lab.need = ""
+    s.lab.shot = ""
+    s.lab.mark = ""
+    while s.lab.pc < s.lab.steps.len() {
+        let step = s.lab.steps[s.lab.pc].clone()
+        s.lab.pc += 1
+        match step {
+            .Phase(n) => { s.lab.phase = n }
+            .Do(n) => perform(mut s, n, mut cmds)
+            .Wait(ms) => {
+                s.pause(ms)
+                return
+            }
+            .Play { ms, key, system } => {
+                s.lab.hold = -1
+                s.lab.playing = true
+                s.lab.from = cmds.time()
+                s.lab.len = ms
+                s.lab.key = key.clone()
+                s.lab.system = system
+                if key.len() > 0 { cmds.call("frames", "start", "[]") }
+                s.pause(ms)
+                return
+            }
+            .Hold(ms) => {
+                s.lab.playing = false
+                s.lab.hold = ms
+                s.pause(90)
+                return
+            }
+            .Shot(phase) => {
+                if s.alive {
+                    s.lab.shot = phase.clone()
+                    s.pause(5000)
+                    return
+                }
+                if !s.auto {
+                    s.pause(700)
+                    return
+                }
+            }
+            .Need { name, ms } => {
+                if !s.take(name) {
+                    s.lab.need = name.clone()
+                    s.pause(ms)
+                    return
+                }
+            }
+            .Mark(what) => {
+                if s.alive {
+                    s.lab.mark = what.clone()
+                    s.pause(300)
+                    return
+                }
+            }
+        }
+    }
+    if s.lab.lapped {
+        s.lab.sum = true
+        s.pause(3000)
+        return
+    }
+    s.finish(mut cmds)
+}
+
+/// The times the page's clock wrote down.
+pub fn State.sum(mut s: State, body: str, mut cmds: native.Cmds<Msg>) {
+    if !s.lab.sum { return }
+    let all = std.json.decode<Vec<Series>>(body) catch { _ => [] }
+    for each in all { s.lab.out.samples.push(each.clone()) }
+    s.lab.sum = false
+    s.lab.lapped = false
+    s.go(mut cmds)
+}
+
+priv fn State.pause(mut s: State, ms: i64) {
+    s.lab.turn += 1
+    s.lab.wait = ms
+}
+
+priv fn State.take(mut s: State, name: str) -> bool {
+    for i in 0..s.lab.got.len() {
+        if s.lab.got[i] == name {
+            let _ = s.lab.got.remove(i) catch { _ => "" }
+            return true
+        }
+    }
+    false
+}
+
+/// The waiting is over.
+pub fn State.next(mut s: State, turn: u64, mut cmds: native.Cmds<Msg>) {
+    if turn != s.lab.turn || s.lab.wait < 0 { return }
+    if s.lab.sum {
+        s.lab.sum = false
+        s.lab.lapped = false
+        s.fail("the times were not handed over within 3 s")
+    }
+    if s.lab.need.len() > 0 { s.fail("${s.lab.need} did not come within ${s.lab.wait / 1000} s") }
+    if s.lab.playing && s.lab.key.len() > 0 {
+        if !s.lab.collect {
+            s.lab.collect = true
+            s.pause(3000)
+            return
+        }
+        s.lab.collect = false
+        s.lab.key = ""
+        s.fail("the frame times were not handed over within 3 s")
+    }
+    s.lab.playing = false
+    if s.lab.hold < 0 { s.lab.hold = s.lab.len }
+    s.go(mut cmds)
+}
+
+/// An answer or event came. The test hears it first.
+pub fn State.got(mut s: State, name: str, ok: bool, status: u32, body: str, mut cmds: native.Cmds<Msg>) {
+    heard(mut s, name, ok, status, body, mut cmds)
+    if s.lab.done || s.lab.steps.len() == 0 { return }
+    if s.lab.need == name {
+        s.go(mut cmds)
+    } else if s.lab.out.status == "fail" && s.lab.need.len() > 0 {
+        s.go(mut cmds)
+    } else {
+        s.lab.got.push(name.clone())
+    }
+}
+
+/// Something the steps wait for has happened, told by the test itself.
+pub fn State.arrive(mut s: State, name: str, mut cmds: native.Cmds<Msg>) { if s.lab.need == name { s.go(mut cmds) } else { s.lab.got.push(name.clone()) } }
+
+/// The moment of the page's motion, in milliseconds.
+pub fn State.moment(s: State, now: i64) -> f32 {
+    if s.lab.hold >= 0 { return s.lab.hold.to_f32() }
+    if !s.lab.playing { return 0.0 }
+    let gone = now - s.lab.from
+    (if gone < 0 { 0 } else if gone > s.lab.len { s.lab.len } else { gone }).to_f32()
+}
+
+@derive(std.Json)
+priv struct Ticks {
+    js: Vec<f64> = []
+    ui: Vec<f64> = []
+    fresh: Vec<f64> = []
+    blanks: i64 = 0
+}
+
+/// Times between frames, without the first 300 ms.
+pub fn gaps(times: Vec<f64>) -> Vec<f64> {
+    let out: Vec<f64> = []
+    let last: f64 = -1.0
+    for t in times {
+        if t < 300.0 { continue }
+        if last >= 0.0 { out.push(t - last) }
+        last = t
+    }
+    out
+}
+
+pub fn State.frames(mut s: State, turn: u64, body: str, mut cmds: native.Cmds<Msg>) {
+    if turn != s.lab.turn || !s.lab.collect { return }
+    s.lab.collect = false
+    let key = s.lab.key.clone()
+    s.lab.key = ""
+    s.lab.playing = false
+    s.lab.hold = s.lab.len
+    let ticks = std.json.decode<Ticks>(body) catch { _ => Ticks { blanks: -1 } }
+    if ticks.blanks < 0 {
+        s.fail("the frame times could not be read")
+        s.go(mut cmds)
+        return
+    }
+    let js = gaps(ticks.js)
+    if s.lab.out.id == "share.interrupt" { s.metric("jump_pt", biggest_jump(if s.boot.beats { ticks.fresh.clone() } else { ticks.js.clone() }, s.room.w)) }
+    if s.boot.beats {
+        s.lab.out.source = "ui"
+        s.lab.out.frames.push(Series { name: key.clone(), values: gaps(if s.lab.system { ticks.ui.clone() } else { ticks.fresh.clone() }) })
+        s.lab.out.frames_js.push(Series { name: key, values: move js })
+        if s.lab.out.id == "motion.list" && ticks.fresh.len() > 0 { s.metric("blank", 100.0 * ticks.blanks.to_f64() / ticks.fresh.len().to_f64()) }
+    } else {
+        s.lab.out.source = if s.room.web { "raf" } else { "js" }
+        s.lab.out.frames.push(Series { name: key, values: move js })
+    }
+    s.go(mut cmds)
+}
+
+priv fn State.finish(mut s: State, mut cmds: native.Cmds<Msg>) {
+    s.lab.done = true
+    s.lab.out.ms = (cmds.time() - s.lab.began).to_f64()
+    s.single()
+    if s.lab.out.status.len() == 0 {
+        let i = find(s.lab.out.id)
+        s.lab.out.status = if i < TESTS.len() && TESTS[i].kind is .Look { "look" } else { "pass" }
+    }
+    s.keep(mut cmds)
+    if s.dark != "auto" { s.theme("auto", mut cmds) }
+    if s.auto { cmds.after(120.0, .Next(0)) }
+}
+
+/// A test by hand is done when the person got an answer.
+pub fn State.by_hand(mut s: State, status: str, reason: str, mut cmds: native.Cmds<Msg>) {
+    s.lab.out.status = status.clone()
+    s.lab.out.reason = reason.clone()
+    s.lab.out.ms = (cmds.time() - s.lab.began).to_f64()
+    s.keep(mut cmds)
+}
+
+/// What was measured only once is a metric, not a sample.
+priv fn State.single(mut s: State) {
+    let many: Vec<Series> = []
+    for each in s.lab.out.samples.clone() {
+        if each.values.len() == 1 && !each.name.ends_with("_part") { s.metric(each.name, each.values[0]) } else { many.push(each.clone()) }
+    }
+    s.lab.out.samples = move many
+}
+
+priv fn State.keep(mut s: State, mut cmds: native.Cmds<Msg>) {
+    let id = s.lab.out.id.clone()
+    s.results.retain { r => r.id != id }
+    s.results.push(s.lab.out.clone())
+    s.hand_over(false, mut cmds)
+}
+
+/// Saves the run here, and sends it to the collector if there is one.
+pub fn State.hand_over(mut s: State, done: bool, mut cmds: native.Cmds<Msg>) {
+    let run = s.to_json(done)
+    let text = native.quoted(run)
+    cmds.call("disk", "save", "[${native.quoted(s.run)},$text]")
+    if s.saved == 0 { s.saved = 1 }
+    if s.alive { s.post("/results", run, mut cmds) }
+}
+
+pub fn State.post(s: State, path: str, body: str, mut cmds: native.Cmds<Msg>) {
+    cmds.call("http", "fetch", "[${native.quoted("${s.server}$path")},{\"method\":\"POST\",\"headers\":{\"content-type\":\"application/json\"},\"body\":${native.quoted(body)}}]")
+}
+
+pub fn State.say(s: State, text: str, mut cmds: native.Cmds<Msg>) {
+    if s.alive { s.post("/log", "{\"app\":\"blood\",\"text\":${native.quoted(text)}}", mut cmds) }
+}
+
+pub fn State.theme(mut s: State, name: str, mut cmds: native.Cmds<Msg>) {
+    s.dark = name.clone()
+    cmds.call("lab", "theme", "[${native.quoted(name)}]")
+}
+
+// ───────── the run
+
+/// The next test of an automatic run.
+pub fn State.on_with_it(mut s: State, mut cmds: native.Cmds<Msg>) {
+    if !s.auto { return }
+    if s.lab.done && s.lab.out.status != "skip" && s.lab.out.status != "unsupported" && twice(s.lab.out.id) {
+        let id = "${s.lab.out.id}@swiftui"
+        s.open(id, mut cmds)
+        return
+    }
+    if s.queue.len() == 0 {
+        s.auto = false
+        s.page = ""
+        s.lab = Lab { turn: s.lab.turn + 1 }
+        s.hand_over(true, mut cmds)
+        return
+    }
+    let i = s.queue.remove(0) catch { _ => 0 }
+    let id = TESTS[i].id.clone()
+    s.open(id, mut cmds)
+}
+
+pub fn State.run_these(mut s: State, move queue: Vec<u64>, mut cmds: native.Cmds<Msg>) {
+    s.auto = true
+    s.picking = false
+    s.queue = move queue
+    s.on_with_it(mut cmds)
+}
+
+priv fn listed(names: Vec<str>, one: Info) -> bool {
+    for name in names {
+        if name == one.id || name == one.group { return true }
+    }
+    false
+}
+
+pub fn chosen(plan: Plan) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0..TESTS.len() {
+        let one = TESTS[i]
+        if one.kind is .Hand || (plan.only.len() > 0 && !listed(plan.only, one)) || listed(plan.skip, one) { continue }
+        out.push(i)
+    }
+    out
+}

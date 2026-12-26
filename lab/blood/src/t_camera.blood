@@ -1,0 +1,126 @@
+/// The camera, through expo-camera by name.
+namespace app
+
+pub fn camera_script(mut s: State, id: str) -> Vec<Step> {
+    if s.room.web {
+        s.unsupported(NO_WEB)
+        return []
+    }
+    if s.boot.simulator {
+        s.stop("skip", "The simulator has no camera")
+        return []
+    }
+    s.how("system", "AVFoundation through expo-camera 58.0.15, by name")
+    if id == "camera.start" { s.note("ready_ms runs to onCameraReady, the only event about it. The first picture may be a little later") }
+    if id == "camera.over" { s.note("One session feeds one preview view, so the round one is the preview itself, cut round and moving, with a glass panel over it") }
+    if id == "camera.effect" { s.note("A color layer mixed over the preview with mixBlendMode. The pixels can't be reached: expo-camera gives no frames, and Blood Native has no shader") }
+    if id == "camera.photo" { s.note("Blood Native's view_call gives no answer, so the photo comes with expo-camera's onPictureSaved event (fastMode)") }
+    let first: Vec<Step> = [.Phase(0), .Need { name: "allowed", ms: 60000 }]
+    let rest: Vec<Step> = match id {
+        "camera.start" => [.Do(1), .Need { name: "ready", ms: 15000 }, .Wait(500), .Shot("show")]
+        "camera.over" => [.Do(1), .Need { name: "ready", ms: 15000 }, .Wait(500), .Play { ms: 3000, key: "all", system: false }, .Hold(1200), .Wait(300), .Shot("middle")]
+        "camera.effect" => [.Do(1), .Need { name: "ready", ms: 15000 }, .Wait(500), .Play { ms: 3000, key: "all", system: false }, .Hold(1200), .Shot("middle")]
+        "camera.photo" => [.Do(1), .Need { name: "ready", ms: 15000 }, .Wait(800), .Do(2), .Need { name: "size", ms: 15000 }, .Wait(400), .Do(2), .Need { name: "size", ms: 15000 }, .Wait(400), .Do(2), .Need { name: "size", ms: 15000 }]
+        _ => []
+    }
+    if id == "camera.scan" { return [] }
+    for step in rest { first.push(step.clone()) }
+    first
+}
+
+pub fn camera_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    if n == 1 {
+        if id == "camera.start" { s.lap("ready_ms", mut cmds) }
+        s.lab.phase = 1
+        return
+    }
+    s.lab.n += 1
+    s.lab.text = ""
+    s.lap("photo_ms", mut cmds)
+    cmds.view_call("all/body/camera", "takePicture", "[{\"id\":${s.lab.n},\"fastMode\":true,\"quality\":0.9,\"exif\":false}]")
+}
+
+@derive(std.Json)
+priv struct Allowed { granted: bool = false }
+
+@derive(std.Json)
+priv struct Photo {
+    uri: str = ""
+    width: f64 = 0.0
+    height: f64 = 0.0
+}
+
+@derive(std.Json)
+priv struct Taken { data: Photo = Photo {} }
+
+@derive(std.Json)
+priv struct Code { data: str = "" }
+
+pub fn camera_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        "allowed" => {
+            let answer = std.json.decode<Allowed>(body) catch { _ => Allowed {} }
+            if answer.granted {
+                if id == "camera.scan" { s.lab.phase = 1 }
+            } else if id == "camera.scan" { s.by_hand("skip", "The camera is not allowed", mut cmds) } else {
+                s.lab.out.status = "skip"
+                s.lab.out.reason = "The camera is not allowed"
+                s.lab.pc = s.lab.steps.len() - 1
+            }
+        }
+        "ready" => { if s.lab.lap == "ready_ms" { s.lapped(mut cmds) } }
+        "error" => s.fail("The camera did not start: $body")
+        "missing" => s.fail("ExpoCamera was not found")
+        "photo" => {
+            s.lapped(mut cmds)
+            let taken = std.json.decode<Taken>(body) catch { _ => Taken {} }
+            if taken.data.uri.len() == 0 {
+                s.fail("The photo came without a file")
+                return
+            }
+            s.sample("megapixels", taken.data.width * taken.data.height / 1_000_000.0)
+            s.lab.text = taken.data.uri.clone()
+        }
+        "size" => { if ok { s.note("photo ${s.lab.n}: $body bytes") } else { s.fail("The photo's file is not there: $body") } }
+        "code" => {
+            let code = std.json.decode<Code>(body) catch { _ => Code {} }
+            if code.data.len() == 0 || s.lab.text == code.data { return }
+            s.lab.text = code.data.clone()
+            s.by_hand("pass", "", mut cmds)
+        }
+        "allow" => { s.lab.n += 1 }
+        _ => {}
+    }
+}
+
+pub fn camera_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    if s.lab.phase == 0 {
+        if id != "camera.scan" || s.lab.n > 0 { v.call("allow", "ExpoCamera", "requestCameraPermissionsAsync", "[]") { move r => got("allowed", r) } }
+        if id == "camera.scan" { v.col("room", mid(native.Style { flex: 1.0 })) { v => push(mut v, "open", "Open the camera", event("allow", ""), false) } }
+        return
+    }
+    let k = if id == "camera.over" { ease(c01(sin(m / 3000.0 * PI))) } else { 0.0 }
+    let side = lerp(w, 220.0, k)
+    let high = lerp(h, 220.0, k)
+    let props = if id == "camera.scan" { r#"{"facing":"back","active":true,"barcodeScannerEnabled":true,"barcodeScannerSettings":{"barcodeTypes":["qr"]}}"# } else { r#"{"facing":"back","active":true,"mode":"picture","animateShutter":false}"# }
+    v.native("camera", "ExpoCamera", props, native.Style { overflow: .Hidden, radius: 110.0 * k, ..area((w - side) / 2.0, (h - high) * 0.3, side, high) }) { v =>
+        sent(mut v, "onCameraReady", "ready")
+        sent(mut v, "onMountError", "error")
+        sent(mut v, "onPictureSaved", "photo")
+        sent(mut v, "onBarcodeScanned", "code")
+        sent(mut v, "onMissing", "missing")
+    }
+    if id == "camera.over" {
+        let at = native.Style { radius: 28.0, overflow: .Hidden, move_x: 60.0 * sin(m / 400.0), ..area(w / 2.0 - 110.0, h * 0.62, 220.0, 100.0) }
+        if s.boot.glass { glass(mut v, "panel", "{\"glassEffectStyle\":\"regular\"}", at) { v => } } else { pane(mut v, s, 0, at) }
+    }
+    if id == "camera.effect" {
+        v.space("effect", native.Style { background: ACCENT.mix(native.rgb(0xFF5A2A), 0.5 + 0.5 * sin(m / 300.0)), ..area(0.0, 0.0, w, h) })
+        let node = (v.tree.nodes.len() - 1).to_u32()
+        let prop = v.name("mixBlendMode")
+        v.set_str(node, prop, "color")
+    }
+    if s.lab.text.starts_with("file:") { v.call("size ${s.lab.n}", "disk", "size", "[${native.quoted(s.lab.text)}]") { move r => got("size", r) } }
+    if id == "camera.scan" && s.lab.text.len() > 0 { v.col("said", native.Style { padding: 16.0, background: l.card, ..area(0.0, h - 90.0, w, 90.0) }) { v => words(mut v, "code", s.lab.text, 17.0, l.ink) } }
+}

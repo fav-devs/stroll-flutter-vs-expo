@@ -1,0 +1,204 @@
+/// Things that are heavy to draw.
+namespace app
+
+pub fn gpu_script(mut s: State, id: str) -> Vec<Step> {
+    if id == "gpu.shader" && s.room.web {
+        s.unsupported("Blood Native has no shader or canvas. On a phone this page is a web view with WebGL, and the browser host can't show a web view")
+        return []
+    }
+    match id {
+        "gpu.blur" => s.how(if s.room.web { "library" } else { "system" }, if s.room.web { "The browser's backdrop-filter, put on by the page's CSS: Blood Native's styles have no blur" } else { "UIVisualEffectView through expo-blur 58.0.7, by name" })
+        "gpu.shadow" => s.how("drawn", "shadow_y, shadow_blur and shadow_color of Blood Native")
+        "gpu.mask" => s.how("drawn", "A view with a corner radius that cuts off its content. Star-shaped masks are not possible: Blood Native has no clip path, only rounded corners")
+        "gpu.gradient" => s.how("drawn", "React Native's own gradient, set by its prop name with set_json: Blood Native's gradient takes two colors")
+        "gpu.overdraw" => s.how("drawn", "Plain views with a see-through color")
+        "gpu.shader" => s.how("library", "Blood Native has no shader. This is WebGL in a WKWebView (react-native-webview 14.0.1), as in Blood Native's own tour. The frame times are the web page's")
+        "gpu.flip" => s.how("drawn", "perspective and rotateY, set on the transform prop with set_json: Blood Native's styles only turn flat")
+        "gpu.particles" => s.how("library", "Twelve react-native-svg paths, one per color and age. Blood builds their text every frame")
+        "gpu.zoom" => s.how(if s.room.web { "drawn" } else { "library" }, if s.room.web { "Blood Native's image, with its scale and place" } else { "expo-image 58.0.19 with allowDownscaling off, inside a Blood view that has the scale and place" })
+        _ => {}
+    }
+    match id {
+        "gpu.blur" => {
+            let steps: Vec<Step> = []
+            for n in [1i64, 4, 8] {
+                steps.push(.Phase(n))
+                steps.push(.Wait(300))
+                steps.push(.Play { ms: 2000, key: "$n", system: false })
+                if n == 4 {
+                    steps.push(.Hold(1000))
+                    steps.push(.Shot("4"))
+                }
+            }
+            steps
+        }
+        "gpu.overdraw" => [.Phase(20), .Wait(300), .Play { ms: 2000, key: "20", system: false }, .Phase(60), .Wait(300), .Play { ms: 2000, key: "60", system: false }]
+        "gpu.shader" => [.Phase(1), .Need { name: "shader", ms: 15000 }, .Shot("middle")]
+        "gpu.zoom" => [.Phase(1), .Need { name: "shown", ms: 20000 }, .Wait(500), .Play { ms: 4000, key: "all", system: false }, .Hold(1400), .Wait(300), .Shot("middle")]
+        _ => [.Wait(400), .Play { ms: 3000, key: "all", system: false }, .Hold(1300), .Shot("middle")]
+    }
+}
+
+@derive(std.Json)
+priv struct Said { data: str = "" }
+
+pub fn gpu_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        "shader" => {
+            let said = std.json.decode<Said>(body) catch { _ => Said {} }
+            let times = std.json.decode<Vec<f64>>(said.data) catch { _ => [] }
+            if times.len() < 2 {
+                s.fail(if said.data.len() > 0 { "The web page said: ${said.data}" } else { "The web page sent no frame times" })
+                return
+            }
+            s.lab.out.source = "raf"
+            s.lab.out.frames = [Series { name: "all", values: gaps(times) }]
+        }
+        "shown" => shown_one(mut s, ok, body)
+        "missing" => s.fail("The native view was not found or could not load: $body")
+        "error" => s.fail("The picture did not load: $body")
+        _ => {}
+    }
+}
+
+/// In a browser the page tells which pictures are drawn.
+pub fn shown_one(mut s: State, ok: bool, body: str) { if s.room.web && (!ok || body.contains("false")) { s.fail("The browser could not draw the picture") } }
+
+const SHADER: str = r#"{"messagingEnabled":true,"scrollEnabled":false,"newSource":{"html":"<!DOCTYPE html><meta name=viewport content='width=device-width'><style>*{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script>const say=t=>window.ReactNativeWebView.postMessage(t);const c=document.getElementById('c'),g=c.getContext('webgl');if(!g)say('no WebGL');else{c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;g.viewport(0,0,c.width,c.height);const p=g.createProgram();[[g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[g.FRAGMENT_SHADER,'precision highp float;uniform vec2 r;uniform float t;void main(){vec2 p=gl_FragCoord.xy/r.y*6.;float v=sin(p.x+t)+sin(p.y*1.3-t*1.2)+sin((p.x+p.y)*.8+t*.7)+sin(length(p-vec2(3.*sin(t*.4),3.))*2.-t*2.);gl_FragColor=vec4(.5+.5*cos(v+vec3(0.,2.1,4.2)),1.);}']].forEach(([k,s])=>{const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);g.attachShader(p,h)});g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);const r=g.getUniformLocation(p,'r'),t=g.getUniformLocation(p,'t');g.uniform2f(r,c.width,c.height);const from=performance.now();let all=[];const next=()=>{const now=performance.now()-from;if(all){all.push(now);if(now>3000){say(JSON.stringify(all));all=null}}g.uniform1f(t,now/1000);g.drawArrays(g.TRIANGLES,0,3);requestAnimationFrame(next)};requestAnimationFrame(next)}</script>","baseUrl":""}}"#
+
+pub fn gpu_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    let t = m / 1000.0
+    match id {
+        "gpu.blur" => blurs(mut v, s, t, w, h)
+        "gpu.shadow" => {
+            for i in 0..60 {
+                let a = t * 2.0 + i.to_f32() * 0.7
+                let x = (i % 6).to_f32() * (w - 20.0) / 6.0 + 14.0 + 10.0 * sin(a)
+                let y = (i / 6).to_f32() * (h - 20.0) / 10.0 + 14.0 + 10.0 * cos(a)
+                v.space("$i", native.Style { radius: 12.0, background: l.card, shadow_y: 8.0, shadow_blur: 24.0, shadow_color: native.BLACK.fade(0.35), move_x: x, move_y: y, ..area(0.0, 0.0, (w - 20.0) / 6.0 - 14.0, (h - 20.0) / 10.0 - 14.0) })
+            }
+        }
+        "gpu.mask" => masks(mut v, s, m, w, h)
+        "gpu.gradient" => {
+            let prop = v.name("experimental_backgroundImage")
+            let wide = (w - 12.0) / 5.0
+            let high = (h - 12.0) / 6.0
+            for i in 0..30 {
+                v.space("$i", native.Style { radius: 14.0, ..area(12.0 + (i % 5).to_f32() * wide, 12.0 + (i / 5).to_f32() * high, wide - 12.0, high - 12.0) })
+                let node = (v.tree.nodes.len() - 1).to_u32()
+                v.set_json(node, prop, "[{\"type\":\"linear-gradient\",\"direction\":{\"type\":\"angle\",\"value\":${one(frac((m * 0.12 + i.to_f32() * 12.0) / 360.0) * 360.0)}},\"colorStops\":[{\"color\":${hue(i).argb}},{\"color\":${hue(i + 2).argb}},{\"color\":${hue(i + 5).argb}}]}]")
+            }
+        }
+        "gpu.overdraw" => {
+            for i in 0..s.lab.phase.to_u64() {
+                let a = t * 2.0 + i.to_f32()
+                v.space("$i", native.Style { background: hue(i).fade(0.04), move_x: 24.0 * sin(a), move_y: 24.0 * cos(a), ..area(-24.0, -24.0, w + 48.0, h + 48.0) })
+            }
+        }
+        "gpu.shader" => {
+            if s.lab.phase != 1 { return }
+            v.native("shader", "RNCWebView", SHADER, native.Style { flex: 1.0 }) { v =>
+                sent(mut v, "onMessage", "shader")
+                sent(mut v, "onMissing", "missing")
+                sent(mut v, "onLoadingError", "missing")
+            }
+        }
+        "gpu.flip" => flips(mut v, m, w, h)
+        "gpu.particles" => particles(mut v, m, w, h)
+        "gpu.zoom" => {
+            if s.lab.phase != 1 { return }
+            let k = 0.5 - 0.5 * cos(c01(m / 4000.0) * TAU)
+            v.col("moved", native.Style { scale: 1.0 + 5.0 * k, move_x: 0.4 * w * k * sin(t * 1.5), move_y: 0.8 * h * k * cos(t * 1.5) * 0.3, ..area(0.0, (h - w * 0.75) / 2.0, w, w * 0.75) }) { v =>
+                v.set_bool(v.parent(), native.K_COLLAPSABLE, false)
+                photo(mut v, s, "big", "/img/big.jpg", .Cover, ",\"allowDownscaling\":false", area(0.0, 0.0, w, w * 0.75))
+            }
+            if s.room.web && !s.lab.playing && s.lab.hold <= 0 { v.call("shown", "page", "pictures", "[]") { move r => got("shown", r) } }
+        }
+        _ => {}
+    }
+    beat(mut v, s, m, false)
+}
+
+/// A picture that tells when it is on the screen: expo-image on a phone, Blood Native's own in a browser.
+pub fn photo(mut v: native.View<Msg>, s: State, key: str, path: str, fit: native.Fit, more: str, at: native.Style) {
+    if s.room.web {
+        v.image(key, "${s.server}$path", fit, at)
+        return
+    }
+    v.native(key, "ExpoImage", "{\"source\":[{\"uri\":${native.quoted("${s.server}$path")}}],\"contentFit\":\"${if fit is .Stretch { "fill" } else { "cover" }}\",\"transition\":null$more}", at) { v =>
+        sent(mut v, "onDisplay", "shown")
+        sent(mut v, "onError", "error")
+        sent(mut v, "onMissing", "missing")
+    }
+}
+
+/// The plainest picture there is, or a color when there is no collector.
+priv fn tile(mut v: native.View<Msg>, s: State, key: str, i: u64, at: native.Style) { if s.alive { v.image(key, "${s.server}/img/thumb/${i % 100}.jpg", .Cover, native.Style { background: hue(i), ..at }) } else { v.space(key, native.Style { background: hue(i), ..at }) } }
+
+pub fn blurs(mut v: native.View<Msg>, s: State, t: f32, w: f32, h: f32) {
+    let side = w / 4.0
+    let slide = frac(t / 2.0) * side * 2.0
+    v.col("picture", native.Style { move_y: 0.0 - slide, ..area(0.0, 0.0, w, h + side * 2.0) }) { v => for i in 0..((h / side).to_u64() + 3) * 4 { tile(mut v, s, "$i", i % 8, area((i % 4).to_f32() * side, (i / 4).to_f32() * side, side, side)) } }
+    let count = s.lab.phase
+    let high = h / 9.0
+    for i in 0..count { pane(mut v, s, i, native.Style { ..area(0.0, high * 0.3 + i.to_f32() * high * 1.08, w, high) }) }
+}
+
+/// A full-width blur.
+pub fn pane(mut v: native.View<Msg>, s: State, i: i64, at: native.Style) {
+    if s.room.web { v.native("blur $i", "Blur$i", "{}", at) { v => } } else {
+        v.native("blur $i", "ExpoBlur.ExpoBlurView", "{\"intensity\":60,\"tint\":\"light\"}", at) { v => sent(mut v, "onMissing", "missing") }
+    }
+}
+
+priv fn masks(mut v: native.View<Msg>, s: State, m: f32, w: f32, h: f32) {
+    let wide = w / 4.0
+    let high = h / 5.0
+    let side = std.f32.min(wide, high) - 18.0
+    for i in 0..20 {
+        let turn = m * 0.12 + i.to_f32() * 20.0
+        v.col("$i", native.Style { overflow: .Hidden, radius: if i % 2 == 0 { side / 2.0 } else { side * 0.28 }, rotate: turn, ..area((i % 4).to_f32() * wide + (wide - side) / 2.0, (i / 4).to_f32() * high + (high - side) / 2.0, side, side) }) { v => tile(mut v, s, "picture", i, native.Style { rotate: 0.0 - turn, ..area(side * -0.25, side * -0.25, side * 1.5, side * 1.5) }) }
+    }
+}
+
+priv fn flips(mut v: native.View<Msg>, m: f32, w: f32, h: f32) {
+    let far = if v.env.platform is .Web { "\"600px\"" } else { "600" }
+    let wide = (w - 12.0) / 4.0
+    let high = (h - 12.0) / 5.0
+    let prop = v.name("transform")
+    for i in 0..20 {
+        let turn = frac((m * 0.18 + i.to_f32() * 18.0) / 360.0) * 360.0
+        let back = turn > 90.0 && turn < 270.0
+        v.col("$i", mid(native.Style { radius: 14.0, background: if back { native.rgb(0x1C1C1E) } else { hue(i) }, ..area(12.0 + (i % 4).to_f32() * wide, 12.0 + (i / 4).to_f32() * high, wide - 12.0, high - 12.0) })) { v =>
+            v.set_json(v.parent(), prop, "[{\"perspective\":$far},{\"rotateY\":\"${one(if back { turn - 180.0 } else { turn })}deg\"}]")
+            v.text("face", if back { "Back" } else { "${i + 1}" }, native.Style { font_size: if back { 17.0 } else { 28.0 }, weight: .Bold, color: native.WHITE })
+        }
+    }
+}
+
+const AGES: u64 = 4
+
+priv fn particles(mut v: native.View<Msg>, m: f32, w: f32, h: f32) {
+    let d = Dice {}
+    let paths: Vec<std.bytes.Bytes> = []
+    for _ in 0..3 * AGES { paths.push(std.bytes.Bytes.new()) }
+    for i in 0..3000 {
+        let x0 = d.unit()
+        let life = 900.0 + d.unit() * 1400.0
+        let age = frac((m + d.unit() * 2300.0) / life)
+        let side = (d.unit() - 0.5) * 60.0
+        let k = i % 3 * AGES + std.num.min(AGES - 1, (age * AGES.to_f32()).to_u64())
+        paths[k].push_byte('M')
+        ink_number(mut paths[k], x0 * w + side * age)
+        paths[k].push_byte(' ')
+        ink_number(mut paths[k], age * age * h * 0.9 + 10.0)
+        paths[k].push_str("h3v3h-3z")
+    }
+    v.svg("all", native.Svg { width: w, height: h }, area(0.0, 0.0, w, h)) { v =>
+        for k in 0..3 * AGES {
+            let shows = 1.0 - (k % AGES).to_f32() / AGES.to_f32()
+            v.path("$k", paths[k].clone().into_str_lossy(), native.Shape { fill: .Solid(hue(k / AGES).fade(shows)) })
+        }
+    }
+}

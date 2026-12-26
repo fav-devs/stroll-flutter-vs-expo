@@ -1,0 +1,162 @@
+/// Computing in Blood itself.
+namespace app
+
+pub fn work_script(mut s: State, id: str) -> Vec<Step> {
+    let clock = if s.room.web { ". The time is taken by the page around the work, because Blood's clock says 0 in a browser" } else { "" }
+    s.how("none", "Blood ${if s.room.web { "as WebAssembly" } else { "as ${s.boot.engine} code" }}, with its checks for overflow and bounds$clock")
+    let steps: Vec<Step> = [.Wait(200)]
+    match id {
+        "work.bridge" => {
+            s.how("none", "${if s.room.web { "A service in JavaScript that gives back 1" } else { "A Swift function that gives back 1" }}, called with v.call. An answer comes as a message, so every call is also one update and two drawings")
+            for i in 0i64..11 {
+                steps.push(.Do(if i == 0 { 10 } else { 11 }))
+                steps.push(.Need { name: "all", ms: 60000 })
+            }
+        }
+        "work.away" => {
+            s.note("Not in the background: Blood Native 0.2.1 runs Blood on one thread and has no way to start work that outlives a message. Ten rounds on the drawing thread, 250 ms apart, while the square turns")
+            steps.push(.Play { ms: 5000, key: "all", system: false })
+            steps.push(.Do(2))
+        }
+        _ => {
+            for i in 0i64..11 {
+                steps.push(.Do(if i == 0 { 0 } else { 1 }))
+                steps.push(.Need { name: "work", ms: 60000 })
+                steps.push(.Wait(30))
+            }
+        }
+    }
+    steps
+}
+
+pub fn work_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    match n {
+        0 => s.work("", "work", mut cmds)
+        1 => s.work("ms", "work", mut cmds)
+        2 => { if s.lab.k < 10 { s.note("${s.lab.k} of 10 rounds fitted in the 5 s") } }
+        _ => {
+            s.lab.k += 1
+            s.lab.n = 0
+            s.lab.phase = 1
+            if n == 11 { s.lap("each_us", mut cmds) }
+        }
+    }
+}
+
+pub fn work_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        // the time of 1000 calls in milliseconds is the time of one in microseconds
+        "ping" => {
+            if body != "1" {
+                s.fail("The call gave back $body")
+                return
+            }
+            s.lab.n += 1
+            if s.lab.n < 1000 { return }
+            s.lab.phase = 0
+            s.lapped(mut cmds)
+            s.arrive("all", mut cmds)
+        }
+        "round" => {
+            if s.lab.k == 10 || !s.lab.playing { return }
+            s.lab.k += 1
+            s.work("ms", "work", mut cmds)
+        }
+        "work" => {
+            s.working()
+            let answer = match id {
+                "work.sort" => sorted(200_000)
+                "work.matrix" => matrix(160)
+                "work.text" => distinct(50_000)
+                _ => primes(2_000_000)
+            }
+            s.lapped(mut cmds)
+            if (id == "work.primes" || id == "work.away") && answer != 148933 { s.fail("$answer primes instead of 148933") }
+            if answer == 0 { s.fail("The answer is wrong") }
+            if id == "work.text" && s.lab.k == 0 {
+                s.lab.k = 1
+                s.note("$answer distinct words")
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn primes(below: u64) -> u64 {
+    let gone = Vec.filled<u8>(below, 0)
+    let count: u64 = 0
+    for i in 2..below {
+        if gone[i] != 0 { continue }
+        count += 1
+        let j = i * i
+        while j < below {
+            gone[j] = 1
+            j += i
+        }
+    }
+    count
+}
+
+/// 1 if the numbers are in order afterwards.
+pub fn sorted(count: u64) -> u64 {
+    let dice = Dice {}
+    let all: Vec<u64> = []
+    for _ in 0..count { all.push(dice.next()) }
+    all.sort()
+    for i in 1..count {
+        if all[i - 1] > all[i] { return 0 }
+    }
+    1
+}
+
+/// 1 if one place of the answer is right.
+pub fn matrix(n: u64) -> u64 {
+    let a = Vec.filled<f64>(n * n, 0.0)
+    let b = Vec.filled<f64>(n * n, 0.0)
+    let c = Vec.filled<f64>(n * n, 0.0)
+    for i in 0..n * n {
+        a[i] = (i % 7).to_f64() + 0.5
+        b[i] = (i % 5).to_f64() + 0.25
+    }
+    for i in 0..n {
+        for j in 0..n {
+            let sum = 0.0
+            for k in 0..n { sum += a[i * n + k] * b[k * n + j] }
+            c[i * n + j] = sum
+        }
+    }
+    let check = 0.0
+    for k in 0..n { check += a[n + k] * b[k * n + 2] }
+    if c[n + 2] == check && check > 0.0 { 1 } else { 0 }
+}
+
+pub fn distinct(count: u64) -> u64 {
+    let dice = Dice {}
+    let list: Vec<str> = []
+    for _ in 0..count { list.push("w${dice.next() % 5000}") }
+    let text = std.text.join(list, " ")
+    let seen: std.Map<str, u64> = std.Map.new()
+    let all: u64 = 0
+    for word in std.text.split(text, " ") {
+        all += 1
+        let before = seen.get_str(word) ?? 0
+        seen.insert(word.clone(), before + 1)
+    }
+    if all != count { return 0 }
+    seen.len()
+}
+
+pub fn work_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    if id == "work.away" {
+        spinner(mut v, m, w, h)
+        beat(mut v, s, m, false)
+        if s.lab.playing { v.every("round", 250.0, event("round", "")) }
+        return
+    }
+    v.col("room", mid(native.Style { flex: 1.0, gap: 14.0 })) { v =>
+        v.spinner("busy", l.soft)
+        words(mut v, "what", "Computing", 17.0, l.soft)
+    }
+    if id == "work.bridge" && s.lab.phase == 1 && !s.lab.done { v.call("ping ${s.lab.k} ${s.lab.n}", if s.boot.beats { "LabFrames" } else { "lab" }, "ping", "[]") { move r => got("ping", r) } }
+}

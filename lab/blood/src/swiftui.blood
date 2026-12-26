@@ -1,0 +1,23 @@
+/// SwiftUI by name, through @expo/ui. Props are written as JSON.
+namespace app
+
+const NONE: native.Style = native.Style {}
+
+pub fn host(mut v: native.View<Msg>, key: str, props: str, s: native.Style, body: |mut native.View<Msg>| -> ()) {
+    v.native(key, "ExpoUI.HostView", props, s) { v =>
+        v.on_event("onMissing") { move _ => event("missing", "ExpoUI") }
+        body(mut v)
+    }
+}
+
+pub fn sw(mut v: native.View<Msg>, key: str, name: str, props: str, body: |mut native.View<Msg>| -> ()) { v.native(key, "ExpoUI.$name", props, NONE) { v => body(mut v) } }
+
+pub fn end(mut v: native.View<Msg>, key: str, name: str, props: str) { v.native(key, "ExpoUI.$name", props, NONE) { v => } }
+
+/// A part of a view that has more than one place for children.
+pub fn slot(mut v: native.View<Msg>, name: str, body: |mut native.View<Msg>| -> ()) { v.native("slot $name", "ExpoUI.SlotView", "{\"name\":\"$name\"}", NONE) { v => body(mut v) } }
+
+/// Text with modifiers, given as the inside of a JSON list.
+pub fn said(mut v: native.View<Msg>, key: str, text: str, modifiers: str) { v.native(key, "ExpoUI.TextView", "{\"text\":${native.quoted(text)},\"modifiers\":[$modifiers]}", NONE) { v => } }
+
+pub fn sent(mut v: native.View<Msg>, on: str, name: str) { v.on_event(on) { move e => event(name, e.body) } }

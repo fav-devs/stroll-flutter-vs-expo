@@ -1,0 +1,294 @@
+namespace app
+
+const BOOT: str = r#"{"id":"ab12","server":"","os":"26.4","device":"iPhone 17","simulator":false,"hz":120,"low_power":0,"glass":true,"mode":"release","engine":"native","beats":true,"runs":2}"#
+
+fn later(mut t: native.Test<State, Msg>, ms: f32) {
+    t.wait(ms)
+    t.frame()
+}
+
+/// A phone that has started, with a collector or without.
+fn phone(collector: bool) -> native.Test<State, Msg> {
+    let t = native.Test.open(State {}, draw, on)
+    later(mut t, 1.0)
+    t.reply("lab", 200, BOOT)
+    t.reply("storage", 200, "")
+    assert t.called("http", "fetch").contains("http://127.0.0.1:8790/hello")
+    if collector { t.reply("http", 200, "{}") } else { later(mut t, 1600.0) }
+    t
+}
+
+fn planned(only: str) -> native.Test<State, Msg> {
+    let t = phone(true)
+    t.reply("http", 200, "{\"auto\":true,\"only\":[$only],\"skip\":[],\"relaunch\":false}")
+    t
+}
+
+/// What a phone would answer.
+fn answer(s: State, module: str, method: str, args: str) -> str {
+    let n = s.lab.list.len()
+    match module {
+        "frames" => if method == "stop" { r#"{"js":[100,280,310,320,340,360],"ui":[290,310,320,330,340],"fresh":[295,310,330,350],"blanks":1}"# } else { "" }
+        "http" => {
+            if args.contains("/net/json?n=20&") { return people(20) }
+            if args.contains("/net/upload") { return "{\"bytes\":5242880}" }
+            if args.contains("/net/aborted") { return "{\"count\":${n + 3}}" }
+            if args.contains("/net/broken") { return "{\"n\":3,\"items\":[{" }
+            "{}"
+        }
+        "ExpoCamera" => r#"{"granted":true}"#
+        "LabFrames" => "1"
+        "ExpoSecureStore" => if method == "getValueWithKeyAsync" { "secret ${s.lab.k}" } else { "" }
+        "sql" => if method == "find" { std.json.encode(s.lab.list) } else if method == "sum" { "${s.lab.n}" } else { "" }
+        "disk" => if method == "read" { s.lab.text.clone() } else if method == "size" { "123456" } else { "" }
+        "system" => if method == "paste" { "Lab Blood ${s.run} 👩🏽‍🚀" } else { "" }
+        "lab" => if method == "words" { "7" } else { "" }
+        "storage" => {
+            if args.contains("last run") { return "blood-20261224-101010-aaaa" }
+            if !args.starts_with("[\"lab ") { return "" }
+            let at = std.json.decode<u64>(args[6..args.len() - 2]) catch { _ => 0 }
+            "round ${s.lab.k} value ${at * 7919 % 100003}"
+        }
+        _ => ""
+    }
+}
+
+fn people(count: u64) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"n\":$count,\"items\":[")
+    for i in 0..count {
+        if i > 0 { out.push_byte(',') }
+        out.push_str(r#"{"id":1,"name":"Ada","email":"a@b.c","active":true,"score":3,"age":40,"created":"2026-01-01T00:00:00Z","tags":["a","b","c"],"place":{"city":"London","lat":51.5,"lng":-0.1},"note":null}"#)
+    }
+    out.push_str("]}")
+    out.into_str_lossy()
+}
+
+test "a phone finds no collector and still opens" {
+    let t = phone(false)
+    assert t.app.state.stage == "ready"
+    assert !t.app.state.alive
+    assert t.text("all/home/title") == "Lab Blood"
+    t.tap("all/home/groups/net")
+    assert t.has("all/tests/list/net.small")
+    t.tap("all/tests/list/net.small")
+    later(mut t, 100.0)
+    assert t.app.state.results[0].status == "skip"
+    assert t.app.state.results[0].reason == "no collector"
+    t.tap("all/header/back")
+    assert t.has("all/tests/list/net.small")
+}
+
+test "a plan runs just what it names, and says when it is done" {
+    let t = planned("\"motion.merge\",\"system.info\"")
+    assert t.app.state.page == "motion.merge"
+    assert t.app.state.queue.len() == 1
+}
+
+test "motion is a function of the moment" {
+    let a = num(0.0)
+    a.go(0.0, 100.0, 170.0, 20.0)
+    let b = a
+    a.go(200.0, 0.0, 170.0, 20.0)
+    assert abs(a.at(200.0) - b.at(200.0)) < 0.01
+    assert abs(half_way(0.0)) < 0.001
+    assert abs(half_way(890.0)) < 0.03
+}
+
+test "the generator and the work give the agreed answers" {
+    assert primes(100) == 25
+    assert sorted(500) == 1
+    assert matrix(8) == 1
+    assert distinct(5000) > 1000
+}
+
+test "the first 300 ms of frames are left out" { assert gaps([0.0, 290.0, 310.0, 320.0, 336.0]) == [10.0, 16.0] }
+
+test "a still picture has no jump" {
+    let times: Vec<f64> = []
+    for i in 0..270 { times.push(i.to_f64() * 16.7) }
+    assert biggest_jump(times, 393.0) < 1.0
+}
+
+fn send(mut t: native.Test<State, Msg>, path: str, name: str, body: str) { if t.has(path) { t.view_event(path, name, body) } }
+
+/// What the phone's own views would tell.
+fn happen(mut t: native.Test<State, Msg>, id: str) {
+    match id {
+        "ui.map" => send(mut t, "all/body/map", "onCameraMove", "{}")
+        "ui.web" => send(mut t, "all/body/web", "onLoadingFinish", "{}")
+        "ui.video" => send(mut t, "all/body/video", "onFirstFrameRender", "{}")
+        "ui.keyboard" => {
+            if t.app.state.lab.need != "keyboard" { return }
+            let w = native.Wire { words: [native.EV_ENV] }
+            native.Env { keyboard: 336.0 }.write(mut w)
+            t.feed(w)
+        }
+        "gpu.shader" => send(mut t, "all/body/shader", "onMessage", "{\"data\":\"[100,310,320,330]\"}")
+        "gpu.zoom" => send(mut t, "all/body/moved/big", "onDisplay", "{}")
+        "image.grid" | "image.cache" => { for i in 0..100 { send(mut t, "all/body/$i", "onDisplay", "{}") } }
+        "image.formats" => { if t.app.state.lab.words.len() == 0 { for name in NAMES { send(mut t, "all/body/$name", "onDisplay", "{}") } } }
+        "image.decode" => send(mut t, "all/body/big", "onDisplay", "{}")
+        "image.shrink" => send(mut t, "all/body/rings", "onDisplay", "{}")
+        "image.bands" => send(mut t, "all/body/ramp", "onDisplay", "{}")
+        "image.color" => send(mut t, "all/body/p3", "onDisplay", "{}")
+        "image.fade" => {
+            send(mut t, "all/body/small", "onDisplay", "{}")
+            send(mut t, "all/body/over/sharp", "onDisplay", "{}")
+        }
+        "camera.start" | "camera.over" | "camera.effect" => send(mut t, "all/body/camera", "onCameraReady", "{}")
+        "camera.photo" => {
+            send(mut t, "all/body/camera", "onCameraReady", "{}")
+            if t.app.state.lab.need == "size" && t.app.state.lab.lap == "photo_ms" { send(mut t, "all/body/camera", "onPictureSaved", "{\"id\":1,\"data\":{\"uri\":\"file:///photo.jpg\",\"width\":4032,\"height\":3024}}") }
+        }
+        _ => {}
+    }
+}
+
+/// Plays one test to its end on a phone that answers everything.
+fn play(id: str) -> Result {
+    let t = planned("\"$id\"")
+    let turns: u64 = 0
+    while t.app.state.auto && turns < 4000 {
+        turns += 1
+        let call: Option<(u32, str, str, str)> = .None
+        for c in t.screen.calls {
+            if c.token != 0 && call is .None { call = .Some((c.token, c.module.clone(), c.method.clone(), c.args.clone())) }
+        }
+        if call is .Some(c) {
+            t.reply(c.1, 200, answer(t.app.state, c.1, c.2, c.3))
+            continue
+        }
+        happen(mut t, id)
+        t.wait(120.0)
+        t.frame()
+    }
+    for r in t.app.state.results { assert r.status != "fail" || r.id == id }
+    t.app.state.results[0].clone()
+}
+
+/// Every test of these groups has to end by itself, and not with a failure.
+fn all_play(groups: Vec<str>) {
+    let bad: Vec<str> = []
+    for one in TESTS {
+        if one.kind is .Hand || !groups.contains(one.group) { continue }
+        let r = play(one.id)
+        let fine = if one.id == "share.zoom" { r.status == "unsupported" } else { r.status == "look" || r.status == "pass" }
+        if !fine { bad.push("${r.id}: ${r.status} ${r.reason}") }
+    }
+    if bad.len() > 0 { let _ = dbg(std.text.join(bad, "; ")) }
+    assert bad.len() == 0
+}
+
+test "every page of controls plays on a phone" { all_play(["ui"]) }
+
+test "every glass page plays on a phone" { all_play(["glass"]) }
+
+test "every page that moves plays on a phone" { all_play(["share", "motion", "gpu"]) }
+
+test "pictures and camera play on a phone" { all_play(["image", "camera"]) }
+
+test "the short network, storage and system tests play on a phone" {
+    for id in ["store.secret", "store.sql", "store.keep", "system.clip", "system.info", "net.many"] {
+        let r = play(id)
+        if r.status != "pass" { let _ = dbg("$id: ${r.status} ${r.reason}") }
+        assert r.status == "pass"
+    }
+}
+
+/// Opens one test on a phone by hand.
+fn by_hand(group: str, id: str) -> native.Test<State, Msg> {
+    let t = phone(false)
+    t.tap("all/home/groups/$group")
+    t.tap("all/tests/list/$id")
+    later(mut t, 100.0)
+    t
+}
+
+test "leaving and coming back are counted" {
+    let t = by_hand("system", "system.away")
+    t.leave()
+    t.come_back()
+    assert t.text("all/body/room/left") == "Left: 1"
+    assert t.text("all/body/room/back") == "Came back: 1"
+    assert t.app.state.results[0].status == "look"
+}
+
+test "a thrown card saves its lag and its frames, and comes back" {
+    let t = by_hand("motion", "motion.gesture")
+    t.press("all/body/card")
+    t.move_by("all/body/card", 60.0, -40.0, 80.0)
+    assert t.app.state.lab.x != 0.0
+    t.reply("lab", 200, "")
+    t.release("all/body/card")
+    later(mut t, 1300.0)
+    t.reply("frames", 200, r#"{"js":[310,320,330],"ui":[310,320,330],"fresh":[310,330],"blanks":0}"#)
+    later(mut t, 100.0)
+    let r = t.app.state.results[0].clone()
+    assert r.status == "pass"
+    assert r.frames.len() == 1
+    assert r.metrics.len() == 1 && r.metrics[0].name == "lag_ms"
+}
+
+test "a scanned code is shown" {
+    let t = by_hand("camera", "camera.scan")
+    t.tap("all/body/room/open")
+    t.reply("ExpoCamera", 200, r#"{"granted":true}"#)
+    t.view_event("all/body/camera", "onBarcodeScanned", r#"{"data":"hello"}"#)
+    assert t.text("all/body/said/code") == "hello"
+    assert t.app.state.results[0].status == "pass"
+}
+
+test "opened again, and the last run is gone: that is a failure" {
+    let t = phone(true)
+    t.reply("http", 200, "{\"auto\":true,\"only\":[\"store.keep\"],\"skip\":[],\"relaunch\":true}")
+    assert t.app.state.relaunch
+    t.wait(400.0)
+    t.reply("storage", 200, "")
+    later(mut t, 1000.0)
+    assert t.app.state.results[0].status == "fail"
+}
+
+test "glass that fades is done a second time with SwiftUI" {
+    let t = planned("\"glass.fade-out\"")
+    let phases: Vec<str> = []
+    let turns: u64 = 0
+    while t.app.state.auto && turns < 400 {
+        turns += 1
+        let shot = t.called("http", "fetch")
+        if t.app.state.lab.shot.len() > 0 && shot.contains("/shot") {
+            phases.push("${t.app.state.lab.shot}${if shot.contains("@swiftui") { "@" } else { "" }}")
+        }
+        if t.app.state.lab.shot.len() > 0 || t.app.state.lab.mark.len() > 0 { t.reply("http", 200, "{}") }
+        t.wait(120.0)
+        t.frame()
+    }
+    assert phases == ["before", "gone", "after", "before@", "gone@", "after@"]
+    assert t.app.state.results.len() == 2
+    assert t.app.state.results[1].id == "glass.fade-out@swiftui"
+}
+
+test "without liquid glass the glass pages say so" {
+    let t = native.Test.open(State {}, draw, on)
+    later(mut t, 1.0)
+    t.reply("lab", 200, r#"{"id":"ab12","os":"18.2","device":"iPhone","glass":false,"beats":true}"#)
+    t.reply("storage", 200, "")
+    later(mut t, 1600.0)
+    t.tap("all/home/groups/glass")
+    t.tap("all/tests/list/glass.move")
+    later(mut t, 50.0)
+    assert t.app.state.results[0].status == "unsupported"
+}
+
+test "every page opens by hand, on a phone" {
+    for one in TESTS {
+        let t = phone(true)
+        t.reply("http", 200, "{\"auto\":false}")
+        t.tap("all/home/groups/${one.group}")
+        t.tap("all/tests/list/${one.id}")
+        later(mut t, 700.0)
+        assert t.app.state.page == one.id
+        assert t.has("all/body")
+        assert t.app.state.lab.out.status != "fail"
+    }
+}

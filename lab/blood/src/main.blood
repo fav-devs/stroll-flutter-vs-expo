@@ -1,0 +1,304 @@
+/// The app: the list of tests, a page for each, and everything that can happen.
+namespace app
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    v.on_open(.Nothing)
+    meet(s, mut v)
+    if s.lab.playing { let _ = v.spring_from("clock ${s.lab.turn}", 0.0, 1.0, native.Motion { stiffness: 0.0, damping: 0.0 }) }
+    let l = look(v.env.dark)
+    v.col("all", native.Style { flex: 1.0, background: l.paper }) { v =>
+        if s.page.len() == 0 { home(mut v, s, l) } else if find(s.page) < TESTS.len() { page(mut v, s, l) } else { group(mut v, s, l) }
+    }
+}
+
+/// The room there is, and the collector.
+priv fn meet(s: State, mut v: native.View<Msg>) {
+    let e = v.env
+    let room = Room { w: e.width, h: e.height, dpr: e.scale, top: e.top, bottom: e.bottom, type_scale: e.font_scale, calm: e.reduce_motion, os: e.os.to_i64(), ios: e.platform is .Ios, web: e.platform is .Web }
+    if !s.seen || room != s.room { v.after("room ${e.width} ${e.height} ${e.top} ${e.bottom} ${e.font_scale} ${e.reduce_motion}", 0.0, .Room(room)) }
+    match s.stage {
+        "boot" => v.call("boot", "lab", "boot", "[]") { move r => .Boot(r.body.clone()) }
+        "address" => v.call("address", "storage", "get", "[\"address\"]") { move r => .Address { ok: r.ok, body: r.body.clone() } }
+        "hello" => {
+            v.fetch("hello ${s.server}", native.Request { url: "${s.server}/hello", method: "POST", body: "{\"app\":\"blood\",\"run\":\"${s.run}\"}", headers: [("content-type", "application/json")] }) { move r => .Hello(r.ok) }
+            v.after("no hello ${s.server}", 1500.0, .Hello(false))
+        }
+        "plan" => {
+            v.fetch("plan", native.Request { url: "${s.server}/plan?app=blood" }) { move r => .Plan(if r.ok { r.body.clone() } else { "" }) }
+            v.after("no plan", 1500.0, .Plan(""))
+        }
+        _ => {}
+    }
+    let lab = s.lab
+    if lab.job.len() > 0 { v.call("job ${lab.jobs}", "lab", "job", "[${native.quoted(lab.lap)}]") { move r => got(lab.job, r) } }
+    if lab.wait >= 0 {
+        v.after("wait ${lab.turn}", lab.wait.to_f32(), .Next(lab.turn))
+        if lab.collect { v.call("frames ${lab.turn}", "frames", "stop", "[]") { move r => .Frames { turn: lab.turn, body: r.body.clone() } } }
+        if lab.sum { v.call("laps ${lab.turn}", "lab", "laps", "[]") { move r => .Sum(r.body.clone()) } }
+        if lab.shot.len() > 0 {
+            let at = shown(s)
+            let body = "{\"app\":\"blood\",\"run\":\"${s.run}\",\"test\":\"${s.page}\",\"phase\":\"${lab.shot}${if lab.second { "@swiftui" } else { "" }}\",\"rect\":[${at.0},${at.1},${at.2},${at.3}],\"dpr\":${s.room.dpr}}"
+            v.fetch("shot ${lab.turn}", native.Request { url: "${s.server}/shot", method: "POST", body, headers: [("content-type", "application/json")] }) { move _ => .Next(lab.turn) }
+        }
+        if lab.mark.len() > 0 {
+            v.fetch("mark ${lab.turn}", native.Request { url: "${s.server}/mark", method: "POST", body: "{\"app\":\"blood\",\"run\":\"${s.run}\",\"test\":\"${lab.out.id}\",\"what\":\"${lab.mark}\"}", headers: [("content-type", "application/json")] }) { move _ => .Next(lab.turn) }
+        }
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Nothing => {}
+        .Room(room) => {
+            s.room = room
+            s.seen = true
+        }
+        .Boot(body) => {
+            s.boot = std.json.decode<Boot>(body) catch { bad => Boot { os: "unknown: ${bad.format()}" } }
+            let c = native.Clock.at(cmds.time(), 0)
+            let day = "${c.year}${two(c.month)}${two(c.day)}"
+            s.run = "blood-$day-${two(c.hour)}${two(c.minute)}${two(c.second)}-${s.boot.id}"
+            s.started = "${c.year}-${two(c.month)}-${two(c.day)}T${two(c.hour)}:${two(c.minute)}:${two(c.second)}Z"
+            s.saved = s.boot.runs
+            s.stage = "address"
+        }
+        .Address { ok, body } => {
+            s.server = if ok && body.len() > 0 { body } else if s.room.web { s.boot.server.clone() } else { "http://127.0.0.1:8790" }
+            s.stage = if s.server.len() > 0 { "hello" } else { "ready" }
+        }
+        .Hello(ok) => {
+            if s.stage != "hello" { return }
+            s.alive = ok
+            s.stage = if ok && !s.asked { "plan" } else { "ready" }
+        }
+        .Plan(body) => {
+            if s.stage != "plan" { return }
+            s.asked = true
+            s.stage = "ready"
+            let plan = std.json.decode<Plan>(body) catch { _ => Plan {} }
+            s.relaunch = plan.relaunch
+            if plan.auto { s.run_these(chosen(plan), mut cmds) }
+        }
+        .Type(text) => { s.server = text }
+        .Connect => {
+            while s.server.ends_with("/") { s.server = s.server[0..s.server.len() - 1].clone() }
+            cmds.save("address", s.server)
+            cmds.blur()
+            s.alive = false
+            s.stage = if s.server.len() > 0 { "hello" } else { "ready" }
+        }
+        .Open(name) => {
+            s.note = ""
+            if find(name) < TESTS.len() { s.open(name, mut cmds) } else { s.page = name }
+        }
+        .Back => {
+            s.auto = false
+            if s.dark != "auto" { s.theme("auto", mut cmds) }
+            s.page = s.lab.group.clone()
+            s.lab = Lab { turn: s.lab.turn + 1 }
+        }
+        .Again => {
+            let id = s.page.clone()
+            s.open(id, mut cmds)
+        }
+        .RunAll => s.run_these(chosen(Plan {}), mut cmds)
+        .RunGroup(name) => s.run_these(chosen(Plan { only: [name] }), mut cmds)
+        .Pick => { s.picking = !s.picking }
+        .Share => { s.note = "share" }
+        .Saved { ok, body } => { s.note = if ok { "" } else { "Could not share: $body" } }
+        .Next(turn) => { if turn == 0 { s.on_with_it(mut cmds) } else { s.next(turn, mut cmds) } }
+        .Frames { turn, body } => s.frames(turn, body, mut cmds)
+        .Sum(body) => s.sum(body, mut cmds)
+        .Got { name, ok, status, body } => s.got(name, ok, status, body, mut cmds)
+        .Drag(d) => dragged(mut s, d, mut cmds)
+    }
+}
+
+// ───────── pages
+
+pub fn State.result(s: State, id: str) -> str {
+    for r in s.results {
+        if r.id == id { return r.status.clone() }
+    }
+    ""
+}
+
+priv fn badge(mut v: native.View<Msg>, l: Look, status: str) {
+    let (word, color) = match status {
+        "pass" => ("Passed", native.rgb(if v.env.dark { 0x4ADE80 } else { 0x137A3E }))
+        "fail" => ("Failed", native.rgb(if v.env.dark { 0xFF8080 } else { 0xC0202B }))
+        "look" => ("Looked at", l.accent)
+        "unsupported" => ("Not possible", native.rgb(if v.env.dark { 0xFBBF4A } else { 0x8A5200 }))
+        "skip" => ("Skipped", l.soft)
+        _ => ("Not run", l.soft)
+    }
+    v.col("badge", native.Style { padding_x: 9.0, padding_y: 3.0, radius: 11.0, background: color.fade(0.14) }) { v => v.lines("word", word, 1, native.Style { font_size: 13.0, weight: .Medium, color }) }
+}
+
+priv fn row(mut v: native.View<Msg>, l: Look, key: str, title: str, move msg: Msg, first: bool, body: |mut native.View<Msg>| -> ()) {
+    if !first { v.space("line $key", native.Style { height: 1.0, margin_left: 16.0, background: l.line }) }
+    v.row(key, native.Style { min_height: 52.0, padding_x: 16.0, padding_y: 8.0, gap: 10.0, press_background: l.line }) { v =>
+        v.on_press(msg.clone())
+        v.label(title)
+        v.text("title", title, native.Style { flex: 1.0, font_size: 17.0, color: l.ink })
+        body(mut v)
+    }
+}
+
+priv fn home(mut v: native.View<Msg>, s: State, l: Look) {
+    v.scroll("home", native.Style { padding_x: 16.0, padding_top: v.env.top + 16.0, padding_bottom: v.env.bottom + 24.0, gap: 14.0 }) { v =>
+        v.col("title", native.Style {}) { v =>
+            v.text("words", "Lab Blood", native.Style { font_size: 34.0, weight: .Bold, color: l.ink })
+            v.role(.Header)
+        }
+        words(mut v, "about", "Blood Native 0.2.1. ${TESTS.len()} tests, ${s.results.len()} done now, ${s.saved} saved ${if s.saved == 1 { "run" } else { "runs" }}.", 15.0, l.soft)
+        push(mut v, "all", "Run all", .RunAll, false)
+        v.row("two", native.Style { gap: 10.0 }) { v =>
+            v.col("a", native.Style { flex: 1.0 }) { v => push(mut v, "group", if s.picking { "Which one?" } else { "Run a group" }, .Pick, true) }
+            v.col("b", native.Style { flex: 1.0 }) { v => push(mut v, "share", "Share data", .Share, true) }
+        }
+        if s.note == "share" {
+            v.call("share", "disk", "share", "[${native.quoted(s.run)}]") { move r => .Saved { ok: r.ok, body: r.body.clone() } }
+        } else if s.note.len() > 0 { words(mut v, "note", s.note, 15.0, l.soft) }
+        v.col("server", native.Style { background: l.card, radius: 14.0, padding: 16.0, gap: 8.0 }) { v =>
+            words(mut v, "name", if s.stage == "hello" || s.stage == "plan" { "Collector: asking…" } else if s.alive { "Collector: connected" } else { "Collector: not there" }, 15.0, l.soft)
+            v.row("line", native.Style { gap: 10.0 }) { v =>
+                v.field("address", s.server, native.Field { placeholder: "http://192.168.1.10:8790", keyboard: .Url, return_key: .Done, capitalize: .None, autocorrect: false, tint: ACCENT }, native.Style { flex: 1.0, height: 44.0, padding_x: 12.0, radius: 10.0, background: l.paper, font_size: 16.0, color: l.ink }) { move t => .Type(move t) }
+                v.on_submit(.Connect)
+                push(mut v, "go", "Use", .Connect, true)
+            }
+        }
+        v.col("groups", native.Style { background: l.card, radius: 14.0, overflow: .Hidden }) { v =>
+            for i in 0..GROUPS.len() {
+                let (id, title) = GROUPS[i]
+                let all: u64 = 0
+                let ran: u64 = 0
+                for each in TESTS {
+                    if each.group != id { continue }
+                    all += 1
+                    if s.result(each.id).len() > 0 { ran += 1 }
+                }
+                row(mut v, l, id, title, if s.picking { .RunGroup(id.clone()) } else { .Open(id.clone()) }, i == 0) { v => words(mut v, "count", "$ran of $all", 15.0, l.soft) }
+            }
+        }
+    }
+}
+
+/// The plain header: a back button and a title.
+priv fn header(mut v: native.View<Msg>, l: Look, title: str, move msg: Msg) {
+    v.row("header", native.Style { height: v.env.top + HEAD, padding_top: v.env.top, padding_x: 6.0, background: l.card }) { v =>
+        v.col("back", mid(native.Style { width: 48.0, height: 44.0, press_opacity: 0.4 })) { v =>
+            v.on_press(msg.clone())
+            v.label("Back")
+            v.svg("arrow", native.Svg { width: 24.0, height: 24.0 }, native.Style {}) { v => v.path("line", "M15 4 L7 12 L15 20", native.Shape { fill: .None, stroke: .Solid(l.accent), stroke_width: 2.6, stroke_cap: .Round, stroke_join: .Round }) }
+        }
+        v.lines("title", title, 1, native.Style { flex: 1.0, font_size: 17.0, weight: .Semibold, text_align: .Center, color: l.ink })
+        v.role(.Header)
+        v.space("right", native.Style { width: 48.0 })
+    }
+}
+
+priv fn group(mut v: native.View<Msg>, s: State, l: Look) {
+    let title = s.page.clone()
+    for (id, name) in GROUPS {
+        if id == s.page { title = name.clone() }
+    }
+    header(mut v, l, title, .Open(""))
+    v.scroll("tests", native.Style { padding: 16.0, padding_bottom: v.env.bottom + 24.0, gap: 14.0 }) { v =>
+        push(mut v, "run", "Run this group", .RunGroup(s.page.clone()), false)
+        v.col("list", native.Style { background: l.card, radius: 14.0, overflow: .Hidden }) { v =>
+            let first = true
+            for each in TESTS {
+                if each.group != s.page { continue }
+                row(mut v, l, each.id, each.title, .Open(each.id.clone()), first) { v => badge(mut v, l, s.result(each.id)) }
+                first = false
+            }
+        }
+    }
+}
+
+pub const HEAD: f32 = 52.0
+pub const FOOT: f32 = 104.0
+
+/// Tests that need the whole screen, because they show a bar of the system themselves.
+pub fn whole(id: str) -> bool { id == "ui.nav" || id == "ui.tabs" || id == "ui.search" || id == "share.push" }
+
+/// Where the test is, in points: x, y, width, height.
+pub fn State.body(s: State) -> (f32, f32, f32, f32) {
+    let r = s.room
+    if whole(s.page) && !s.lab.done { return (0.0, 0.0, r.w, r.h) }
+    (0.0, r.top + HEAD, r.w, std.f32.max(r.h - r.top - HEAD - FOOT - r.bottom, 100.0))
+}
+
+/// The part worth a picture.
+priv fn shown(s: State) -> (f32, f32, f32, f32) {
+    let b = s.body()
+    if s.lab.group == "glass" { return (b.0 + (b.2 - 360.0) / 2.0, b.1 + (b.3 - 420.0) / 2.0, 360.0, 420.0) }
+    if s.lab.group == "ui" { return (0.0, 0.0, s.room.w, s.room.h) }
+    b
+}
+
+priv fn page(mut v: native.View<Msg>, s: State, l: Look) {
+    let i = find(s.page)
+    let each = TESTS[i]
+    let b = s.body()
+    let full = whole(s.page) && !s.lab.done
+    if !full { header(mut v, l, each.title, .Back) }
+    v.col("body", native.Style { overflow: .Hidden, background: l.paper, ..area(b.0, b.1, b.2, b.3) }) { v =>
+        let m = s.moment(v.time())
+        if s.lab.out.status != "unsupported" && s.lab.out.status != "skip" { show(mut v, s, each.id, m, b.2, b.3) } else {
+            v.col("why", mid(native.Style { flex: 1.0, padding: 28.0, gap: 10.0 })) { v =>
+                badge(mut v, l, s.lab.out.status)
+                v.text("words", s.lab.out.reason, native.Style { font_size: 17.0, line_height: 24.0, text_align: .Center, color: l.ink })
+            }
+        }
+    }
+    if full { return }
+    v.col("foot", native.Style { position: .Absolute, left: 0.0, right: 0.0, bottom: 0.0, height: FOOT + v.env.bottom, padding_x: 16.0, padding_top: 10.0, gap: 4.0, background: l.card }) { v =>
+        if !s.lab.done && s.lab.out.status.len() == 0 {
+            v.lines("does", each.does, 4, native.Style { font_size: 14.0, line_height: 19.0, color: l.soft })
+            return
+        }
+        v.row("top", native.Style { gap: 10.0, height: 34.0 }) { v =>
+            badge(mut v, l, s.lab.out.status)
+            v.lines("how", "${s.lab.out.how}, ${(s.lab.out.ms / 100.0).to_i64().to_f64() / 10.0} s", 1, native.Style { flex: 1.0, font_size: 14.0, color: l.soft })
+            v.col("again", mid(native.Style { height: 34.0, padding_x: 14.0, radius: 17.0, background: l.accent.fade(0.14), press_opacity: 0.5 })) { v =>
+                v.on_press(.Again)
+                v.label("Again")
+                v.lines("label", "Again", 1, native.Style { font_size: 15.0, weight: .Semibold, color: l.accent })
+            }
+        }
+        v.lines("numbers", numbers(s.lab.out), 3, native.Style { font_size: 13.0, line_height: 18.0, color: l.ink })
+    }
+}
+
+priv fn middle(values: Vec<f64>) -> f64 {
+    if values.len() == 0 { return 0.0 }
+    let all = values.clone()
+    all.sort()
+    all[all.len() / 2]
+}
+
+priv fn short(x: f64) -> str { "${(x * 100.0 + 0.5).to_i64().to_f64() / 100.0}" }
+
+priv fn numbers(r: Result) -> str {
+    let out = std.bytes.Bytes.new()
+    if r.reason.len() > 0 { out.push_str(r.reason) }
+    for m in r.metrics {
+        if out.len() > 0 { out.push_str(" · ") }
+        out.push_str("${m.name} ${short(m.value)}")
+    }
+    for each in r.samples {
+        if out.len() > 0 { out.push_str(" · ") }
+        out.push_str("${each.name} ${short(middle(each.values))} (${each.values.len()})")
+    }
+    for each in r.frames {
+        if out.len() > 0 { out.push_str(" · ") }
+        out.push_str("${each.name}: ${short(middle(each.values))} ms a frame")
+    }
+    if r.notes.len() > 0 {
+        if out.len() > 0 { out.push_str(" · ") }
+        out.push_str(r.notes)
+    }
+    out.into_str_lossy()
+}

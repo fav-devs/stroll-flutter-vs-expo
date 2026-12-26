@@ -1,0 +1,69 @@
+/// Springs and curves as formulas of time. `draw` may only read, so nothing here
+/// ticks, and a moment can be shown again exactly for a picture.
+namespace app
+
+pub const PI: f32 = 3.1415927
+pub const TAU: f32 = 6.2831855
+
+@derive(Copy, Eq, std.Json)
+pub struct Num {
+    from: f32 = 0.0
+    to: f32 = 0.0
+    speed: f32 = 0.0
+    start: f32 = 0.0
+    k: f32 = 170.0
+    c: f32 = 22.0
+}
+
+pub fn num(x: f32) -> Num { Num { from: x, to: x } }
+
+/// Position and speed at `t` milliseconds, in units and units per second.
+pub fn Num.now(n: Num, t: f32) -> (f32, f32) {
+    if t <= n.start { return (n.from, n.speed) }
+    let s = (t - n.start) / 1000.0
+    let a = n.c * 0.5
+    if s * a > 9.0 || (n.from == n.to && n.speed == 0.0) { return (n.to, 0.0) }
+    let w = std.f32.sqrt(std.f32.max(n.k - a * a, 0.01))
+    let x = n.from - n.to
+    let q = (n.speed + a * x) / w
+    let e = std.f32.exp(0.0 - a * s)
+    let sin = std.f32.sin(w * s)
+    let cos = std.f32.cos(w * s)
+    (n.to + e * (x * cos + q * sin), e * ((q * w - a * x) * cos - (x * w + a * q) * sin))
+}
+
+pub fn Num.at(n: Num, t: f32) -> f32 { n.now(t).0 }
+
+/// Springs to a target, keeping the place and speed it has at `t`.
+pub fn Num.go(mut n: Num, t: f32, to: f32, k: f32, c: f32) {
+    let (x, v) = n.now(t)
+    n = Num { from: x, to, speed: v, start: t, k, c }
+}
+
+pub fn lerp(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+pub fn c01(x: f32) -> f32 { if x <= 0.0 { 0.0 } else if x >= 1.0 { 1.0 } else { x } }
+
+pub fn abs(x: f32) -> f32 { if x < 0.0 { 0.0 - x } else { x } }
+
+/// How far a stretch of `ms` that began at `from` has run, 0 to 1.
+pub fn part(m: f32, from: f32, ms: f32) -> f32 { c01((m - from) / ms) }
+
+pub fn ease(t: f32) -> f32 { 0.5 - std.f32.cos(PI * t) * 0.5 }
+
+pub fn sin(x: f32) -> f32 { std.f32.sin(x) }
+
+pub fn cos(x: f32) -> f32 { std.f32.cos(x) }
+
+pub fn frac(x: f32) -> f32 { x - std.f32.floor(x) }
+
+/// The generator all four apps share.
+@derive(Copy)
+pub struct Dice { seed: u64 = 1 }
+
+pub fn Dice.next(mut d: Dice) -> u64 {
+    d.seed = d.seed * 48271 % 2147483647
+    d.seed
+}
+
+pub fn Dice.unit(mut d: Dice) -> f32 { (d.next().to_f64() / 2147483647.0).to_f32() }

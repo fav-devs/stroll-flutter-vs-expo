@@ -1,0 +1,413 @@
+/// Animation. Every page is a function of the moment `m`, so it can be stopped for a picture.
+namespace app
+
+const STEPS: [i64; 4] = [100, 400, 1000, 2500]
+
+pub fn motion_script(mut s: State, id: str) -> Vec<Step> {
+    match id {
+        "motion.views" => s.how("drawn", "One real view per square, placed with move_x and move_y. Blood works out every place on the code thread")
+        "motion.canvas" => s.how("library", "Eight react-native-svg paths, one per color. Blood builds their text every frame")
+        "motion.springs" => s.how("drawn", "Springs as formulas in Blood, real views")
+        "motion.list" => s.how("system", "Blood Native's list in a real scroll view. ${if s.room.web { "Scrolled by the page's own script, because Blood Native scrolls by code only with the browser's timing" } else { "Its contentOffset prop is set every frame, because Blood Native's own scroll_to can't be timed" }}")
+        "motion.layout" => s.how("system", "Blood Native's cmds.animate: layout animation on the main thread")
+        "motion.merge" => s.how("library", "Marching squares in Blood on a 9-point grid, drawn as one react-native-svg path")
+        "motion.combine" => s.how("drawn", "Springs in Blood, one view")
+        "motion.path" => s.how("library", "200 points worked out in Blood, one react-native-svg path")
+        "motion.busy" => s.how("drawn", "Blood draws on the same thread your code runs on, so 30 ms of work is 30 ms without a new drawing. The small spinner is the system's and goes on${if has_clock() { "" } else { ". The 30 ms are spent in the page's script: Blood's clock says 0 in a browser" }}")
+        "motion.text" => s.how("drawn", "200 text views")
+        "motion.gesture" => {
+            s.how("drawn", "Blood Native's on_drag. lag_ms runs from the moment Blood hears of the touch to the second animation frame after it; the time before that is not visible to Blood")
+            return []
+        }
+        _ => {}
+    }
+    let far: i64 = match id {
+        "motion.path" | "motion.text" => 3000
+        _ => 4000
+    }
+    if id == "motion.views" || id == "motion.canvas" {
+        let out: Vec<Step> = []
+        for n in STEPS {
+            out.push(.Phase(n))
+            out.push(.Wait(250))
+            out.push(.Play { ms: 2000, key: "$n", system: false })
+            if n == 1000 {
+                out.push(.Hold(1500))
+                out.push(.Shot("1000"))
+            }
+        }
+        return out
+    }
+    if id == "motion.layout" { return [.Do(0), .Wait(300), .Play { ms: 3600, key: "all", system: true }, .Wait(200), .Do(1), .Wait(170), .Shot("middle")] }
+    if id == "motion.busy" { return [.Wait(200), .Play { ms: far, key: "all", system: false }] }
+    if id == "motion.list" { return [.Wait(600), .Do(0), .Play { ms: far, key: "all", system: false }, .Hold(2000), .Wait(300), .Shot("middle")] }
+    [.Wait(200), .Play { ms: far, key: "all", system: false }, .Hold(if id == "motion.path" { 700 } else { far / 2 - 130 }), .Shot("middle")]
+}
+
+pub fn motion_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    if id == "motion.list" && s.room.web { cmds.call("page", "scroll", "[20000,4000]") }
+    if id != "motion.layout" { return }
+    if n == 0 {
+        s.lab.list = []
+        for i in 0..30 { s.lab.list.push(i.to_i64()) }
+        return
+    }
+    let dice = Dice { seed: 7 + s.lab.k.to_u64() }
+    s.lab.k += 1
+    for i in 1..s.lab.list.len() {
+        let at = s.lab.list.len() - i
+        let other = dice.next() % (at + 1)
+        s.lab.list.swap(at, other)
+    }
+    if s.lab.k <= 4 { let _ = s.lab.list.pop() catch { _ => 0 } }
+    cmds.animate()
+}
+
+pub fn motion_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    match name {
+        "shuffle" => { if s.lab.k < 4 { motion_do(mut s, id, 1, mut cmds) } }
+        "burn" => burn(30.0, mut cmds)
+        "blank" => {
+            let counts = std.json.decode<Vec<f64>>(body) catch { _ => [] }
+            if counts.len() == 2 && counts[1] > 0.0 && s.lab.playing { s.lab.out.metrics = [Metric { name: "blank", value: 100.0 * counts[0] / counts[1] }] }
+        }
+        "painted" => {
+            s.lapped(mut cmds)
+        }
+        _ => {}
+    }
+}
+
+/// Real work for this many milliseconds.
+pub fn burn(ms: f64, mut cmds: native.Cmds<Msg>) {
+    if !has_clock() {
+        cmds.call("lab", "burn", "[$ms]")
+        return
+    }
+    let from = std.perf.now_ns()
+    let x: u64 = 1
+    while since(from) < ms {
+        for _ in 0..200 { x = x * 48271 % 2147483647 }
+    }
+    let _ = x
+}
+
+pub fn motion_dragged(mut s: State, d: native.Drag, mut cmds: native.Cmds<Msg>) {
+    if s.lab.out.id != "motion.gesture" { return }
+    if d.phase is .Start {
+        cmds.call("frames", "start", "[]")
+        s.lab.done = false
+        s.lab.out.samples = []
+        s.lab.out.frames = []
+        s.lab.out.frames_js = []
+        s.lab.out.status = ""
+        s.lab.playing = true
+        s.lab.key = "all"
+        s.lab.hold = -1
+        s.lab.from = cmds.time()
+        s.lab.len = 600_000
+        s.lab.pc = 0
+        s.lab.steps = []
+    }
+    s.lab.held = d.held()
+    if d.held() {
+        s.lab.x = d.x
+        s.lab.y = d.y
+        if s.lab.lap.len() == 0 {
+            s.lap("lag_ms", mut cmds)
+            s.lab.n += 1
+        }
+        return
+    }
+    s.lab.list = [d.speed_x.to_i64(), d.speed_y.to_i64(), cmds.time() - s.lab.from]
+    s.lab.turn += 1
+    s.lab.wait = 1200
+}
+
+pub fn motion_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    let blank = false
+    match id {
+        "motion.views" => squares(mut v, s.lab.phase.to_u64(), m, w, h)
+        "motion.canvas" => squares_path(mut v, s.lab.phase.to_u64(), m, w, h)
+        "motion.springs" => springs(mut v, m, w, h)
+        "motion.list" => { blank = rows(mut v, s, l, m, h) }
+        "motion.layout" => cards(mut v, s, w, h)
+        "motion.merge" => blobs(mut v, l, m, w, h)
+        "motion.combine" => combine(mut v, m, w, h)
+        "motion.path" => star(mut v, m, w, h)
+        "motion.busy" => {
+            spinner(mut v, m, w, h)
+            v.col("system", native.Style { position: .Absolute, left: w / 2.0 - 10.0, top: h / 2.0 + 110.0 }) { v => v.spinner("spinner", l.ink) }
+            if s.lab.playing { v.every("burn", 100.0, event("burn", "")) }
+        }
+        "motion.text" => counters(mut v, l, m, w, h)
+        "motion.gesture" => gesture(mut v, s, l, m, w, h)
+        _ => {}
+    }
+    beat(mut v, s, m, blank)
+}
+
+/// The square everybody turns to see whether something blocks the screen.
+pub fn spinner(mut v: native.View<Msg>, m: f32, w: f32, h: f32) { v.space("spin", native.Style { radius: 18.0, background: ACCENT, rotate: m * 0.18, ..area(w / 2.0 - 60.0, h / 2.0 - 60.0, 120.0, 120.0) }) }
+
+/// The place of square `i` on its own circle.
+priv fn orbit(mut d: Dice, m: f32, w: f32, h: f32) -> (f32, f32) {
+    let cx = 40.0 + d.unit() * (w - 92.0)
+    let cy = 40.0 + d.unit() * (h - 92.0)
+    let r = 10.0 + d.unit() * 28.0
+    let a = d.unit() * TAU + m / 1000.0 * (1.5 + d.unit() * 3.0)
+    (cx + r * cos(a), cy + r * sin(a))
+}
+
+priv fn squares(mut v: native.View<Msg>, count: u64, m: f32, w: f32, h: f32) {
+    let d = Dice {}
+    for i in 0..count {
+        let (x, y) = orbit(mut d, m, w, h)
+        v.space("$i", native.Style { radius: 3.0, background: hue(i), move_x: x, move_y: y, ..area(0.0, 0.0, 12.0, 12.0) })
+    }
+}
+
+priv fn squares_path(mut v: native.View<Msg>, count: u64, m: f32, w: f32, h: f32) {
+    let d = Dice {}
+    let paths: Vec<std.bytes.Bytes> = []
+    for _ in 0..8 { paths.push(std.bytes.Bytes.new()) }
+    for i in 0..count {
+        let (x, y) = orbit(mut d, m, w, h)
+        let k = i % 8
+        paths[k].push_byte('M')
+        ink_number(mut paths[k], x + 3.0)
+        paths[k].push_byte(' ')
+        ink_number(mut paths[k], y)
+        paths[k].push_str("h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z")
+    }
+    v.svg("canvas", native.Svg { width: w, height: h }, area(0.0, 0.0, w, h)) { v =>
+        for k in 0..8 { v.path("$k", paths[k].clone().into_str_lossy(), native.Shape { fill: .Solid(hue(k)) }) }
+    }
+}
+
+priv fn springs(mut v: native.View<Msg>, m: f32, w: f32, h: f32) {
+    let jumps = (m / 400.0).to_u64()
+    let goals: Vec<(f32, f32)> = []
+    let d = Dice {}
+    for _ in 0..jumps + 1 { goals.push((60.0 + d.unit() * (w - 120.0), 60.0 + d.unit() * (h - 120.0))) }
+    for i in 0..60 {
+        let k = 60.0 + i.to_f32() * 5.0
+        let c = 7.0 + i.to_f32() * 0.25
+        let a = i.to_f32() * 2.4
+        let r = 5.0 * std.f32.sqrt(i.to_f32())
+        let x = num(w / 2.0)
+        let y = num(h / 2.0)
+        for j in 0..goals.len() {
+            x.go(j.to_f32() * 400.0, goals[j].0 + r * cos(a), k, c)
+            y.go(j.to_f32() * 400.0, goals[j].1 + r * sin(a), k, c)
+        }
+        v.space("$i", native.Style { radius: 11.0, background: hue(i), move_x: x.at(m) - 11.0, move_y: y.at(m) - 11.0, ..area(0.0, 0.0, 22.0, 22.0) })
+    }
+    let goal = goals[goals.len() - 1]
+    v.space("goal", native.Style { radius: 22.0, border_width: 3.0, border_color: ACCENT, move_x: goal.0 - 22.0, move_y: goal.1 - 22.0, ..area(0.0, 0.0, 44.0, 44.0) })
+}
+
+const ROW: f32 = 72.0
+
+/// The long list. True if a row that should be seen was not drawn.
+priv fn rows(mut v: native.View<Msg>, s: State, l: Look, m: f32, h: f32) -> bool {
+    let web = v.env.platform is .Web
+    let y = 20000.0 * c01(m / 4000.0)
+    let list = v.leaf("before", native.V_VIEW, native.Style { height: 0.0 }) + 1
+    let low: u64 = 1_000_000
+    let high: u64 = 0
+    v.list("rows", 2000, ROW, native.Style { flex: 1.0 }) { v, i =>
+        if i < low && i.to_f32() * ROW + ROW > y { low = i }
+        if i + 1 > high { high = i + 1 }
+        v.row("row", native.Style { height: ROW, padding_x: 16.0, gap: 12.0 }) { v =>
+            if s.alive { v.image("picture", "${s.server}/img/thumb/${i % 100}.jpg", .Cover, native.Style { width: 52.0, height: 52.0, radius: 10.0, background: hue(i) }) } else { v.image("picture", "asset:icon.png", .Cover, native.Style { width: 52.0, height: 52.0, radius: 10.0, background: hue(i) }) }
+            v.col("text", native.Style { flex: 1.0, gap: 2.0 }) { v =>
+                v.lines("name", "Row number ${i + 1}", 1, native.Style { font_size: 17.0, weight: .Medium, color: l.ink })
+                v.lines("more", "Some words about it, ${i * 37 % 100} of 100", 1, native.Style { font_size: 14.0, color: l.soft })
+            }
+            v.col("add", mid(native.Style { height: 34.0, padding_x: 14.0, radius: 17.0, background: l.accent.fade(0.14), press_opacity: 0.5 })) { v =>
+                v.on_press(.Nothing)
+                v.lines("label", "Add", 1, native.Style { font_size: 15.0, weight: .Semibold, color: l.accent })
+            }
+        }
+    }
+    if web {
+        if s.lab.playing { v.listen("blank", "page", "rows", "[]") { move r => got("blank", r) } }
+        return false
+    }
+    let offset = v.name("contentOffset")
+    if m > 0.0 { v.set_json(list, offset, "{\"x\":0,\"y\":${one(y)}}") }
+    (low.to_f32() * ROW) > y || (high.to_f32() * ROW) < y + h
+}
+
+priv fn cards(mut v: native.View<Msg>, s: State, w: f32, h: f32) {
+    v.col("cards", native.Style { dir: .Row, wrap: true, gap: 8.0, padding: 12.0, align: .Start }) { v =>
+        for i in s.lab.list {
+            let wide = 44.0 + (i * 7 % 5).to_f32() * 14.0
+            let high = 44.0 + (i * 3 % 4).to_f32() * 12.0
+            v.col("$i", mid(native.Style { width: wide, height: high, radius: 12.0, background: hue(i.to_u64()) })) { v => v.text("n", "${i + 1}", native.Style { font_size: 15.0, weight: .Semibold, color: native.WHITE }) }
+        }
+    }
+    if s.lab.playing { v.every("shuffle", 850.0, event("shuffle", "")) }
+}
+
+// ───────── metaballs
+
+const CELL: f32 = 9.0
+
+priv fn blobs(mut v: native.View<Msg>, l: Look, m: f32, w: f32, h: f32) {
+    let t = m / 1000.0
+    let balls: Vec<(f32, f32, f32)> = []
+    for i in 0..5 {
+        let a = t * (1.1 + i.to_f32() * 0.23) + i.to_f32() * 1.2566
+        let r = 40.0 + 45.0 * (0.5 + 0.5 * sin(t * 1.7 + i.to_f32()))
+        balls.push((w / 2.0 + r * cos(a), h / 2.0 + r * 1.2 * sin(a), 34.0 + i.to_f32() * 4.0))
+    }
+    let d = metaballs(balls, w, h)
+    v.svg("blobs", native.Svg { width: w, height: h }, area(0.0, 0.0, w, h)) { v => v.path("all", d, native.Shape { fill: .Solid(l.accent) }) }
+}
+
+priv fn field(balls: Vec<(f32, f32, f32)>, x: f32, y: f32) -> f32 {
+    let sum: f32 = 0.0
+    for (bx, by, r) in balls {
+        let dx = x - bx
+        let dy = y - by
+        sum += r * r / (dx * dx + dy * dy + 1.0)
+    }
+    sum - 1.0
+}
+
+/// The outline where the field is 1, as filled pieces of a grid.
+pub fn metaballs(balls: Vec<(f32, f32, f32)>, w: f32, h: f32) -> str {
+    let columns = (w / CELL).to_u64() + 1
+    let lines = (h / CELL).to_u64() + 1
+    let out = std.bytes.Bytes.new()
+    let above: Vec<f32> = []
+    for i in 0..columns + 1 { above.push(field(balls, i.to_f32() * CELL, 0.0)) }
+    for j in 0..lines {
+        let y = j.to_f32() * CELL
+        let below: Vec<f32> = []
+        for i in 0..columns + 1 { below.push(field(balls, i.to_f32() * CELL, y + CELL)) }
+        let full: f32 = -1.0
+        for i in 0..columns {
+            let x = i.to_f32() * CELL
+            let a = above[i]
+            let b = above[i + 1]
+            let c = below[i + 1]
+            let e = below[i]
+            let inside = a > 0.0 && b > 0.0 && c > 0.0 && e > 0.0
+            if inside && full < 0.0 { full = x }
+            if !inside && full >= 0.0 {
+                box(mut out, full, y, x - full)
+                full = -1.0
+            }
+            if inside || !(a > 0.0 || b > 0.0 || c > 0.0 || e > 0.0) { continue }
+            let first = true
+            corner(mut out, mut first, x, y, a, x + CELL, y, b)
+            corner(mut out, mut first, x + CELL, y, b, x + CELL, y + CELL, c)
+            corner(mut out, mut first, x + CELL, y + CELL, c, x, y + CELL, e)
+            corner(mut out, mut first, x, y + CELL, e, x, y, a)
+            out.push_byte('z')
+        }
+        if full >= 0.0 { box(mut out, full, y, columns.to_f32() * CELL - full) }
+        above = move below
+    }
+    out.into_str_lossy()
+}
+
+priv fn box(mut out: std.bytes.Bytes, x: f32, y: f32, wide: f32) {
+    out.push_byte('M')
+    ink_number(mut out, x)
+    out.push_byte(' ')
+    ink_number(mut out, y)
+    out.push_byte('h')
+    ink_number(mut out, wide)
+    out.push_byte('v')
+    ink_number(mut out, CELL)
+    out.push_byte('h')
+    ink_number(mut out, 0.0 - wide)
+    out.push_byte('z')
+}
+
+/// One corner of a grid cell, and the crossing on the edge to the next one.
+priv fn corner(mut out: std.bytes.Bytes, mut first: bool, x: f32, y: f32, here: f32, to_x: f32, to_y: f32, there: f32) {
+    if here > 0.0 { point(mut out, mut first, x, y) }
+    if (here > 0.0) != (there > 0.0) {
+        let k = here / (here - there)
+        point(mut out, mut first, lerp(x, to_x, k), lerp(y, to_y, k))
+    }
+}
+
+priv fn point(mut out: std.bytes.Bytes, mut first: bool, x: f32, y: f32) {
+    out.push_byte(if first { 'M' } else { 'L' })
+    first = false
+    ink_number(mut out, x)
+    out.push_byte(' ')
+    ink_number(mut out, y)
+}
+
+// ───────── one thing, five springs
+
+priv fn combine(mut v: native.View<Msg>, m: f32, w: f32, h: f32) {
+    let d = Dice {}
+    let x = num(0.0)
+    let y = num(0.0)
+    let turn = num(0.0)
+    let size = num(1.0)
+    let tone = num(0.0)
+    let round = num(20.0)
+    for j in 0..(m / 500.0).to_u64() + 1 {
+        let t = j.to_f32() * 500.0
+        x.go(t, (d.unit() - 0.5) * (w - 190.0), 120.0, 14.0)
+        y.go(t, (d.unit() - 0.5) * (h - 220.0), 90.0, 12.0)
+        turn.go(t, (d.unit() - 0.5) * 240.0, 70.0, 9.0)
+        size.go(t, 0.6 + d.unit() * 0.8, 200.0, 13.0)
+        tone.go(t, if j % 2 == 0 { 1.0 } else { 0.0 }, 60.0, 16.0)
+        round.go(t, 6.0 + d.unit() * 64.0, 150.0, 18.0)
+    }
+    v.space("card", native.Style { radius: std.f32.max(0.0, round.at(m)), background: ACCENT.mix(native.rgb(0xFF5A2A), c01(tone.at(m))), move_x: x.at(m), move_y: y.at(m), rotate: turn.at(m), scale: size.at(m), ..area(w / 2.0 - 70.0, h / 2.0 - 90.0, 140.0, 180.0) })
+}
+
+priv fn star(mut v: native.View<Msg>, m: f32, w: f32, h: f32) {
+    let k = ease(1.0 - abs(frac(m / 3000.0) * 2.0 - 1.0))
+    let out = std.bytes.Bytes.new()
+    let r = std.f32.min(w, h) * 0.4
+    for i in 0..200 {
+        let a = i.to_f32() / 200.0 * TAU - PI / 2.0
+        let wave = abs(frac(i.to_f32() / 40.0) * 2.0 - 1.0)
+        let at = r * lerp(0.45 + 0.55 * wave, 0.8, k)
+        out.push_byte(if i == 0 { 'M' } else { 'L' })
+        ink_number(mut out, w / 2.0 + at * cos(a))
+        out.push_byte(' ')
+        ink_number(mut out, h / 2.0 + at * sin(a))
+    }
+    out.push_byte('z')
+    let d = out.into_str_lossy()
+    v.svg("star", native.Svg { width: w, height: h }, area(0.0, 0.0, w, h)) { v => v.path("shape", d, native.Shape { fill: .Solid(native.rgb(0xFF5A2A)), stroke: .Solid(ACCENT), stroke_width: 4.0, stroke_join: .Round }) }
+}
+
+priv fn counters(mut v: native.View<Msg>, l: Look, m: f32, w: f32, h: f32) {
+    let wide = w / 8.0
+    let high = h / 25.0
+    for i in 0..200 {
+        let value = (m * (1.0 + (i % 17).to_f32() * 0.31)).to_i64() + i.to_i64() * 13
+        v.lines("$i", "$value", 1, native.Style { font_size: 13.0, tabular: true, text_align: .Center, color: if i % 3 == 0 { l.accent } else { l.ink }, ..area((i % 8).to_f32() * wide, (i / 8).to_f32() * high, wide, high) })
+    }
+}
+
+priv fn gesture(mut v: native.View<Msg>, s: State, l: Look, m: f32, w: f32, h: f32) {
+    let x = s.lab.x
+    let y = s.lab.y
+    if !s.lab.held && s.lab.list.len() == 3 {
+        let from = s.lab.list[2].to_f32()
+        x = Num { from: s.lab.x, to: 0.0, speed: s.lab.list[0].to_f32(), start: from, k: 130.0, c: 15.0 }.at(std.f32.max(m, from + 0.1))
+        y = Num { from: s.lab.y, to: 0.0, speed: s.lab.list[1].to_f32(), start: from, k: 130.0, c: 15.0 }.at(std.f32.max(m, from + 0.1))
+    }
+    v.col("hint", native.Style { padding: 20.0 }) { v => words(mut v, "words", "Drag the card and throw it.", 17.0, l.soft) }
+    v.col("card", mid(native.Style { radius: 24.0, background: ACCENT, move_x: x, move_y: y, rotate: x * 0.06, ..area(w / 2.0 - 75.0, h / 2.0 - 100.0, 150.0, 200.0) })) { v =>
+        v.on_drag { d => .Drag(d) }
+        v.text("word", "Throw me", native.Style { font_size: 17.0, weight: .Semibold, color: native.WHITE })
+    }
+    if s.lab.lap.len() > 0 { v.call("paint ${s.lab.n}", "lab", "painted", "[]") { move r => got("painted", r) } }
+}

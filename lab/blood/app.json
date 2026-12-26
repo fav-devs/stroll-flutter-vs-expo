@@ -1,0 +1,117 @@
+{
+  "expo": {
+    "name": "Lab Blood",
+    "slug": "lab-blood",
+    "version": "1.0.0",
+    "scheme": "labblood",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.example.lab.blood",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true,
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "The lab talks to the collector on your computer.",
+        "NSCameraUsageDescription": "The lab measures how fast the camera starts and takes pictures.",
+        "NSPhotoLibraryUsageDescription": "The lab shows the photo you choose.",
+        "NSLocationWhenInUseUsageDescription": "The lab shows where you are.",
+        "NSFaceIDUsageDescription": "The lab asks for Face ID and shows the answer.",
+        "NSMotionUsageDescription": "A ball in the lab rolls with the tilt of the phone.",
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "CADisableMinimumFrameDurationOnPhone": true
+      }
+    },
+    "android": {
+      "package": "com.example.lab.blood"
+    },
+    "plugins": [
+      "blood-native",
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          },
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The lab measures how fast the camera starts and takes pictures.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The lab shows the photo you choose.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "The lab shows where you are.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "The lab asks for Face ID and shows the answer."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "A ball in the lab rolls with the tilt of the phone."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      "expo-maps",
+      "expo-video",
+      "expo-sqlite"
+    ]
+  }
+}

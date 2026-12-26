@@ -1,0 +1,150 @@
+/// Pictures and text.
+namespace app
+
+const NAMES: [str; 7] = ["jpg", "png", "webp", "avif", "heic", "gif", "svg"]
+
+pub fn image_script(mut s: State, id: str) -> Vec<Step> {
+    if id == "image.text" { s.how("system", "Text views, one per size") } else if s.room.web { s.how("system", "Blood Native's image, an img in the browser. Blood Native has no event for a loaded picture, so a small script asks the page") } else { s.how("library", "expo-image 58.0.19, by name, because Blood Native's own image has no event for a loaded picture. Shown is its onDisplay event") }
+    if id == "image.bands" { s.how("system", "The picture above, Blood Native's own two-color gradient below") }
+    if id == "image.color" { s.note(if s.room.web { "Blood Native's colors are 32-bit sRGB, and its browser host turns every color prop into rgba(): no P3 red here" } else { "Blood Native's colors are 32-bit sRGB. The P3 red is set by the prop's name with set_json, with a color space" }) }
+    if id == "image.fade" { s.note(if s.room.web { "The fade is Blood's; the small picture is made soft by the page's backdrop-filter" } else { "The fade is Blood's, over a small picture with expo-image's blurRadius" }) }
+    match id {
+        "image.decode" => {
+            let steps: Vec<Step> = [.Wait(300)]
+            for _ in 0..5 {
+                steps.push(.Phase(0))
+                steps.push(.Wait(200))
+                steps.push(.Do(1))
+                steps.push(.Need { name: "all", ms: 30000 })
+            }
+            steps.push(.Shot("show"))
+            steps
+        }
+        "image.grid" => [.Wait(300), .Do(100), .Need { name: "all", ms: 30000 }, .Shot("show")]
+        "image.cache" => [.Wait(300), .Do(-100), .Need { name: "all", ms: 30000 }, .Phase(0), .Wait(400), .Do(100), .Need { name: "all", ms: 30000 }]
+        "image.formats" => [.Phase(1), .Wait(3500), .Do(0), .Need { name: "counted", ms: 15000 }, .Shot("show")]
+        "image.shrink" | "image.bands" | "image.color" => [.Do(1), .Need { name: "all", ms: 15000 }, .Wait(300), .Shot("show")]
+        "image.fade" => [.Wait(200), .Do(2), .Need { name: "all", ms: 15000 }, .Play { ms: 800, key: "", system: false }, .Hold(400), .Shot("middle")]
+        _ => [.Wait(500), .Shot("show")]
+    }
+}
+
+pub fn image_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    if id == "image.formats" {
+        s.lab.phase = 2
+        if !s.room.web { count_formats(mut s, mut cmds) }
+        return
+    }
+    s.lab.phase = 1
+    s.lab.n = if n < 0 { 0 - n } else { n }
+    s.lab.k += 1
+    s.lab.list = []
+    if id == "image.decode" { s.lap("show_ms", mut cmds) }
+    if (id == "image.grid" || id == "image.cache") && n > 0 { s.lap("all_ms", mut cmds) }
+}
+
+pub fn image_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    if id == "image.formats" {
+        if name == "pictures" {
+            let drawn = std.json.decode<Vec<bool>>(body) catch { _ => [] }
+            s.lab.words = []
+            for i in 0..drawn.len() { if drawn[i] && i < NAMES.len() { s.lab.words.push(NAMES[i].clone()) } }
+            count_formats(mut s, mut cmds)
+        } else if name.starts_with("drawn ") { s.lab.words.push(name[6..name.len()].clone()) }
+        return
+    }
+    match name {
+        "pictures" => {
+            if !ok || body.contains("false") {
+                s.fail("The browser could not draw every picture")
+                return
+            }
+            s.lapped(mut cmds)
+            s.arrive("all", mut cmds)
+        }
+        "shown" => {
+            s.lab.list.push(1)
+            if s.lab.list.len().to_i64() != s.lab.n { return }
+            s.lapped(mut cmds)
+            s.arrive("all", mut cmds)
+        }
+        "error" => s.fail("A picture did not load: $body")
+        "missing" => s.fail("ExpoImage was not found")
+        _ => {}
+    }
+}
+
+priv fn count_formats(mut s: State, mut cmds: native.Cmds<Msg>) {
+    let count: i64 = 0
+    let not = ""
+    for name in NAMES {
+        if s.lab.words.contains(name) { count += 1 } else { not.push(" $name") }
+    }
+    s.metric("ok", count.to_f64())
+    s.note(if not.len() > 0 { "Not drawn:$not" } else { "All seven are drawn" })
+    s.arrive("counted", mut cmds)
+}
+
+pub fn image_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) {
+    let l = look(v.env.dark)
+    if id == "image.text" {
+        texts(mut v, l)
+        return
+    }
+    if s.lab.phase == 0 { return }
+    let round = "?run=${s.run}-${s.lab.k}"
+    match id {
+        "image.decode" => photo(mut v, s, "big", "/img/big.jpg$round", .Cover, ",\"cachePolicy\":\"none\"", area(0.0, (h - w * 0.75) / 2.0, w, w * 0.75))
+        "image.grid" | "image.cache" => {
+            let side = w / 10.0
+            let high = std.f32.min(side, h / 10.0)
+            let fresh = if id == "image.cache" { "?run=${s.run}-cache" } else { round }
+            for i in 0..100 { photo(mut v, s, "$i", "/img/thumb/$i.jpg$fresh", .Cover, "", area((i % 10).to_f32() * side, (i / 10).to_f32() * high, side - 2.0, high - 2.0)) }
+        }
+        "image.formats" => formats(mut v, s, l, w)
+        "image.shrink" => photo(mut v, s, "rings", "/img/rings.png", .Cover, "", area(w / 2.0 - 90.0, h / 2.0 - 90.0, 180.0, 180.0))
+        "image.bands" => {
+            let high = h / 2.0 - 30.0
+            photo(mut v, s, "ramp", "/img/ramp.png", .Stretch, "", area(0.0, 0.0, w, high))
+            v.space("own", native.Style { background: native.rgb(0x0B1026), gradient_to: ACCENT, gradient_angle: 90.0, ..area(0.0, high, w, high) })
+            v.text("names", "Above: ramp.png. Below: Blood Native's gradient.", native.Style { font_size: 15.0, color: l.soft, text_align: .Center, ..area(0.0, high * 2.0 + 18.0, w, 30.0) })
+        }
+        "image.color" => {
+            photo(mut v, s, "p3", "/img/p3.png", .Cover, "", area(0.0, 20.0, w, w / 2.0))
+            v.space("p3 red", area(0.0, 40.0 + w / 2.0, w / 2.0, 140.0))
+            if !s.room.web { v.set_json((v.tree.nodes.len() - 1).to_u32(), native.K_BACKGROUND_COLOR, r#"{"space":"display-p3","r":1,"g":0,"b":0,"a":1}"#) }
+            v.space("srgb red", native.Style { background: native.rgb(0xFF0000), ..area(w / 2.0, 40.0 + w / 2.0, w / 2.0, 140.0) })
+            v.text("names", if s.room.web { "Above: p3.png. Below: sRGB red. P3 red can't be drawn here." } else { "Above: p3.png. Below: P3 red, then sRGB red." }, native.Style { font_size: 15.0, color: l.soft, text_align: .Center, ..area(0.0, w / 2.0 + 192.0, w, 30.0) })
+        }
+        "image.fade" => {
+            let at = area(0.0, (h - w * 0.75) / 2.0, w, w * 0.75)
+            photo(mut v, s, "small", "/img/thumb/7.jpg", .Cover, ",\"blurRadius\":14", at)
+            if s.room.web { pane(mut v, s, 0, at) }
+            v.col("over", native.Style { opacity: ease(c01(m / 800.0)), ..at }) { v => photo(mut v, s, "sharp", "/img/big.jpg", .Cover, "", area(0.0, 0.0, w, w * 0.75)) }
+        }
+        _ => {}
+    }
+    if s.room.web && s.lab.n > 0 { v.call("pictures ${s.lab.k}", "page", "pictures", "[]") { move r => got("pictures", r) } }
+}
+
+priv fn formats(mut v: native.View<Msg>, s: State, l: Look, w: f32) {
+    let wide = (w - 48.0) / 2.0
+    let high = std.f32.min(wide * 2.0 / 3.0, 112.0)
+    for i in 0..NAMES.len() {
+        let name = NAMES[i].clone()
+        let x = 16.0 + (i % 2).to_f32() * (wide + 16.0)
+        let y = 12.0 + (i / 2).to_f32() * (high + 26.0)
+        let at = native.Style { background: l.line, ..area(x, y, wide, high) }
+        if s.room.web { v.image(name, "${s.server}/img/sample.$name", .Cover, at) } else {
+            v.native(name, "ExpoImage", "{\"source\":[{\"uri\":\"${s.server}/img/sample.$name\"}],\"contentFit\":\"cover\"}", at) { v => v.on_event("onDisplay") { move e => event("drawn $name", e.body) } }
+        }
+        v.lines("name $name", name, 1, native.Style { font_size: 14.0, color: l.soft, ..area(x, y + high + 3.0, wide, 20.0) })
+    }
+    if s.room.web && s.lab.phase == 2 { v.call("pictures", "page", "pictures", "[]") { move r => got("pictures", r) } }
+}
+
+priv fn texts(mut v: native.View<Msg>, l: Look) {
+    v.scroll("all", native.Style { padding: 16.0, gap: 12.0 }) { v =>
+        for size in [9i64, 12, 17, 34] { v.text("$size", "Office flights affirm the waffle. 👩🏽‍🚀 مرحبا بالعالم नमस्ते दुनिया สวัสดีชาวโลก", native.Style { font_size: size.to_f32(), line_height: size.to_f32() * 1.45, color: l.ink }) }
+    }
+}

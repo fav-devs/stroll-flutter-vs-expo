@@ -1,0 +1,216 @@
+/// Keeping things.
+namespace app
+
+const TEN: u64 = 10_485_760
+
+pub fn store_script(mut s: State, id: str) -> Vec<Step> {
+    if s.room.web && (id == "store.sql" || id == "store.secret") {
+        s.unsupported(if id == "store.sql" { "Blood Native has no database. On a phone this is expo-sqlite, and the browser host's index.js can't bring in packages" } else { "Blood Native has no secure storage. On a phone this is expo-secure-store, and the browser host's index.js can't bring in packages" })
+        return []
+    }
+    match id {
+        "store.keys" => {
+            s.how("library", "Blood Native's own storage, ${if s.room.web { "localStorage under one key" } else { "one JSON file" }}. cmds.save gives no answer, and the file is written 100 ms after the last change, so write_ms ends when the storage answers a question asked after the 500 writes. Reading is one v.call per key")
+            let steps: Vec<Step> = [.Wait(200)]
+            for _ in 0..5 {
+                steps.push(.Do(1))
+                steps.push(.Need { name: "written", ms: 10000 })
+                steps.push(.Wait(200))
+                steps.push(.Do(2))
+                steps.push(.Need { name: "read", ms: 20000 })
+                steps.push(.Phase(0))
+                steps.push(.Wait(50))
+            }
+            steps
+        }
+        "store.file" => {
+            s.how("system", "${if s.room.web { "The browser's private files" } else { "expo-file-system 58" }}, through a small service in JavaScript: Blood Native has no files. The text goes from Blood to JavaScript and back as JSON, which is part of the time")
+            let steps: Vec<Step> = [.Do(3)]
+            for _ in 0..5 {
+                for n in 4i64..7 {
+                    steps.push(.Do(n))
+                    steps.push(.Need { name: "answer", ms: 30000 })
+                }
+            }
+            steps
+        }
+        "store.sql" => {
+            s.how("library", "expo-sqlite 58.0.20, through a small service in JavaScript: Blood Native has no database. The rows go over as JSON, which is part of the time")
+            let steps: Vec<Step> = []
+            for n in 10i64..15 {
+                steps.push(.Do(n))
+                steps.push(.Need { name: "answer", ms: 30000 })
+            }
+            steps
+        }
+        "store.secret" => {
+            s.how("system", "The keychain through expo-secure-store, called from Blood")
+            let steps: Vec<Step> = []
+            for _ in 0..20 {
+                for n in 20i64..23 {
+                    steps.push(.Do(n))
+                    steps.push(.Need { name: "answer", ms: 5000 })
+                }
+            }
+            steps
+        }
+        "store.keep" => {
+            s.how("library", "Blood Native's own storage")
+            [.Phase(30), .Need { name: "answer", ms: 5000 }, .Wait(400)]
+        }
+        _ => []
+    }
+}
+
+priv fn value(round: i64, i: u64) -> str { "round $round value ${i * 7919 % 100003}" }
+
+pub fn store_do(mut s: State, id: str, n: i64, mut cmds: native.Cmds<Msg>) {
+    if id != "store.keys" { s.lab.phase = n }
+    match n {
+        1 => {
+            s.lab.k += 1
+            s.lab.n = 0
+            s.lap("write_ms", mut cmds)
+            for i in 0..500 { cmds.save("lab $i", value(s.lab.k, i)) }
+            cmds.after(0.0, event("handed over", ""))
+        }
+        2 => {
+            s.lab.phase = 2
+            s.lap("read_ms", mut cmds)
+        }
+        3 => {
+            let text = std.bytes.Bytes.new()
+            for i in 0..TEN { text.push_byte('a' + (i * 7 % 26).to_u8()) }
+            s.lab.text = text.into_str_lossy()
+        }
+        4 => {
+            s.lab.k += 1
+            s.lap("write_ms", mut cmds)
+        }
+        5 => s.lap("read_ms", mut cmds)
+        11 => {
+            let dice = Dice {}
+            let rows = std.bytes.Bytes.new()
+            rows.push_str("[[")
+            for i in 0..5000 {
+                if i > 0 { rows.push_byte(',') }
+                let age = 18 + dice.next() % 60
+                s.lab.n += age.to_i64()
+                rows.push_str("[${i + 1},\"name $i\",$age,${(dice.next() % 1000).to_f64() / 10.0}]")
+            }
+            rows.push_str("]]")
+            s.lab.text = rows.into_str_lossy()
+            s.lap("insert_ms", mut cmds)
+        }
+        12 => {
+            s.lab.list = []
+            let names = std.bytes.Bytes.new()
+            names.push_str("[[")
+            for i in 0..200 {
+                let at = i * 37 % 5000
+                s.lab.list.push(at.to_i64() + 1)
+                if i > 0 { names.push_byte(',') }
+                names.push_str("\"name $at\"")
+            }
+            names.push_str("]]")
+            s.lab.text = names.into_str_lossy()
+            s.lap("find_ms", mut cmds)
+        }
+        13 => s.lap("sum_ms", mut cmds)
+        20 => {
+            s.lab.k += 1
+            s.lap("round_ms", mut cmds)
+        }
+        _ => {}
+    }
+}
+
+pub fn store_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    if name == "handed over" {
+        s.lab.phase = 1
+        return
+    }
+    if name == "written" {
+        s.lapped(mut cmds)
+        if body != value(s.lab.k, 499) { s.fail("The last key came back as $body") }
+        return
+    }
+    if name.starts_with("key ") {
+        let i = std.json.decode<u64>(name[4..name.len()]) catch { _ => 0 }
+        if body != value(s.lab.k, i) {
+            s.fail("Key $i came back as $body")
+            return
+        }
+        s.lab.n += 1
+        if s.lab.n == 500 {
+            s.lapped(mut cmds)
+            s.arrive("read", mut cmds)
+        }
+        return
+    }
+    if name != "answer" { return }
+    if id == "store.keep" {
+        let found = ok && body.starts_with("blood-")
+        if found { s.metric("kept", 1.0) } else if s.relaunch {
+            s.metric("kept", 0.0)
+            s.fail("The last run is not there any more")
+        } else {
+            s.lab.out.status = "skip"
+            s.lab.out.reason = "First start: nothing was saved before"
+        }
+        cmds.save("last run", s.run)
+        return
+    }
+    if !ok {
+        s.fail(body)
+        return
+    }
+    match s.lab.phase {
+        4 | 11 => s.lapped(mut cmds)
+        5 => {
+            s.lapped(mut cmds)
+            if body != s.lab.text { s.fail("The file came back different, ${body.len()} bytes") }
+        }
+        12 => {
+            s.lapped(mut cmds)
+            if body != std.json.encode(s.lab.list) { s.fail("The look-ups found the wrong rows") }
+        }
+        13 => {
+            s.lapped(mut cmds)
+            if body != "${s.lab.n}" { s.fail("The sum is $body, not ${s.lab.n}") }
+        }
+        21 => { if body != "secret ${s.lab.k}" { s.fail("The secret came back as $body") } }
+        22 => s.lapped(mut cmds)
+        _ => {}
+    }
+}
+
+pub fn store_page(mut v: native.View<Msg>, s: State, id: str) {
+    let l = look(v.env.dark)
+    v.col("room", mid(native.Style { flex: 1.0, gap: 14.0 })) { v =>
+        v.spinner("busy", l.soft)
+        words(mut v, "what", "Writing and reading", 17.0, l.soft)
+    }
+    if s.lab.done { return }
+    let k = s.lab.k
+    match s.lab.phase {
+        1 => v.call("written $k", "storage", "get", "[\"lab 499\"]") { move r => got("written", r) }
+        2 => { for i in 0..500 { v.call("get $k $i", "storage", "get", "[\"lab $i\"]") { move r => got("key $i", r) } } }
+        4 => ask(mut v, "write $k", "disk", "write", "[\"lab.txt\",${native.quoted(s.lab.text)}]")
+        5 => ask(mut v, "read $k", "disk", "read", "[\"lab.txt\"]")
+        6 => ask(mut v, "remove $k", "disk", "remove", "[\"lab.txt\"]")
+        10 => ask(mut v, "open", "sql", "open", "[]")
+        11 => ask(mut v, "insert", "sql", "insert", s.lab.text)
+        12 => ask(mut v, "find", "sql", "find", s.lab.text)
+        13 => ask(mut v, "sum", "sql", "sum", "[]")
+        14 => ask(mut v, "close", "sql", "close", "[]")
+        20 => ask(mut v, "set $k", "ExpoSecureStore", "setValueWithKeyAsync", "[\"secret $k\",\"lab\",{}]")
+        21 => ask(mut v, "get $k", "ExpoSecureStore", "getValueWithKeyAsync", "[\"lab\",{}]")
+        22 => ask(mut v, "delete $k", "ExpoSecureStore", "deleteValueWithKeyAsync", "[\"lab\",{}]")
+        30 => ask(mut v, "last", "storage", "get", "[\"last run\"]")
+        _ => {}
+    }
+}
+
+/// One call whose answer the steps wait for.
+priv fn ask(mut v: native.View<Msg>, key: str, module: str, method: str, args: str) { v.call(key, module, method, args) { move r => got("answer", r) } }

@@ -1,0 +1,77 @@
+/// Colors, type and small pieces.
+namespace app
+
+pub const ACCENT: native.Color = native.rgb(0x5B3DF5)
+
+@derive(Copy)
+pub struct Look {
+    ink: native.Color
+    soft: native.Color
+    paper: native.Color
+    card: native.Color
+    line: native.Color
+    accent: native.Color
+}
+
+pub fn look(dark: bool) -> Look {
+    if dark {
+        Look { ink: native.WHITE, soft: native.rgb(0xA1A1AA), paper: native.BLACK, card: native.rgb(0x1C1C1E), line: native.rgb(0x38383A), accent: native.rgb(0x9C89FF) }
+    } else {
+        Look { ink: native.BLACK, soft: native.rgb(0x63636B), paper: native.rgb(0xF2F2F7), card: native.WHITE, line: native.rgb(0xD9D9DE), accent: ACCENT }
+    }
+}
+
+pub fn area(x: f32, y: f32, width: f32, height: f32) -> native.Style { native.Style { position: .Absolute, left: x, top: y, width, height } }
+
+pub fn mid(s: native.Style) -> native.Style { native.Style { align: .Center, justify: .Center, ..s } }
+
+pub fn words(mut v: native.View<Msg>, key: str, text: str, size: f32, color: native.Color) { v.text(key, text, native.Style { font_size: size, line_height: size * 1.35, color }) }
+
+/// The app's own button: filled, or tinted when `quiet`.
+pub fn push(mut v: native.View<Msg>, key: str, label: str, move msg: Msg, quiet: bool) {
+    let l = look(v.env.dark)
+    v.col(key, mid(native.Style { height: 48.0, padding_x: 20.0, radius: 24.0, background: if quiet { l.accent.fade(0.14) } else { ACCENT }, press_opacity: 0.6 })) { v =>
+        v.on_press(msg.clone())
+        v.label(label)
+        v.lines("label", label, 1, native.Style { font_size: 17.0, weight: .Semibold, color: if quiet { l.accent } else { native.WHITE } })
+    }
+}
+
+/// Any prop of a view by its name, for what Blood Native's own styles don't cover.
+pub fn raw(mut v: native.View<Msg>, name: str, json: str) {
+    let key = v.name(name)
+    v.set_json(v.parent(), key, json)
+}
+
+pub fn one(x: f32) -> str {
+    let n = (x * 10.0 + (if x < 0.0 { -0.5 } else { 0.5 })).to_i64()
+    let whole = if n < 0 { 0 - n } else { n }
+    "${if n < 0 { "-" } else { "" }}${whole / 10}.${whole % 10}"
+}
+
+/// Pushes a number with one decimal: used for drawings with thousands of them.
+pub fn ink_number(mut out: std.bytes.Bytes, x: f32) {
+    let n = (x * 10.0 + (if x < 0.0 { -0.5 } else { 0.5 })).to_i64()
+    let whole = (if n < 0 { 0 - n } else { n }).to_u64()
+    if n < 0 { out.push_byte('-') }
+    out.push_u64(whole / 10)
+    out.push_byte('.')
+    out.push_byte('0' + (whole % 10).to_u8())
+}
+
+/// Colors that differ clearly, for things that move.
+pub fn hue(i: u64) -> native.Color {
+    let all: [u32; 8] = [0xFF5A2A, 0x1B8CF8, 0x5B3DF5, 0x12A67C, 0xF2A900, 0xD6336C, 0x0EA5B7, 0x8A5A2B]
+    native.rgb(all[i % 8])
+}
+
+/// Tells the lab's own native view that this drawing is a new one.
+pub fn beat(mut v: native.View<Msg>, s: State, m: f32, blank: bool) {
+    if !s.boot.beats || !s.lab.playing { return }
+    v.native("beat", "LabFrames", "", native.Style { position: .Absolute, left: 0.0, top: 0.0, width: 1.0, height: 1.0 }) { v =>
+        let turn = v.name("turn")
+        let gap = v.name("blank")
+        v.set_num(v.parent(), turn, m)
+        v.set_bool(v.parent(), gap, blank)
+    }
+}
