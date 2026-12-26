@@ -52,8 +52,10 @@ pub fn gpu_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds
                 return
             }
             s.lab.out.source = "raf"
+            s.lab.out.animated_by = "system"
             s.lab.out.frames = [Series { name: "all", values: gaps(times) }]
         }
+        "load" => cmds.call("lab", "navigate", "[$body]")
         "shown" => shown_one(mut s, ok, body)
         "missing" => s.fail("The native view was not found or could not load: $body")
         "error" => s.fail("The picture did not load: $body")
@@ -87,7 +89,7 @@ pub fn gpu_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f
             for i in 0..30 {
                 v.space("$i", native.Style { radius: 14.0, ..area(12.0 + (i % 5).to_f32() * wide, 12.0 + (i / 5).to_f32() * high, wide - 12.0, high - 12.0) })
                 let node = (v.tree.nodes.len() - 1).to_u32()
-                v.set_json(node, prop, "[{\"type\":\"linear-gradient\",\"direction\":{\"type\":\"angle\",\"value\":${one(frac((m * 0.12 + i.to_f32() * 12.0) / 360.0) * 360.0)}},\"colorStops\":[{\"color\":${hue(i).argb}},{\"color\":${hue(i + 2).argb}},{\"color\":${hue(i + 5).argb}}]}]")
+                v.set_json(node, prop, "[{\"type\":\"linear-gradient\",\"direction\":{\"type\":\"angle\",\"value\":${one(frac((m * 0.12 + i.to_f32() * 12.0) / 360.0) * 360.0)}},\"colorStops\":[${stop(hue(i))},${stop(hue(i + 2))},${stop(hue(i + 5))}]}]")
             }
         }
         "gpu.overdraw" => {
@@ -99,6 +101,7 @@ pub fn gpu_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f
         "gpu.shader" => {
             if s.lab.phase != 1 { return }
             v.native("shader", "RNCWebView", SHADER, native.Style { flex: 1.0 }) { v =>
+                sent(mut v, "onShouldStartLoadWithRequest", "load")
                 sent(mut v, "onMessage", "shader")
                 sent(mut v, "onMissing", "missing")
                 sent(mut v, "onLoadingError", "missing")
@@ -119,6 +122,9 @@ pub fn gpu_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f
     }
     beat(mut v, s, m, false)
 }
+
+/// React Native drops a color stop without a `position`, and says nothing.
+priv fn stop(c: native.Color) -> str { "{\"color\":${c.argb},\"position\":null}" }
 
 /// A picture that tells when it is on the screen: expo-image on a phone, Blood Native's own in a browser.
 pub fn photo(mut v: native.View<Msg>, s: State, key: str, path: str, fit: native.Fit, more: str, at: native.Style) {

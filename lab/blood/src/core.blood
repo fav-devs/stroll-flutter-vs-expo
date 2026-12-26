@@ -23,6 +23,8 @@ pub enum Step {
     /// Stops the motion at a moment, for a picture.
     Hold(i64)
     Shot(str)
+    /// Asks the main thread whether something can be seen: `presented`, `gone` or `keyboard`. If not, the test has failed.
+    See { what: str, ms: i64 }
     /// Goes on when an answer or event with this name has come.
     Need { name: str, ms: i64 }
     Mark(str)
@@ -53,6 +55,7 @@ pub struct Result {
     frames: Vec<Series> = []
     frames_js: Vec<Series> = []
     source: str = ""
+    animated_by: str = ""
 }
 
 /// The test that is open.
@@ -60,7 +63,8 @@ pub struct Result {
 pub struct Lab {
     out: Result = Result {}
     group: str = ""
-    second: bool = false
+    /// The second way of doing it, such as `swiftui`. Empty for the first.
+    way: str = ""
     steps: Vec<Step> = []
     pc: u64 = 0
     turn: u64 = 0
@@ -68,6 +72,9 @@ pub struct Lab {
     need: str = ""
     got: Vec<str> = []
     shot: str = ""
+    see: str = ""
+    /// The waiting only counts once this drawing is mounted and the main thread runs freely.
+    calm: bool = false
     mark: str = ""
     key: str = ""
     system: bool = false
@@ -153,6 +160,9 @@ pub struct State {
     queue: Vec<u64> = []
     results: Vec<Result> = []
     saved: i64 = 0
+    /// The main thread has answered about the screen at least once.
+    sighted: bool = false
+    blind: bool = false
     dark: str = "auto"
     note: str = ""
     lab: Lab = Lab {}
@@ -177,6 +187,8 @@ pub enum Msg {
     Saved { ok: bool, body: str }
     Again
     Next(u64)
+    Settled { turn: u64, body: str }
+    Seen { turn: u64, ok: bool, body: str }
     Frames { turn: u64, body: str }
     Sum(str)
     Got { name: str, ok: bool, status: u32, body: str }
@@ -192,13 +204,14 @@ pub fn plain(id: str) -> str {
 }
 
 /// Glass tests that are done a second time with SwiftUI's glass in the same Blood view.
-priv const TWICE: [str; 9] = ["glass.move", "glass.scale", "glass.fade-half", "glass.fade-out", "glass.fade-floor", "glass.mount-faded", "glass.remount", "glass.screen", "glass.sheet"]
+priv const GLASS_TWICE: [str; 9] = ["glass.move", "glass.scale", "glass.fade-half", "glass.fade-out", "glass.fade-floor", "glass.mount-faded", "glass.remount", "glass.screen", "glass.sheet"]
 
-priv fn twice(id: str) -> bool {
-    for each in TWICE {
-        if each == id { return true }
+/// The name of the second way of a test that has one.
+priv fn State.second_way(s: State, id: str) -> str {
+    for each in GLASS_TWICE {
+        if each == id { return "swiftui" }
     }
-    false
+    if id == "motion.canvas" { "svg" } else if id == "net.smooth" { "pieces" } else { "" }
 }
 
 pub fn find(id: str) -> u64 {
@@ -223,7 +236,7 @@ pub fn State.open(mut s: State, id: str, mut cmds: native.Cmds<Msg>) {
     let turn = s.lab.turn + 1
     let plain_id = plain(id)
     s.page = plain_id.clone()
-    s.lab = Lab { second: plain_id.len() < id.len(), turn, group: TESTS[i].group.clone(), began: cmds.time(), out: Result { id: id.clone() } }
+    s.lab = Lab { way: if plain_id.len() < id.len() { id[plain_id.len() + 1..id.len()].clone() } else { "" }, turn, group: TESTS[i].group.clone(), began: cmds.time(), out: Result { id: id.clone() } }
     let steps: Vec<Step> = [.Mark("start")]
     if s.needs_collector(id) && !s.alive {
         s.stop("skip", "no collector")
@@ -318,6 +331,8 @@ pub fn State.go(mut s: State, mut cmds: native.Cmds<Msg>) {
     s.lab.need = ""
     s.lab.shot = ""
     s.lab.mark = ""
+    s.lab.see = ""
+    s.lab.calm = false
     while s.lab.pc < s.lab.steps.len() {
         let step = s.lab.steps[s.lab.pc].clone()
         s.lab.pc += 1
@@ -325,7 +340,7 @@ pub fn State.go(mut s: State, mut cmds: native.Cmds<Msg>) {
             .Phase(n) => { s.lab.phase = n }
             .Do(n) => perform(mut s, n, mut cmds)
             .Wait(ms) => {
-                s.pause(ms)
+                s.calm(ms)
                 return
             }
             .Play { ms, key, system } => {
@@ -342,19 +357,27 @@ pub fn State.go(mut s: State, mut cmds: native.Cmds<Msg>) {
             .Hold(ms) => {
                 s.lab.playing = false
                 s.lab.hold = ms
-                s.pause(90)
+                s.calm(90)
                 return
             }
             .Shot(phase) => {
                 if s.alive {
                     s.lab.shot = phase.clone()
-                    s.pause(5000)
+                    if s.can_look() { s.calm(0) } else { s.pause(5000) }
                     return
                 }
                 if !s.auto {
                     s.pause(700)
                     return
                 }
+            }
+            .See { what, ms } => {
+                if s.can_look() {
+                    s.lab.see = what.clone()
+                    s.pause(ms)
+                    return
+                }
+                s.unseen("the main thread can't be asked for: $what")
             }
             .Need { name, ms } => {
                 if !s.take(name) {
@@ -395,6 +418,62 @@ priv fn State.pause(mut s: State, ms: i64) {
     s.lab.wait = ms
 }
 
+priv fn State.can_look(s: State) -> bool { s.boot.beats && !s.blind }
+
+/// Waits for `ms` in which the page is on the screen and the main thread runs.
+priv fn State.calm(mut s: State, ms: i64) {
+    s.pause(ms)
+    s.lab.calm = s.can_look()
+}
+
+/// The main thread says that the page is there: `1` or `0`, and its longest stop.
+pub fn State.settled(mut s: State, turn: u64, body: str, mut cmds: native.Cmds<Msg>) {
+    if turn != s.lab.turn || !s.lab.calm { return }
+    let stop = if body.len() > 2 { std.json.decode<i64>(body[2..body.len()]) catch { _ => 0 } } else { 0 }
+    if stop >= 500 { s.say("${s.lab.out.id}: the main thread stood still for $stop ms before step ${s.lab.pc} went on", mut cmds) }
+    if body.starts_with("1") { s.sighted = true } else if s.sighted {
+        s.fail("The page did not get on the screen: the main thread had not mounted it after 8 s")
+        s.go(mut cmds)
+        return
+    } else { s.lose_sight(mut cmds) }
+    s.calmed(mut cmds)
+}
+
+priv fn State.lose_sight(mut s: State, mut cmds: native.Cmds<Msg>) {
+    s.blind = true
+    s.say("The lab's own look at the main thread does not answer. Pictures are taken by the clock from here on", mut cmds)
+}
+
+priv fn State.calmed(mut s: State, mut cmds: native.Cmds<Msg>) {
+    s.lab.calm = false
+    if s.lab.shot.len() == 0 {
+        if s.lab.hold < 0 { s.lab.hold = s.lab.len }
+        s.go(mut cmds)
+        return
+    }
+    s.pause(5000)
+}
+
+/// What the main thread saw, or did not.
+pub fn State.seen(mut s: State, turn: u64, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
+    if turn != s.lab.turn || s.lab.see.len() == 0 { return }
+    if ok && body.starts_with("yes") {
+        s.lapped(mut cmds)
+        if body.len() > 4 { s.note("Seen: ${body[4..body.len()]}") }
+    } else {
+        s.unseen(if body.starts_with("no ") { body[3..body.len()].clone() } else { "the main thread gave no answer: $body" })
+    }
+    s.go(mut cmds)
+}
+
+/// A failure, but the steps go on: the picture shows what was there instead.
+priv fn State.unseen(mut s: State, why: str) {
+    s.lab.lap = ""
+    if s.lab.out.status.len() > 0 { return }
+    s.lab.out.status = "fail"
+    s.lab.out.reason = "Not seen on the screen: $why"
+}
+
 priv fn State.take(mut s: State, name: str) -> bool {
     for i in 0..s.lab.got.len() {
         if s.lab.got[i] == name {
@@ -412,6 +491,15 @@ pub fn State.next(mut s: State, turn: u64, mut cmds: native.Cmds<Msg>) {
         s.lab.sum = false
         s.lab.lapped = false
         s.fail("the times were not handed over within 3 s")
+    }
+    if s.lab.calm {
+        if s.sighted { s.say("${s.lab.out.id}: the main thread gave no answer for 30 s before step ${s.lab.pc} went on", mut cmds) } else { s.lose_sight(mut cmds) }
+        s.calmed(mut cmds)
+        return
+    }
+    if s.lab.see.len() > 0 {
+        s.seen(turn, false, "nothing came back in time", mut cmds)
+        return
     }
     if s.lab.need.len() > 0 { s.fail("${s.lab.need} did not come within ${s.lab.wait / 1000} s") }
     if s.lab.playing && s.lab.key.len() > 0 {
@@ -487,6 +575,7 @@ pub fn State.frames(mut s: State, turn: u64, body: str, mut cmds: native.Cmds<Ms
         return
     }
     let js = gaps(ticks.js)
+    s.lab.out.animated_by = if s.lab.system { "system" } else { "code" }
     if s.lab.out.id == "share.interrupt" { s.metric("jump_pt", biggest_jump(if s.boot.beats { ticks.fresh.clone() } else { ticks.js.clone() }, s.room.w)) }
     if s.boot.beats {
         s.lab.out.source = "ui"
@@ -564,8 +653,8 @@ pub fn State.theme(mut s: State, name: str, mut cmds: native.Cmds<Msg>) {
 /// The next test of an automatic run.
 pub fn State.on_with_it(mut s: State, mut cmds: native.Cmds<Msg>) {
     if !s.auto { return }
-    if s.lab.done && s.lab.out.status != "skip" && s.lab.out.status != "unsupported" && twice(s.lab.out.id) {
-        let id = "${s.lab.out.id}@swiftui"
+    if s.lab.done && s.lab.out.status != "skip" && s.lab.out.status != "unsupported" && s.second_way(s.lab.out.id).len() > 0 {
+        let id = "${s.lab.out.id}@${s.second_way(s.lab.out.id)}"
         s.open(id, mut cmds)
         return
     }

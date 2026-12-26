@@ -11,8 +11,14 @@ public final class LabFramesModule: Module {
 
     AsyncFunction("stop") { () -> [String: Any] in FrameLog.shared.stop() }.runOnQueue(.main)
 
+    AsyncFunction("settled") { (page: Double, ms: Double, promise: Promise) in Stage.shared.settled(page, ms, promise) }.runOnQueue(.main)
+
+    AsyncFunction("seen") { (what: String, ms: Double, promise: Promise) in Stage.shared.seen(what, ms, promise) }.runOnQueue(.main)
+
     AsyncFunction("facts") { () -> [String: Any] in
-      [
+      _ = Stage.shared
+      return [
+        "model": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "",
         "hz": UIScreen.main.maximumFramesPerSecond,
         "low_power": ProcessInfo.processInfo.isLowPowerModeEnabled,
       ]
@@ -22,6 +28,7 @@ public final class LabFramesModule: Module {
 
     View(BeatView.self) {
       Prop("turn") { (_: BeatView, _: Double) in FrameLog.shared.drawn = true }
+      Prop("page") { (_: BeatView, page: Double) in Stage.shared.page = max(Stage.shared.page, page) }
       Prop("blank") { (_: BeatView, blank: Bool) in FrameLog.shared.blank = blank }
     }
   }

@@ -6,7 +6,10 @@ const STEPS: [i64; 4] = [100, 400, 1000, 2500]
 pub fn motion_script(mut s: State, id: str) -> Vec<Step> {
     match id {
         "motion.views" => s.how("drawn", "One real view per square, placed with move_x and move_y. Blood works out every place on the code thread")
-        "motion.canvas" => s.how("library", "Eight react-native-svg paths, one per color. Blood builds their text every frame")
+        "motion.canvas" => {
+            s.how("drawn", "Blood Native has no canvas. Real views are the fastest way it has, so this is the same as motion.views; the second way is one react-native-svg drawing")
+            if s.lab.way == "svg" { s.how("library", "Eight react-native-svg paths, one per color. Blood builds their text every frame") }
+        }
         "motion.springs" => s.how("drawn", "Springs as formulas in Blood, real views")
         "motion.list" => s.how("system", "Blood Native's list in a real scroll view. ${if s.room.web { "Scrolled by the page's own script, because Blood Native scrolls by code only with the browser's timing" } else { "Its contentOffset prop is set every frame, because Blood Native's own scroll_to can't be timed" }}")
         "motion.layout" => s.how("system", "Blood Native's cmds.animate: layout animation on the main thread")
@@ -129,7 +132,7 @@ pub fn motion_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h
     let blank = false
     match id {
         "motion.views" => squares(mut v, s.lab.phase.to_u64(), m, w, h)
-        "motion.canvas" => squares_path(mut v, s.lab.phase.to_u64(), m, w, h)
+        "motion.canvas" => { if s.lab.way == "svg" { squares_path(mut v, s.lab.phase.to_u64(), m, w, h) } else { squares(mut v, s.lab.phase.to_u64(), m, w, h) } }
         "motion.springs" => springs(mut v, m, w, h)
         "motion.list" => { blank = rows(mut v, s, l, m, h) }
         "motion.layout" => cards(mut v, s, w, h)

@@ -32,12 +32,14 @@ priv fn meet(s: State, mut v: native.View<Msg>) {
     let lab = s.lab
     if lab.job.len() > 0 { v.call("job ${lab.jobs}", "lab", "job", "[${native.quoted(lab.lap)}]") { move r => got(lab.job, r) } }
     if lab.wait >= 0 {
-        v.after("wait ${lab.turn}", lab.wait.to_f32(), .Next(lab.turn))
+        v.after("wait ${lab.turn}", lab.wait.to_f32() + (if lab.calm || lab.see.len() > 0 { 30000.0 } else { 0.0 }), .Next(lab.turn))
+        if lab.calm { v.call("settled ${lab.turn}", "frames", "settled", "[${lab.turn},${lab.wait}]") { move r => .Settled { turn: lab.turn, body: r.body.clone() } } }
+        if lab.see.len() > 0 { v.call("seen ${lab.turn}", "frames", "seen", "[${native.quoted(lab.see)},${lab.wait}]") { move r => .Seen { turn: lab.turn, ok: r.ok, body: r.body.clone() } } }
         if lab.collect { v.call("frames ${lab.turn}", "frames", "stop", "[]") { move r => .Frames { turn: lab.turn, body: r.body.clone() } } }
         if lab.sum { v.call("laps ${lab.turn}", "lab", "laps", "[]") { move r => .Sum(r.body.clone()) } }
-        if lab.shot.len() > 0 {
+        if lab.shot.len() > 0 && !lab.calm {
             let at = shown(s)
-            let body = "{\"app\":\"blood\",\"run\":\"${s.run}\",\"test\":\"${s.page}\",\"phase\":\"${lab.shot}${if lab.second { "@swiftui" } else { "" }}\",\"rect\":[${at.0},${at.1},${at.2},${at.3}],\"dpr\":${s.room.dpr}}"
+            let body = "{\"app\":\"blood\",\"run\":\"${s.run}\",\"test\":\"${s.page}\",\"phase\":\"${lab.shot}${if lab.way.len() > 0 { "@${lab.way}" } else { "" }}\",\"rect\":[${at.0},${at.1},${at.2},${at.3}],\"dpr\":${s.room.dpr}}"
             v.fetch("shot ${lab.turn}", native.Request { url: "${s.server}/shot", method: "POST", body, headers: [("content-type", "application/json")] }) { move _ => .Next(lab.turn) }
         }
         if lab.mark.len() > 0 {
@@ -107,6 +109,8 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
         .Share => { s.note = "share" }
         .Saved { ok, body } => { s.note = if ok { "" } else { "Could not share: $body" } }
         .Next(turn) => { if turn == 0 { s.on_with_it(mut cmds) } else { s.next(turn, mut cmds) } }
+        .Settled { turn, body } => s.settled(turn, body, mut cmds)
+        .Seen { turn, ok, body } => s.seen(turn, ok, body, mut cmds)
         .Frames { turn, body } => s.frames(turn, body, mut cmds)
         .Sum(body) => s.sum(body, mut cmds)
         .Got { name, ok, status, body } => s.got(name, ok, status, body, mut cmds)
@@ -251,6 +255,12 @@ priv fn page(mut v: native.View<Msg>, s: State, l: Look) {
                 badge(mut v, l, s.lab.out.status)
                 v.text("words", s.lab.out.reason, native.Style { font_size: 17.0, line_height: 24.0, text_align: .Center, color: l.ink })
             }
+        }
+    }
+    if s.boot.beats {
+        v.native("mounted", "LabFrames", "", area(0.0, 0.0, 1.0, 1.0)) { v =>
+            let key = v.name("page")
+            v.set_num(v.parent(), key, s.lab.turn.to_f32())
         }
     }
     if full { return }

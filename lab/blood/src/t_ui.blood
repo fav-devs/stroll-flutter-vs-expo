@@ -23,7 +23,8 @@ pub fn ui_script(mut s: State, id: str) -> Vec<Step> {
         return []
     }
     match id {
-        "ui.fields" | "ui.keyboard" => s.how("system", "UITextField and UITextView, by Blood Native's own field")
+        "ui.keyboard" => s.how("system", "UITextField by Blood Native's own field. Blood is told the keyboard's height and lifts the field with a spring. focus_ms runs from the focus to the keyboard being up and the field above it, asked of UIKit")
+        "ui.fields" => s.how("system", "UITextField and UITextView, by Blood Native's own field")
         "ui.tabs" => s.how("system", "UITabBarController through react-native-screens, by Blood Native's own tabs")
         "ui.nav" => s.how("system", "UINavigationController through react-native-screens, by Blood Native's own stack. The bar buttons are words: Blood Native's Screen takes a string, one per side, not an SF Symbol. Two buttons on one side are not possible, so one is left and one is right")
         "ui.refresh" => s.how("system", "UIRefreshControl, by Blood Native's own refresh")
@@ -46,10 +47,10 @@ pub fn ui_script(mut s: State, id: str) -> Vec<Step> {
     if s.room.web && id == "ui.haptics" { s.how("system", "navigator.vibrate, 10 ms for every kind, where the browser has it") }
     if s.room.web && id == "ui.share" { s.how("system", "The browser's share sheet, or its clipboard where it has none") }
     match id {
-        "ui.keyboard" => [.Wait(600), .Shot("before"), .Do(1), .Need { name: "keyboard", ms: 4000 }, .Wait(900), .Shot("open"), .Do(2), .Wait(500)]
+        "ui.keyboard" => [.Wait(600), .Shot("before"), .Do(1), .See { what: "keyboard", ms: 8000 }, .Wait(400), .Shot("open"), .Do(2), .Wait(500)]
         "ui.search" => [.Need { name: "words", ms: 3000 }, .Wait(1200), .Shot("show")]
-        "ui.alert" | "ui.actions" | "ui.popover" => [.Wait(500), .Phase(1), .Wait(1300), .Shot("open"), .Phase(2), .Wait(900)]
-        "ui.sheet" => [.Wait(500), .Phase(1), .Wait(1500), .Shot("medium"), .Phase(2), .Wait(1300), .Shot("large"), .Phase(3), .Wait(1000)]
+        "ui.alert" | "ui.actions" | "ui.popover" => [.Wait(500), .Phase(1), .See { what: "presented", ms: 8000 }, .Wait(600), .Shot("open"), .Phase(2), .See { what: "gone", ms: 8000 }]
+        "ui.sheet" => [.Wait(500), .Phase(1), .See { what: "presented", ms: 8000 }, .Wait(600), .Shot("medium"), .Phase(2), .Wait(1300), .Shot("large"), .Phase(3), .See { what: "gone", ms: 8000 }]
         "ui.tabs" => [.Wait(900), .Shot("top"), .Do(1), .Wait(1100), .Shot("scrolled")]
         "ui.nav" => [.Wait(900), .Shot("top"), .Do(1), .Wait(1100), .Shot("scrolled"), .Phase(1), .Wait(1200), .Shot("pushed")]
         "ui.refresh" => [.Wait(500), .Phase(1), .Wait(700), .Shot("open"), .Wait(700), .Phase(2), .Wait(500)]
@@ -115,7 +116,7 @@ priv struct Picking {
 pub fn ui_heard(mut s: State, id: str, name: str, ok: bool, body: str, mut cmds: native.Cmds<Msg>) {
     match name {
         "missing" => s.fail("The native view was not found: $body")
-        "keyboard" | "painted" => s.lapped(mut cmds)
+        "painted" => s.lapped(mut cmds)
         "ready" => { if s.lab.lap.len() > 0 { s.lapped(mut cmds) } }
         "words" => { s.lab.n = std.json.decode<i64>(body) catch { _ => 0 } }
         "load" => cmds.call("lab", "navigate", "[$body]")
@@ -221,7 +222,7 @@ pub fn ui_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f3
         "ui.list" => system_list(mut v, w, h, "leftToRight", false)
         "ui.rtl" => system_list(mut v, w, h, "rightToLeft", true)
         _ => {
-            host(mut v, "host", "{}", area(0.0, 0.0, w, h)) { v => sw(mut v, "all", "VStackView", "{\"spacing\":14,\"modifiers\":[{\"$$type\":\"padding\",\"horizontal\":20,\"top\":16},{\"$$type\":\"frame\",\"width\":$w,\"height\":$h,\"alignment\":\"${if p > 0 { "center" } else { "top" }}\"}]}") { v => controls(mut v, id, p) } }
+            host(mut v, "host", "{}", area(0.0, 0.0, w, h)) { v => sw(mut v, "all", "VStackView", "{\"spacing\":14,\"modifiers\":[{\"$$type\":\"padding\",\"horizontal\":20,\"top\":16},{\"$$type\":\"frame\",\"width\":$w,\"height\":$h,\"alignment\":\"${if centred(id) { "center" } else { "top" }}\"}]}") { v => controls(mut v, id, p) } }
             if id == "ui.symbols" {
                 for (i, name, kind) in [(0u64, "cloud.sun.rain.fill", "multicolor"), (1, "person.3.sequence.fill", "hierarchical")] {
                     v.native(name, "SymbolModule", "{\"name\":\"$name\",\"type\":\"$kind\",\"weight\":\"regular\"}", area(w / 2.0 - 90.0 + i.to_f32() * 100.0, 170.0, 80.0, 60.0)) { v => if i == 1 { v.prop_color("tintColor", l.accent) } }
@@ -230,6 +231,9 @@ pub fn ui_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f3
         }
     }
 }
+
+/// Pages with something that opens keep one layout, so that opening is all that changes.
+priv fn centred(id: str) -> bool { id == "ui.alert" || id == "ui.actions" || id == "ui.popover" || id == "ui.sheet" }
 
 // ───────── SwiftUI
 
@@ -374,12 +378,12 @@ priv fn pick(second: bool, a: str, b: str) -> str { if second { b.clone() } else
 priv fn system_list(mut v: native.View<Msg>, w: f32, h: f32, direction: str, arabic: bool) {
     host(mut v, "host", "{\"layoutDirection\":\"$direction\"}", area(0.0, 0.0, w, h)) { v =>
         sw(mut v, "list", "ListView", r#"{"modifiers":[{"$type":"listStyle","style":"insetGrouped"}]}"#) { v =>
-            sw(mut v, "first", "SectionView", "{\"title\":\"${pick(arabic, "Settings", "الإعدادات")}\"}") { v =>
+            section(mut v, "first", pick(arabic, "Settings", "الإعدادات")) { v =>
                 end(mut v, "a", "LabelView", "{\"title\":\"${pick(arabic, "Wi-Fi", "شبكة لاسلكية")}\",\"systemImage\":\"wifi\"}")
                 end(mut v, "b", "LabelView", "{\"title\":\"${pick(arabic, "Notifications", "الإشعارات")}\",\"systemImage\":\"bell.badge\"}")
                 end(mut v, "c", "ToggleView", "{\"isOn\":true,\"label\":\"${pick(arabic, "Bluetooth", "بلوتوث")}\",\"systemImage\":\"dot.radiowaves.left.and.right\"}")
             }
-            sw(mut v, "second", "SectionView", "{\"title\":\"${pick(arabic, "More", "المزيد")}\"}") { v =>
+            section(mut v, "second", pick(arabic, "More", "المزيد")) { v =>
                 sw(mut v, "open", "DisclosureGroupView", "{\"label\":\"${pick(arabic, "Details", "تفاصيل")}\",\"isExpanded\":true}") { v =>
                     said(mut v, "one", pick(arabic, "Inside the group", "داخل المجموعة"), "")
                     said(mut v, "two", pick(arabic, "And another", "وواحدة أخرى"), "")
@@ -392,6 +396,9 @@ priv fn system_list(mut v: native.View<Msg>, w: f32, h: f32, direction: str, ara
         }
     }
 }
+
+/// The rows of a section belong into its slot `content`. Without it SwiftUI shows the title alone.
+priv fn section(mut v: native.View<Msg>, key: str, title: str, body: |mut native.View<Msg>| -> ()) { sw(mut v, key, "SectionView", "{\"title\":${native.quoted(title)}}") { v => slot(mut v, "content") { v => body(mut v) } } }
 
 priv fn search(mut v: native.View<Msg>, words: i64, w: f32, h: f32) {
     host(mut v, "host", "{}", area(0.0, 0.0, w, h)) { v =>
@@ -421,7 +428,6 @@ priv fn keyboard(mut v: native.View<Msg>, s: State, l: Look, w: f32, h: f32) {
     let lift = v.spring("lift", std.f32.max(0.0, v.env.keyboard - below), native.Motion { stiffness: 320.0, damping: 34.0 })
     v.col("text", native.Style { padding: 20.0 }) { v => words(mut v, "about", "The field at the bottom takes focus. Blood is told the keyboard's height and moves the field itself.", 17.0, l.soft) }
     v.col("bottom", native.Style { padding: 12.0, background: l.card, move_y: 0.0 - lift, ..area(0.0, h - 68.0, w, 68.0) }) { v => v.field("field", "", native.Field { placeholder: "Write a message", tint: ACCENT }, native.Style { height: 44.0, padding_x: 14.0, radius: 22.0, background: l.paper, font_size: 17.0, color: l.ink }) { move _ => .Nothing } }
-    if v.env.keyboard > 0.0 { v.after("keyboard", 0.0, event("keyboard", "")) }
 }
 
 priv fn plain_rows(mut v: native.View<Msg>, l: Look, count: u64) {

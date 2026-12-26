@@ -63,7 +63,7 @@ pub fn net_script(mut s: State, id: str) -> Vec<Step> {
             steps
         }
         "net.smooth" => {
-            s.note("Blood parses and draws on the same thread")
+            s.note("Blood parses and draws on the same thread. ${if s.lab.way == "pieces" { "A small service in JavaScript hands the text over in pieces of 65,536 letters, one a frame" } else { "The whole text is handed over at once, and Blood Native turns it into bytes letter by letter in JavaScript" }}")
             [.Wait(200), .Do(2), .Play { ms: 6000, key: "all", system: false }, .Do(3)]
         }
         "net.up" => {
@@ -160,7 +160,13 @@ pub fn net_heard(mut s: State, id: str, name: str, ok: bool, status: u32, body: 
             }
         }
         "net.big" | "net.smooth" => {
-            if name == "text" {
+            if name == "piece" {
+                if ok && body.starts_with("part ") { s.lab.words.push(body[5..body.len()].clone()) } else if ok && body == "end" {
+                    s.lab.text = std.text.join(s.lab.words, "")
+                    s.lab.words = []
+                    cmds.send(event("parse", ""))
+                } else { s.fail("The big answer did not come: $body") }
+            } else if name == "text" {
                 if !ok {
                     s.fail("The big answer did not come: $body")
                     return
@@ -247,7 +253,11 @@ pub fn net_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f
     match id {
         "net.small" => { if s.lab.n > 0 { v.fetch("${s.lab.n}", native.Request { url: "$at/net/json?n=1" }) { move r => got("answer", r) } } }
         "net.many" => { if s.lab.n > 0 { for i in 0..40 { v.fetch("$i", native.Request { url: "$at/net/json?n=20&i=$i" }) { move r => got("one", r) } } } }
-        "net.big" | "net.smooth" => { if s.lab.n > 0 { v.fetch("big ${s.lab.n}", native.Request { url: "$at/net/json?n=20000&round=${s.lab.n}" }) { move r => got("text", r) } } }
+        "net.big" | "net.smooth" => {
+            if s.lab.n == 0 { return }
+            let url = "$at/net/json?n=20000&round=${s.lab.n}"
+            if s.lab.way == "pieces" { v.listen("big ${s.lab.n}", "pieces", "part", "[${native.quoted(url)},65536]") { move r => got("piece", r) } } else { v.fetch("big ${s.lab.n}", native.Request { url }) { move r => got("text", r) } }
+        }
         "net.up" => { if s.lab.n > 0 { v.fetch("up ${s.lab.n}", native.Request { url: "$at/net/upload", method: "POST", body: s.lab.text.clone(), headers: [("content-type", "text/plain")] }) { move r => got("answer", r) } } }
         "net.stop" => {
             if p == 1 || p == 4 { v.fetch("count $p", native.Request { url: "$at/net/aborted?at=$p" }) { move r => got("count", r) } }

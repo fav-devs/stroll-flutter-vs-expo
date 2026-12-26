@@ -7,6 +7,19 @@ fn later(mut t: native.Test<State, Msg>, ms: f32) {
     t.frame()
 }
 
+/// The main thread says that the page is on the screen, for as long as it is asked.
+fn on_screen(mut t: native.Test<State, Msg>) {
+    for _ in 0..20 {
+        let asked = false
+        for c in t.screen.calls {
+            if c.token != 0 && c.module == "frames" && c.method == "settled" { asked = true }
+        }
+        if !asked { return }
+        t.reply("frames", 200, "1 16")
+        later(mut t, 1.0)
+    }
+}
+
 /// A phone that has started, with a collector or without.
 fn phone(collector: bool) -> native.Test<State, Msg> {
     let t = native.Test.open(State {}, draw, on)
@@ -28,9 +41,10 @@ fn planned(only: str) -> native.Test<State, Msg> {
 fn answer(s: State, module: str, method: str, args: str) -> str {
     let n = s.lab.list.len()
     match module {
-        "frames" => if method == "stop" { r#"{"js":[100,280,310,320,340,360],"ui":[290,310,320,330,340],"fresh":[295,310,330,350],"blanks":1}"# } else { "" }
+        "frames" => if method == "settled" { "1 20" } else if method == "seen" { "yes UIAlertController" } else if method == "stop" { r#"{"js":[100,280,310,320,340,360],"ui":[290,310,320,330,340],"fresh":[295,310,330,350],"blanks":1}"# } else { "" }
         "http" => {
             if args.contains("/net/json?n=20&") { return people(20) }
+            if args.contains("/net/json?n=20000&") { return people(20000) }
             if args.contains("/net/upload") { return "{\"bytes\":5242880}" }
             if args.contains("/net/aborted") { return "{\"count\":${n + 3}}" }
             if args.contains("/net/broken") { return "{\"n\":3,\"items\":[{" }
@@ -73,6 +87,7 @@ test "a phone finds no collector and still opens" {
     assert t.has("all/tests/list/net.small")
     t.tap("all/tests/list/net.small")
     later(mut t, 100.0)
+    on_screen(mut t)
     assert t.app.state.results[0].status == "skip"
     assert t.app.state.results[0].reason == "no collector"
     t.tap("all/header/back")
@@ -118,13 +133,14 @@ fn happen(mut t: native.Test<State, Msg>, id: str) {
         "ui.map" => send(mut t, "all/body/map", "onCameraMove", "{}")
         "ui.web" => send(mut t, "all/body/web", "onLoadingFinish", "{}")
         "ui.video" => send(mut t, "all/body/video", "onFirstFrameRender", "{}")
-        "ui.keyboard" => {
-            if t.app.state.lab.need != "keyboard" { return }
-            let w = native.Wire { words: [native.EV_ENV] }
-            native.Env { keyboard: 336.0 }.write(mut w)
-            t.feed(w)
-        }
         "gpu.shader" => send(mut t, "all/body/shader", "onMessage", "{\"data\":\"[100,310,320,330]\"}")
+        "net.smooth" => {
+            if t.app.state.lab.way != "pieces" || t.app.state.lab.n == 0 || t.app.state.lab.words.len() > 0 { return }
+            let all = people(20000)
+            t.emit("pieces", "part", "part ${all[0..1000]}")
+            t.emit("pieces", "part", "part ${all[1000..all.len()]}")
+            t.emit("pieces", "part", "end")
+        }
         "gpu.zoom" => send(mut t, "all/body/moved/big", "onDisplay", "{}")
         "image.grid" | "image.cache" => { for i in 0..100 { send(mut t, "all/body/$i", "onDisplay", "{}") } }
         "image.formats" => { if t.app.state.lab.words.len() == 0 { for name in NAMES { send(mut t, "all/body/$name", "onDisplay", "{}") } } }
@@ -147,7 +163,8 @@ fn happen(mut t: native.Test<State, Msg>, id: str) {
 
 /// Plays one test to its end on a phone that answers everything.
 fn play(id: str) -> Result {
-    let t = planned("\"$id\"")
+    let id_plain = plain(id)
+    let t = planned("\"$id_plain\"")
     let turns: u64 = 0
     while t.app.state.auto && turns < 4000 {
         turns += 1
@@ -159,11 +176,16 @@ fn play(id: str) -> Result {
             t.reply(c.1, 200, answer(t.app.state, c.1, c.2, c.3))
             continue
         }
-        happen(mut t, id)
+        happen(mut t, id_plain)
         t.wait(120.0)
         t.frame()
     }
-    for r in t.app.state.results { assert r.status != "fail" || r.id == id }
+    for r in t.app.state.results {
+        if r.status == "fail" { return r.clone() }
+    }
+    for r in t.app.state.results {
+        if r.id == id { return r.clone() }
+    }
     t.app.state.results[0].clone()
 }
 
@@ -189,11 +211,79 @@ test "every page that moves plays on a phone" { all_play(["share", "motion", "gp
 test "pictures and camera play on a phone" { all_play(["image", "camera"]) }
 
 test "the short network, storage and system tests play on a phone" {
-    for id in ["store.secret", "store.sql", "store.keep", "system.clip", "system.info", "net.many"] {
+    for id in ["store.secret", "store.sql", "store.keep", "system.clip", "system.info", "net.many", "net.smooth"] {
         let r = play(id)
         if r.status != "pass" { let _ = dbg("$id: ${r.status} ${r.reason}") }
         assert r.status == "pass"
     }
+}
+
+test "the big answer in pieces is put together and parsed" {
+    let r = play("net.smooth@pieces")
+    assert r.id == "net.smooth@pieces"
+    assert r.status == "pass"
+    assert !r.notes.contains("of 2 answers")
+}
+
+/// Answers every call but the ones to `module`.`method`, until that one is asked.
+fn until(mut t: native.Test<State, Msg>, method: str) {
+    let turns: u64 = 0
+    while turns < 300 {
+        turns += 1
+        let call: Option<(str, str, str)> = .None
+        for c in t.screen.calls {
+            if c.token == 0 { continue }
+            if c.module == "frames" && c.method == method { return }
+            if call is .None { call = .Some((c.module.clone(), c.method.clone(), c.args.clone())) }
+        }
+        if call is .Some(c) { t.reply(c.0, 200, answer(t.app.state, c.0, c.1, c.2)) } else { later(mut t, 100.0) }
+    }
+    assert turns < 300
+}
+
+test "no picture is asked for before the main thread shows the page" {
+    let t = planned("\"ui.buttons\"")
+    until(mut t, "settled")
+    assert t.called("frames", "settled").ends_with(",1000]")
+    assert t.prop("all/mounted", "page") == "${t.app.state.lab.turn}.0"
+    later(mut t, 5000.0)
+    assert t.app.state.lab.shot == ""
+    t.reply("frames", 200, "1 4800")
+    assert t.app.state.lab.shot == "show"
+    assert t.app.state.lab.calm
+    t.reply("frames", 200, "1 16")
+    assert !t.app.state.lab.calm
+    assert t.called("http", "fetch").contains("/shot")
+}
+
+test "an alert that does not open is a failure" {
+    let t = planned("\"ui.alert\"")
+    until(mut t, "seen")
+    t.reply("frames", 200, "no UIKit presented nothing")
+    assert t.app.state.lab.out.status == "fail"
+    assert t.app.state.lab.out.reason == "Not seen on the screen: UIKit presented nothing"
+    until(mut t, "seen")
+    t.reply("frames", 200, "yes")
+    assert t.app.state.lab.out.status == "fail"
+}
+
+test "a phone that can't tell what is on the screen goes on by the clock" {
+    let t = planned("\"ui.buttons\"")
+    until(mut t, "settled")
+    later(mut t, 31100.0)
+    assert t.app.state.blind
+    assert t.app.state.lab.shot == "show"
+}
+
+test "the rows of a list are in the slot that SwiftUI shows" {
+    let t = planned("\"ui.list\"")
+    until(mut t, "settled")
+    assert t.has("all/body/host/list/first/slot content/a")
+}
+
+test "the saved run says who worked out the motion" {
+    assert play("glass.move").animated_by == "code"
+    assert play("motion.layout").animated_by == "system"
 }
 
 /// Opens one test on a phone by hand.
@@ -256,10 +346,11 @@ test "glass that fades is done a second time with SwiftUI" {
     while t.app.state.auto && turns < 400 {
         turns += 1
         let shot = t.called("http", "fetch")
-        if t.app.state.lab.shot.len() > 0 && shot.contains("/shot") {
+        if t.app.state.lab.shot.len() > 0 && !t.app.state.lab.calm && shot.contains("/shot") {
             phases.push("${t.app.state.lab.shot}${if shot.contains("@swiftui") { "@" } else { "" }}")
         }
-        if t.app.state.lab.shot.len() > 0 || t.app.state.lab.mark.len() > 0 { t.reply("http", 200, "{}") }
+        if !t.app.state.lab.calm && (t.app.state.lab.shot.len() > 0 || t.app.state.lab.mark.len() > 0) { t.reply("http", 200, "{}") }
+        on_screen(mut t)
         t.wait(120.0)
         t.frame()
     }
@@ -277,6 +368,7 @@ test "without liquid glass the glass pages say so" {
     t.tap("all/home/groups/glass")
     t.tap("all/tests/list/glass.move")
     later(mut t, 50.0)
+    on_screen(mut t)
     assert t.app.state.results[0].status == "unsupported"
 }
 

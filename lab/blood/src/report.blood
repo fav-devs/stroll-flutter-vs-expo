@@ -67,6 +67,8 @@ priv fn result(mut out: std.bytes.Bytes, r: Result) {
         series(mut out, "frames", r.frames)
         out.push_str(",")
         put(mut out, "frame_source", r.source)
+        out.push_str(",")
+        put(mut out, "animated_by", r.animated_by)
     }
     if r.frames_js.len() > 0 {
         out.push_str(",")

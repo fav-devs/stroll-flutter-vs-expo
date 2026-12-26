@@ -38,7 +38,7 @@ pub fn show(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h: f32) 
 }
 
 pub fn perform(mut s: State, n: i64, mut cmds: native.Cmds<Msg>) {
-    let id = s.lab.out.id.clone()
+    let id = plain(s.lab.out.id)
     match s.lab.group {
         "ui" => ui_do(mut s, id, n, mut cmds)
         "share" => share_do(mut s, id, n, mut cmds)
@@ -54,7 +54,7 @@ pub fn perform(mut s: State, n: i64, mut cmds: native.Cmds<Msg>) {
 }
 
 pub fn heard(mut s: State, name: str, ok: bool, status: u32, body: str, mut cmds: native.Cmds<Msg>) {
-    let id = s.lab.out.id.clone()
+    let id = plain(s.lab.out.id)
     match s.lab.group {
         "ui" => ui_heard(mut s, id, name, ok, body, mut cmds)
         "glass" => {}

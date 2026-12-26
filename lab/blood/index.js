@@ -39,7 +39,7 @@ services.add('lab', {
     const facts = beats ? await beats.facts() : { hz: 0, low_power: false }
     const engine = require('./package.json')['blood-native'].engine
     return {
-      id, server: '', os: String(Platform.Version), device: device.modelName ?? device.modelId ?? 'iPhone', simulator: !device.isDevice,
+      id, server: '', os: String(Platform.Version), device: facts.model || device.modelId || 'iPhone', simulator: !device.isDevice,
       hz: facts.hz, low_power: facts.low_power ? 1 : 0, glass: !!native('ExpoGlassEffect')?.isLiquidGlassAvailable,
       mode: __DEV__ ? 'debug' : 'release', engine: __DEV__ ? 'javascript' : engine, beats: !!beats, runs: runs().length,
     }
@@ -106,6 +106,9 @@ services.add('frames', {
     const ui = beats ? await beats.stop() : { ticks: [], fresh: [], blanks: 0 }
     return { js: seen, ui: ui.ticks, fresh: ui.fresh, blanks: ui.blanks }
   },
+  // what the main thread knows of the screen
+  settled: (page, ms) => beats.settled(page, ms),
+  seen: (what, ms) => beats.seen(what, ms),
 })
 
 // ───────── files
@@ -259,6 +262,23 @@ services.add('stream', {
         const { done, value } = await body.read()
         if (done) break
         run(`part ${words.decode(value, { stream: true })}`)
+      }
+      run('end')
+    }
+    read().catch((error) => run(`error ${error.message}`))
+    return { remove: () => abort.abort() }
+  },
+})
+
+// a long answer in pieces, one a frame: a piece costs little to hand to Blood, the whole stops everything
+services.add('pieces', {
+  addListener(_, run, url, size) {
+    const abort = new AbortController()
+    const read = async () => {
+      const whole = await (await fetch(url, { signal: abort.signal })).text()
+      for (let at = 0; at < whole.length && !abort.signal.aborted; at += size) {
+        run(`part ${whole.slice(at, at + size)}`)
+        await frame()
       }
       run('end')
     }

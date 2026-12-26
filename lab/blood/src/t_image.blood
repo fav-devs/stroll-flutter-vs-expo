@@ -5,7 +5,7 @@ const NAMES: [str; 7] = ["jpg", "png", "webp", "avif", "heic", "gif", "svg"]
 
 pub fn image_script(mut s: State, id: str) -> Vec<Step> {
     if id == "image.text" { s.how("system", "Text views, one per size") } else if s.room.web { s.how("system", "Blood Native's image, an img in the browser. Blood Native has no event for a loaded picture, so a small script asks the page") } else { s.how("library", "expo-image 58.0.19, by name, because Blood Native's own image has no event for a loaded picture. Shown is its onDisplay event") }
-    if id == "image.bands" { s.how("system", "The picture above, Blood Native's own two-color gradient below") }
+    if id == "image.bands" { s.how("system", "The picture above, Blood Native's own two-color gradient below, with a gap of 12 points between them") }
     if id == "image.color" { s.note(if s.room.web { "Blood Native's colors are 32-bit sRGB, and its browser host turns every color prop into rgba(): no P3 red here" } else { "Blood Native's colors are 32-bit sRGB. The P3 red is set by the prop's name with set_json, with a color space" }) }
     if id == "image.fade" { s.note(if s.room.web { "The fade is Blood's; the small picture is made soft by the page's backdrop-filter" } else { "The fade is Blood's, over a small picture with expo-image's blurRadius" }) }
     match id {
@@ -104,10 +104,10 @@ pub fn image_page(mut v: native.View<Msg>, s: State, id: str, m: f32, w: f32, h:
         "image.formats" => formats(mut v, s, l, w)
         "image.shrink" => photo(mut v, s, "rings", "/img/rings.png", .Cover, "", area(w / 2.0 - 90.0, h / 2.0 - 90.0, 180.0, 180.0))
         "image.bands" => {
-            let high = h / 2.0 - 30.0
+            let high = h / 2.0 - 36.0
             photo(mut v, s, "ramp", "/img/ramp.png", .Stretch, "", area(0.0, 0.0, w, high))
-            v.space("own", native.Style { background: native.rgb(0x0B1026), gradient_to: ACCENT, gradient_angle: 90.0, ..area(0.0, high, w, high) })
-            v.text("names", "Above: ramp.png. Below: Blood Native's gradient.", native.Style { font_size: 15.0, color: l.soft, text_align: .Center, ..area(0.0, high * 2.0 + 18.0, w, 30.0) })
+            v.space("own", native.Style { background: native.rgb(0x0B1026), gradient_to: ACCENT, gradient_angle: 90.0, ..area(0.0, high + 12.0, w, high) })
+            v.text("names", "Above: ramp.png. Below: Blood Native's gradient.", native.Style { font_size: 15.0, color: l.soft, text_align: .Center, ..area(0.0, high * 2.0 + 24.0, w, 30.0) })
         }
         "image.color" => {
             photo(mut v, s, "p3", "/img/p3.png", .Cover, "", area(0.0, 20.0, w, w / 2.0))
