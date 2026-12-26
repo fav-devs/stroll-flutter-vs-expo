@@ -1,0 +1,7 @@
+{"t":1798269674746,"hello":true,"start_ms":2248.4}
+{"t":1798269685719,"shot_failed":"ui.toggles.show","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
+{"t":1798269692124,"shot_failed":"ui.segmented.show","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
+{"t":1798269705617,"shot_failed":"ui.keyboard.open","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
+{"t":1798269733845,"shot_failed":"ui.sheet.medium","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
+{"t":1798269766660,"shot_failed":"ui.color.show","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
+{"t":1798269780440,"shot_failed":"ui.map.show","reason":"Note: No display specified. Defaulting to display: BF829974-D497-48CC-8008-F35128FC737A (screenID: 1, name: LCD)"}
