@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Synthetic app, only for the tests of the collector</title>
+<body style="margin:0;font:16px system-ui"><div id="stage" style="position:absolute;left:21px;top:200px;width:360px;height:420px;background:repeating-linear-gradient(90deg,#FF5A2A 0 24px,#1B8CF8 24px 48px,#C2EF45 48px 72px,#111114 72px 96px,#FFF 96px 120px,#A3123A 120px 144px)"><div id="glass" style="position:absolute;left:60px;top:150px;width:240px;height:120px;border-radius:32px;backdrop-filter:blur(14px);background:#fff3"></div></div>
+<script type="module">
+// Speaks the same contract as the real apps. Served as `blood` it hangs in gpu.shadow, served as `expo` it loses its glass.
+const q = new URLSearchParams(location.search), server = q.get('server') ?? '', app = location.pathname.split('/')[2], run = `${app}-synthetic-${Math.random().toString(36).slice(2, 8)}`
+const post = (p, b) => fetch(server + p, { method: 'POST', body: JSON.stringify(b) }).then((r) => r.json()), frame = () => new Promise(requestAnimationFrame), glass = document.getElementById('glass')
+await frame(); await post('/hello', { app, run }); const plan = await (await fetch(`${server}/plan?app=${app}`)).json()
+const data = { schema: 1, app, run, framework: 'Synthetic 0', mode: 'debug', platform: 'web', os: 'Test', device: 'Synthetic', simulator: false, screen: { width: 402, height: 874, dpr: 2, hz: 60 }, started: new Date().toISOString(), done: false, tests: [] }
+const add = async (t) => { data.tests.push({ how: 'drawn', ms: 1, reason: '', notes: 'synthetic', metrics: {}, ...t }); localStorage['lab:' + app] = JSON.stringify([data]); await post('/results', data) }
+const shot = (test, phase) => post('/shot', { app, run, test, phase, rect: [21, 200, 360, 420], dpr: 2 })
+const want = (id) => !plan.skip.includes(id) && (!plan.only.length || plan.only.includes(id) || plan.only.includes(id.split('.')[0]))
+if (plan.auto) {
+  if (want('glass.still')) { glass.hidden = true; await shot('glass.still', 'none'); glass.hidden = false; await shot('glass.still', 'regular'); await add({ id: 'glass.still', status: 'look' }) }
+  if (want('glass.fade-out')) { await shot('glass.fade-out', 'before'); if (app === 'expo') glass.hidden = true; await shot('glass.fade-out', 'after'); glass.hidden = false; await add({ id: 'glass.fade-out', status: 'look' }) }
+  if (want('gpu.shadow')) { if (app === 'blood') await new Promise(() => {}); await post('/mark', { app, run, test: 'gpu.shadow', what: 'start' }); const t = []; let last = await frame(); for (let i = 0; i < 90; i++) { const now = await frame(); if (now > last) t.push(now - last); last = now } await post('/mark', { app, run, test: 'gpu.shadow', what: 'end' }); await add({ id: 'gpu.shadow', status: 'pass', frames: { all: t }, frame_source: 'raf' }) }
+  if (want('store.keep')) { const old = localStorage.kept; localStorage.kept = run; await add({ id: 'store.keep', status: plan.relaunch ? 'pass' : 'skip', reason: plan.relaunch ? '' : 'needs a second start', metrics: plan.relaunch ? { kept: old ? 1 : 0 } : {} }) }
+  data.done = true; await post('/results', data)
+}
+</script>

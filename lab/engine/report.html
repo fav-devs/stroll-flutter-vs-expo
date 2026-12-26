@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lab report</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --axis:#c2c2c2; --accent:#5b3df5; --good:#006c10; --bad:#b4232a; --badbg:#dc3c3d14; --goodbg:#0aac2318; --flutter:#257de0; --expo:#f47230; --blood:#00b894; --swift:#f2a600 }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --accent:#a99bff; --good:#53c556; --bad:#ff8c8c; --badbg:#dc3c3d2e; --goodbg:#0aac2326; --flutter:#338ced; --expo:#e76624; --blood:#00a888; --swift:#d28e05 } }
+:root[data-theme="dark"] { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --accent:#a99bff; --good:#53c556; --bad:#ff8c8c; --badbg:#dc3c3d2e; --goodbg:#0aac2326; --flutter:#338ced; --expo:#e76624; --blood:#00a888; --swift:#d28e05 }
+* { box-sizing: border-box }
+html { scroll-padding-top: 64px; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main, header { max-width: 1120px; margin: 0 auto; padding: 0 16px }
+header { padding-top: 32px }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em }
+h2 { font-size: 21px; margin: 0; line-height: 1.3 }
+h3 { font-size: 16px; margin: 24px 0 8px }
+p { margin: 8px 0; max-width: 72ch; overflow-wrap: anywhere }
+.quiet { color: var(--ink2) } .small { font-size: 13px }
+button, select, .button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); cursor: pointer }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; align-items: center }
+#where { max-width: 100%; min-width: 0 } .bar select { width: 100%; min-width: 0; text-overflow: ellipsis }
+body.drop::after { content: "Drop the result files"; position: fixed; inset: 12px; display: grid; place-items: center; border: 3px dashed var(--accent); border-radius: 20px; background: color-mix(in srgb, var(--page) 88%, transparent); font-size: 24px; z-index: 9 }
+nav { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); margin: 0 -16px 24px; padding: 0 12px; overflow-x: auto; white-space: nowrap }
+nav a { display: inline-block; padding: 12px 8px; color: var(--ink2); text-decoration: none; font-size: 14px }
+nav a:hover { color: var(--ink) }
+section { margin: 0 0 48px }
+.apps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; padding: 0; list-style: none; font-size: 14px }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px }
+.scroll { overflow-x: auto; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; min-width: 118px; font-weight: 400 }
+thead th { font-weight: 600; border-bottom: 1px solid var(--axis); white-space: nowrap }
+th:first-child { position: sticky; left: 0; background: var(--surface); min-width: 132px; max-width: 210px; z-index: 1 }
+tbody.test + tbody.test { border-top: 1px solid var(--line) }
+tr.head th:first-child { font-weight: 600 }
+tr.num th:first-child { color: var(--ink2); padding-left: 20px }
+tr.num td, tr.num th { padding-top: 2px }
+td b { font-weight: 600 } td .sub { display: block; color: var(--ink2); font-size: 12px }
+.tag { display: inline-block; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap }
+.tag.good { color: var(--good); background: var(--goodbg) } .tag.bad { color: var(--bad); background: var(--badbg) } .tag.none { color: var(--ink2); background: var(--line) }
+.why { font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; display: block; max-width: 34ch }
+#score th, #score td { min-width: 96px }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 8px 0 }
+summary { padding: 12px 16px; cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px }
+summary span { font-weight: 400; color: var(--ink2) }
+.in { padding: 0 16px 16px }
+.shots { display: grid; gap: 16px } .shots .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px }
+figure { margin: 0; flex: none } figure img { display: block; height: 220px; width: auto; max-width: none; border-radius: 10px; border: 1px solid var(--line); background: var(--line) }
+figcaption { font-size: 12px; color: var(--ink2); margin-top: 4px }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px } .steps button { min-height: 36px; padding: 4px 12px; font-size: 14px } .steps button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.chart { position: relative; touch-action: pan-y; border-radius: 8px } .chart svg { display: block; width: 100%; overflow: visible } .chart text { fill: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 16px #0002; white-space: nowrap; z-index: 3 }
+.tip i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px }
+.empty { padding: 32px 20px; background: var(--surface); border: 1px dashed var(--axis); border-radius: 14px }
+ul.plain { margin: 8px 0; padding-left: 20px; font-size: 14px } ul.plain li { overflow-wrap: anywhere }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lab report</h1>
+  <p class="quiet" id="about" role="status"></p>
+  <div class="bar" id="bar">
+    <label id="where" hidden><span class="hide">Device</span><select id="place"></select></label>
+    <label class="button" tabindex="0" id="openlabel">Open result files<input class="hide" id="open" type="file" accept=".json,application/json" multiple tabindex="-1"></label>
+    <button id="reload" type="button">Read this browser again</button>
+  </div>
+</header>
+<main id="main"></main>
+<script type="application/json" id="data"></script>
+<script type="module">
+import * as S from './stats.mjs'
+
+const $ = (id) => document.getElementById(id)
+/** Text always goes in as text: names and messages come from result files. */
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v !== null && v !== undefined && v !== false) k === 'class' ? (e.className = v) : k === 'style' ? (e.style.cssText = v) : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v === true ? '' : v); e.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); return e }
+function svg(tag, props = {}, ...kids) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e }
+const name = (a) => S.NAMES[a], key = (a) => el('span', { class: 'key', style: `background:var(--${a})`, 'aria-hidden': 'true' })
+const num = (v) => { if (v === null || v === undefined) return '–'; const a = Math.abs(v); return v.toLocaleString('en', { maximumFractionDigits: a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3 }) }
+const unitOf = (u) => (u ? (u === '%' || u === '×' ? u : ' ' + u) : '')
+const STATUS = { pass: ['passed', 'none'], look: ['to look at', 'none'], fail: ['✕ failed', 'bad'], unsupported: ['— not possible', 'bad'], skip: ['not run', 'none'] }
+const HOW = { system: 'system control', library: 'a package', drawn: 'drawn by the framework', none: '' }
+
+let saved = [], dropped = [], local = [], ready = null, notes = [], made = null, at = 0
+
+function readLocal() {
+  local = []
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), app = /^lab:([a-z]+)$/.exec(k)?.[1]; if (!S.NAMES[app]) continue; let list; try { list = JSON.parse(localStorage.getItem(k)) } catch { continue } if (Array.isArray(list)) for (const data of list) local.push({ data, name: `${name(app)} in this browser` }) } } catch { /* storage is switched off */ }
+}
+async function readSaved() {
+  const inside = $('data').textContent.trim()
+  if (inside) { const d = JSON.parse(inside); saved = d.runs; notes = d.problems ?? []; made = d.made; return }
+  if (!location.protocol.startsWith('http')) return
+  const get = async (f) => { try { const r = await fetch(f, { cache: 'no-cache' }); return r.ok ? await r.json() : null } catch { return null } }
+  const d = await get('./runs.json'); if (d?.runs) { saved = d.runs; notes = d.problems ?? []; made = d.made; return }
+  const s = await get('./summary.json'); if (s?.places) { ready = s; made = s.made }
+}
+async function take(files) {
+  for (const f of files) try { const d = JSON.parse(await f.text()); if (d.places && !d.tests) { ready = d; continue } for (const data of Array.isArray(d) ? d : d.runs ? d.runs.map((r) => r.data) : [d]) dropped.push({ data, name: f.name }) } catch { notes.push({ run: f.name, level: 'error', text: 'This is not a result file.' }) }
+  at = 0; draw()
+}
+
+function draw() {
+  const input = [...saved, ...local, ...dropped], out = $('main'); out.replaceChildren()
+  const sum = input.length || !ready ? S.analyse(input) : ready, problems = [...notes, ...(sum.problems ?? [])]
+  const count = sum.places.reduce((n, p) => n + Object.values(p.apps).reduce((m, a) => m + a.runs.length, 0), 0)
+  $('about').textContent = count ? `${count} ${count === 1 ? 'run' : 'runs'}${made ? `, report made ${new Date(made).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}${local.length ? `. ${local.length} from this browser` : ''}` : 'No results yet.'
+  $('where').hidden = sum.places.length < 2
+  $('place').replaceChildren(...sum.places.map((p, i) => el('option', { value: i, selected: i === at }, `${p.label} (${Object.keys(p.apps).map(name).join(', ')})`)))
+  if (!sum.places.length) out.append(el('div', { class: 'empty' }, el('h2', {}, 'Nothing to show yet'), el('p', {}, 'Run the tests in one of the web apps on this site and come back, or drop result files anywhere on this page. An app’s “Share data” button gives you such a file.')))
+  else place(out, sum.places[at] ?? sum.places[0])
+  if (problems.length) out.append(el('section', { id: 'problems' }, el('details', {}, el('summary', {}, 'Problems in the data ', el('span', {}, `${problems.length}`)), el('div', { class: 'in' }, el('ul', { class: 'plain' }, problems.map((p) => el('li', {}, el('b', {}, p.level === 'error' ? 'Wrong: ' : 'Note: '), `${p.run}: ${p.text}`)))))))
+}
+
+function place(out, p) {
+  const apps = Object.keys(p.apps), used = Object.keys(p.score)
+  out.append(el('nav', { 'aria-label': 'Groups' }, el('a', { href: '#overview' }, 'Overview'), used.map((g) => el('a', { href: '#' + g }, S.groups[g]))))
+  out.append(el('section', { id: 'overview' }, el('h2', {}, p.label), p.machine && el('p', { class: 'quiet small' }, `Ran on ${p.machine}`),
+    el('ul', { class: 'apps' }, apps.map((a) => el('li', {}, key(a), el('b', {}, name(a)), ` ${p.apps[a].framework}, ${p.apps[a].mode}, ${p.apps[a].hz ?? '?'} Hz, ${p.apps[a].runs.length} ${p.apps[a].runs.length === 1 ? 'run' : 'runs'}${p.apps[a].runs.some((r) => !r.done) ? ' (not all finished)' : ''}`))),
+    p.words.notes.map((t) => el('p', {}, t)), el('h3', {}, 'Scoreboard'), scoreboard(p, apps, used),
+    el('p', { class: 'quiet small' }, `A win is a test where one framework is clearly best in at least one number and clearly behind in none. “Clearly” means the 95 % intervals don’t overlap and the gap is over 5 %. Swift is there as a control and takes no part in winning.`)))
+  for (const g of used) {
+    const list = S.tests.filter((t) => t.group === g && p.tests[t.id])
+    out.append(el('section', { id: g, 'aria-labelledby': g + '-h' }, el('h2', { id: g + '-h' }, S.groups[g]), el('p', {}, p.words.groups[g]), results(p, apps, list), list.map((t) => more(p, apps, t))))
+  }
+}
+
+function scoreboard(p, apps, used) {
+  const parts = [['win', 'won'], ['tie', 'level'], ['mixed', 'mixed'], ['behind', 'behind'], ['unsure', 'too few rounds'], ['unsupported', 'not possible'], ['fail', 'failed'], ['gone', 'glass gone'], ['skip', 'not run']]
+  return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Scoreboard' }, el('table', { id: 'score' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Group'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
+    el('tbody', {}, used.map((g) => el('tr', {}, el('th', { scope: 'row' }, S.groups[g]), apps.map((a) => {
+      const s = p.score[g][a], has = parts.filter(([k]) => s[k])
+      return el('td', {}, has.length ? has.map(([k, t]) => el('span', { class: 'sub', style: 'color:var(--ink)' }, el('b', {}, String(s[k])), ' ' + t)) : el('span', { class: 'quiet' }, s.other ? `${s.other} ${a === S.CONTROL ? 'done, not ranked' : 'without a ranking'}` : '–'))
+    }))))))
+}
+
+function results(p, apps, list) {
+  return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Results' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Test'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
+    list.map((t) => { const r = p.tests[t.id]; return el('tbody', { class: 'test' },
+      el('tr', { class: 'head' }, el('th', { scope: 'row' }, t.title), apps.map((a) => { const c = r.cells[a]; if (!c) return el('td', { class: 'quiet' }, 'no result'); const [text, kind] = STATUS[c.status]
+        return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none'), style: 'margin-left:4px' }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
+          c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason)) })),
+      r.rows.map((row) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, row.title), apps.map((a) => cell(row, a))))) })))
+}
+function cell(row, a) {
+  const v = row.values[a]; if (!v) return el('td', {}, el('span', { class: 'quiet' }, '–'))
+  const x = row.apps[a] ?? {}, u = unitOf(row.unit), wide = v.lo !== null && num(v.lo) !== num(v.hi)
+  const tag = x.verdict === 'best' ? el('span', { class: 'tag good' }, '✓ best') : x.verdict === 'behind' && x.ratio ? el('span', { class: 'tag none' }, `${num(x.ratio)}× worse`) : x.verdict === 'not comparable' ? el('span', { class: 'tag none' }, 'not comparable') : null
+  return el('td', {}, el('b', {}, num(v.value) + u), ' ', tag, wide && el('span', { class: 'sub' }, `${num(v.lo)} to ${num(v.hi)}`), v.lo === null && el('span', { class: 'sub' }, `${v.n} ${v.n === 1 ? 'round' : 'rounds'}, too few to compare`),
+    v.worst !== undefined && el('span', { class: 'sub' }, `95 % under ${num(v.p95)} ms, worst ${num(v.worst)} ms${v.dropped === null ? '' : `, ${num(v.dropped * 100)} % dropped`}`), x.verdict === 'not comparable' && el('span', { class: 'why' }, x.reason))
+}
+
+function more(p, apps, t) {
+  const cells = p.tests[t.id].cells, on = apps.filter((a) => cells[a]), frames = on.filter((a) => Object.keys(cells[a].frames).length), shots = on.filter((a) => cells[a].shots?.length)
+  const facts = on.filter((a) => cells[a].notes || Object.keys(cells[a].extra).length || cells[a].outside)
+  if (!frames.length && !shots.length && !facts.length) return null
+  const d = el('details', {}, el('summary', {}, t.title, el('span', {}, ' · ' + [frames.length && 'frame times', shots.length && 'pictures', facts.length && 'notes'].filter(Boolean).join(', '))))
+  let done = false; const fill = () => { if (done) return; done = true
+    d.append(el('div', { class: 'in' }, el('p', { class: 'quiet small' }, t.does.replaceAll('`', '')), frames.length ? frameCharts(p, frames, cells, t) : null,
+      shots.length ? el('div', { class: 'shots' }, shots.map((a) => el('div', {}, el('p', { class: 'small' }, key(a), el('b', {}, name(a)), cells[a].glass ? ` ${glassWords(cells[a].glass)}` : ''), el('div', { class: 'row', tabindex: '0', role: 'group', 'aria-label': `Pictures of ${name(a)}` }, cells[a].shots.map((s) => el('figure', {}, el('img', { src: s.src, width: s.w, height: s.h, loading: 'lazy', alt: `${name(a)}, ${t.title}: ${s.phase}` }), el('figcaption', {}, s.phase))))))) : null,
+      facts.length ? el('ul', { class: 'plain' }, facts.map((a) => el('li', {}, el('b', {}, name(a) + ': '), [cells[a].notes, ...Object.entries(cells[a].extra).map(([k, v]) => `${k} ${typeof v === 'number' ? num(v) : v}`), cells[a].outside && `processor ${num(cells[a].outside.cpu * 100)} % of one core, memory ${num(cells[a].outside.rss_mb)} MB`].filter(Boolean).join('. ')))) : null)) }
+  d.addEventListener('toggle', () => d.open && fill())
+  if (t.group === 'glass' && shots.length) { d.open = true; fill() }
+  return d
+}
+const glassWords = (g) => ({ kept: 'The glass is still there afterwards.', gone: `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
+
+function frameCharts(p, apps, cells, t) {
+  const steps = [...new Set(apps.flatMap((a) => Object.keys(cells[a].frames)))], box = el('div'), holder = el('div')
+  let step = steps.at(-1)
+  const show = () => {
+    if (!holder.clientWidth) return
+    const on = apps.filter((a) => cells[a].frames[step]), budget = 1000 / Math.max(...on.map((a) => p.apps[a].hz || 60)), all = on.flatMap((a) => cells[a].frames[step].chart).sort((a, b) => a - b)
+    const top = Math.ceil(Math.max(budget * 3, S.quantile(all, 0.98) * 1.15) / 10) * 10, n = Math.max(...on.map((a) => cells[a].frames[step].chart.length))
+    const W = holder.clientWidth, H = 84, L = 38, R = 8, x = (i) => L + ((W - L - R) * i) / Math.max(1, n - 1), y = (v) => H - 16 - ((H - 26) * Math.min(v, top)) / top, marks = [], tips = []
+    const wrap = el('div', { class: 'chart', tabindex: '0', role: 'img', 'aria-label': `Time per frame. ${on.map((a) => `${name(a)}: 95 % under ${num(cells[a].frames[step].p95)} ms, worst ${num(cells[a].frames[step].worst)} ms`).join('. ')}. Arrow keys move along the frames.` })
+    for (const a of on) {
+      const f = cells[a].frames[step], cut = f.chart.map((v, i) => [v, i]).filter(([v]) => v > top), line = svg('line', { y1: 4, y2: H - 16, stroke: 'var(--ink2)', 'stroke-width': 1, visibility: 'hidden' })
+      const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, svg('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: 'var(--axis)' }), svg('line', { x1: L, x2: W - R, y1: y(budget), y2: y(budget), stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }),
+        svg('text', { x: L - 6, y: y(budget) + 4, 'text-anchor': 'end' }, num(budget)), svg('text', { x: L - 6, y: y(0) + 4, 'text-anchor': 'end' }, '0'), svg('text', { x: L - 6, y: y(top) + 6, 'text-anchor': 'end' }, num(top)),
+        svg('polyline', { points: f.chart.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '), fill: 'none', stroke: `var(--${a})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+        ...cut.map(([, i]) => svg('path', { d: `M${x(i) - 4} 8l4 -7l4 7z`, fill: `var(--${a})` })), line)
+      marks.push(line); wrap.append(el('div', { class: 'small', style: 'margin-top:8px' }, key(a), el('b', {}, name(a)), el('span', { class: 'quiet' }, `  ${num(f.fps)} frames per second, 95 % under ${num(f.p95)} ms, worst ${num(f.worst)} ms`)), s)
+    }
+    const tip = el('div', { class: 'tip', hidden: true }); wrap.append(tip); let i = 0
+    const move = (k) => { i = Math.max(0, Math.min(n - 1, k)); marks.forEach((m) => { m.setAttribute('x1', x(i)); m.setAttribute('x2', x(i)); m.setAttribute('visibility', 'visible') })
+      tip.hidden = false; tip.replaceChildren(...on.map((a) => { const v = cells[a].frames[step].chart[i]; return el('div', {}, el('i', { style: `background:var(--${a})` }), el('b', {}, v === undefined ? '–' : num(v) + ' ms'), ' ' + name(a)) }))
+      const px = (x(i) / W) * wrap.clientWidth; tip.style.left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, px + 12 + tip.offsetWidth > wrap.clientWidth ? px - tip.offsetWidth - 12 : px + 12)) + 'px' }
+    const leave = () => { tip.hidden = true; marks.forEach((m) => m.setAttribute('visibility', 'hidden')) }
+    wrap.addEventListener('pointermove', (e) => { const r = wrap.getBoundingClientRect(); move(Math.round((((e.clientX - r.left) / r.width) * W - L) / (W - L - R) * (n - 1))) })
+    wrap.addEventListener('pointerleave', leave); wrap.addEventListener('blur', leave); wrap.addEventListener('focus', () => wrap.matches(':focus-visible') && move(i))
+    wrap.addEventListener('keydown', (e) => { const by = { ArrowRight: 1, ArrowLeft: -1, PageDown: 20, PageUp: -20 }[e.key]; if (by) { e.preventDefault(); move(i + by) } })
+    holder.replaceChildren(wrap, el('p', { class: 'quiet small' }, `Milliseconds between frames, from the first to the last. The dashed line is what the screen allows: ${num(budget)} ms. Higher is slower.${all.at(-1) > top ? ' A triangle is a frame too slow for the chart.' : ''}`))
+    ;[...buttons.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.step === step))
+  }
+  const buttons = el('div', { class: 'steps', role: 'group', 'aria-label': 'How many' }, steps.length > 1 ? steps.map((s) => el('button', { type: 'button', 'data-step': s, onclick: () => { step = s; show() } }, s)) : [])
+  box.append(buttons, holder); let was = 0; new ResizeObserver(() => { if (holder.clientWidth !== was) { was = holder.clientWidth; show() } }).observe(holder); return box
+}
+
+$('place').addEventListener('change', (e) => { at = +e.target.value; draw() })
+$('open').addEventListener('change', (e) => { take([...e.target.files]); e.target.value = '' })
+$('openlabel').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('open').click() } })
+$('reload').addEventListener('click', () => { readLocal(); draw() })
+let depth = 0
+addEventListener('dragenter', (e) => { e.preventDefault(); depth++; document.body.classList.add('drop') })
+addEventListener('dragleave', () => { if (--depth <= 0) document.body.classList.remove('drop') })
+addEventListener('dragover', (e) => e.preventDefault())
+addEventListener('drop', (e) => { e.preventDefault(); depth = 0; document.body.classList.remove('drop'); take([...e.dataTransfer.files]) })
+addEventListener('storage', () => { readLocal(); draw() })
+readLocal(); await readSaved(); draw()
+</script>
+</body>
+</html>

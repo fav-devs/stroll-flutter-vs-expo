@@ -14,7 +14,7 @@ echo "{\"app\":\"$app\",\"build_s\":$(($(date +%s) - start)),\"size_kb\":$(du -s
 [ -d "$built" ] || { echo "no app was built ($code)"; tail -150 "$log"; exit 1; }
 id=$(plutil -extract CFBundleIdentifier raw "$built/Info.plist")
 runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x.get("platform")=="iOS"]; print(sorted(r,key=lambda x:[int(n) for n in x["version"].split(".")])[-1]["identifier"])')
-kind=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["identifier"]=="'"$runtime"'"][0]; n=[d["name"] for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone") and d["name"].endswith("Pro")]; print(n[-1])')
+kind=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["identifier"]=="'"$runtime"'"][0]; n=[d["name"] for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone") and d["name"].endswith("Pro")]; print(max((x for x in n if x.split()[1].isdigit()), key=lambda x: int(x.split()[1])))')
 echo "$runtime on $kind" | tee -a "$OUT/versions.txt"
 phone=$(xcrun simctl create lab "$kind" "$runtime"); xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl install "$phone" "$built"

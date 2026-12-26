@@ -1,0 +1,79 @@
+name: lab
+
+# Builds the four lab apps on a Mac, runs every test in the iOS simulator and
+# commits results and pictures to the lab-results branch.
+on:
+  push:
+    branches: [lab-run]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: swift, flutter, expo, blood, comma separated. Empty for what lab/ci/run.json says
+        default: ''
+      only:
+        description: Groups or test ids, comma separated. Empty for all
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.read.outputs.apps }}
+      only: ${{ steps.read.outputs.only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        env:
+          APPS: ${{ inputs.apps }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          echo "apps=$(jq -c --arg a "$APPS" 'if $a == "" then .apps else ($a | split(",")) end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
+          echo "only=$(jq -r --arg o "$ONLY" 'if $o == "" then .only else $o end' lab/ci/run.json)" >> "$GITHUB_OUTPUT"
+  ios:
+    name: iOS, ${{ matrix.app }}
+    needs: plan
+    concurrency:
+      group: lab-${{ matrix.app }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      LANG: en_US.UTF-8
+      EXPO_NO_TELEMETRY: 1
+      BLOOD_CALLS: 'off'
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Install Flutter
+        if: matrix.app == 'flutter'
+        run: |
+          git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Install Blood
+        if: matrix.app == 'blood'
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/anomalyco/blood/aca318dd3399d2e5fd63f1c4ac201eb34419c615/tools/install/install.sh | sh -s -- --version 0.0.23
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Build and run every test
+        env:
+          ONLY: ${{ needs.plan.outputs.only }}
+        run: bash lab/ci/lab.sh "${{ matrix.app }}" "$ONLY"
+      - name: Keep results and pictures
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash lab/ci/keep.sh "ios/lab-${{ matrix.app }}"

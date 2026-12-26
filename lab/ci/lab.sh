@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# lab/ci/lab.sh <flutter|expo|blood|swift> [groups]: build one lab app, run every test in the
+# iOS simulator with the collector beside it, leave results and pictures in $OUT.
+set -uo pipefail
+app=$1; only=${2:-}; root=$PWD; mkdir -p "$OUT"; log="$OUT/build.log"
+xcodebuild -version > "$OUT/versions.txt"; sw_vers >> "$OUT/versions.txt"
+start=$(date +%s); cd "lab/$app" || exit 1
+case $app in
+  flutter) flutter --version >> "$OUT/versions.txt"; flutter build ios --simulator --debug >> "$log" 2>&1; built=$(ls -d build/ios/iphonesimulator/*.app 2>/dev/null) ;;
+  swift) brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen >> "$log" 2>&1; xcodegen >> "$log" 2>&1
+    xcodebuild -project LabSwift.xcodeproj -scheme LabSwift -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- build >> "$log" 2>&1; built=$(ls -d build/Build/Products/Release-iphonesimulator/*.app 2>/dev/null) ;;
+  *) npm ci >> "$log" 2>&1 && npx expo run:ios --configuration Release --device generic --output build >> "$log" 2>&1; built=$(ls -d build/*.app 2>/dev/null) ;;
+esac
+took=$(($(date +%s) - start)); cd "$root"
+grep -E "error:|\.swift:[0-9]+:[0-9]+: error" "$log" | sort -u | head -80 > "$OUT/errors.txt"
+[ -d "$built" ] || { echo "no app was built"; cat "$OUT/errors.txt"; tail -60 "$log"; exit 1; }
+[ -s "$OUT/errors.txt" ] || rm "$OUT/errors.txt"
+echo "{\"app\":\"$app\",\"build_s\":$took,\"size_kb\":$(du -sk "lab/$app/$built" | cut -f1)}" > "$OUT/build.json"
+built="lab/$app/$built"; id=$(plutil -extract CFBundleIdentifier raw "$built/Info.plist"); name=$(plutil -extract CFBundleExecutable raw "$built/Info.plist")
+read -r runtime kind < <(xcrun simctl list runtimes -j | python3 -c '
+import json, sys
+all = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r.get("platform") == "iOS"]
+r = sorted(all, key=lambda x: [int(n) for n in x["version"].split(".")])[-1]
+pros = [(int(d["name"].split()[1]), d["identifier"]) for d in r["supportedDeviceTypes"] if d["name"].startswith("iPhone 1") and d["name"].endswith("Pro") and d["name"].split()[1].isdigit()]
+print(r["identifier"], max(pros)[1])')
+echo "$runtime $kind" | tee -a "$OUT/versions.txt"
+phone=$(xcrun simctl create lab "$kind" "$runtime"); xcrun simctl bootstatus "$phone" -b > /dev/null
+xcrun simctl install "$phone" "$built"
+xcrun simctl privacy "$phone" grant all "$id" 2>/dev/null || true
+node lab/collector/server.mjs --resume ${only:+--only "$only"} --shots simctl --phone "$phone" --pid-of "$(basename "$built")/" --out "$OUT/results" > "$OUT/collector.log" 2>&1 &
+server=$!; sleep 2
+cat > "$RUNNER_TEMP/drive.py" <<'PY'
+import json, subprocess, sys, time, urllib.request
+app, phone, bundle, out, only = sys.argv[1:6]
+def call(path, body=None):
+    r = urllib.request.Request('http://127.0.0.1:8790' + path, None if body is None else json.dumps(body).encode(), {'Content-Type': 'application/json'})
+    return json.load(urllib.request.urlopen(r, timeout=20))
+def sim(*a): return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=120)
+def say(t): print(t, flush=True); open(out + '/runner.log', 'a').write(t + '\n')
+def me(): return call('/status')['apps'].get(app, {})
+def picture(name): sim('io', phone, 'screenshot', f'{out}/{name}.png')
+def open_app():
+    sim('terminate', phone, bundle); time.sleep(2); before = me().get('hellos', 0)
+    call('/launch', {'app': app}); r = sim('launch', phone, bundle)
+    if r.returncode: say('launch failed: ' + r.stderr.strip()[:300])
+    for _ in range(120):
+        time.sleep(.25)
+        if me().get('hellos', 0) > before: return me().get('start_ms')
+    say('no hello within 30 s'); return None
+groups = [x for x in only.split(',') if x]
+call('/plan', {'auto': False})
+open_app(); time.sleep(5); picture('home')
+starts = [ms for ms in (open_app() for _ in range(5)) if ms]
+time.sleep(5); menu = call('/use?app=' + app)
+say(f'starts {starts} menu {menu}')
+call('/plan', {'auto': True, 'only': groups}); open_app()
+opened, last, since, begun = 0, None, time.time(), time.time()
+while time.time() - begun < 3000:
+    time.sleep(3); s = me()
+    if s.get('done'): break
+    now = (s.get('tests'), s.get('marked'), s.get('hellos'))
+    if now != last: last, since = now, time.time()
+    if time.time() - since > 100:
+        say(f'stuck or crashed in {s.get("marked")}, opening it again'); picture(f'stuck-{s.get("marked")}'); opened += 1
+        if opened > 15: say('gave up'); break
+        open_app(); since = time.time()
+s = me(); say(f'done {s.get("done")}, {len(s.get("results", []))} tests with a result, opened again {opened} times, {time.time() - begun:.0f} s')
+end = call('/use?app=' + app); run = s.get('run')
+mb = lambda u: next((u[k] / 1024 / (1024 if k == 'rss_bytes' else 1) for k in ('rss_kb', 'rss_bytes') if u.get(k)), u.get('rss_mb') or u.get('mb'))
+if starts: call('/runner', {'app': app, 'run': run, 'test': {'id': 'life.start', 'status': 'pass', 'samples': {'ms': starts}, 'metrics': {}}})
+m = {k: v for k, v in (('menu_mb', mb(menu)), ('end_mb', mb(end))) if v}
+if m: call('/runner', {'app': app, 'run': run, 'test': {'id': 'life.memory', 'status': 'pass', 'metrics': m}})
+if not groups or 'store' in groups or 'store.keep' in groups:
+    call('/plan', {'auto': True, 'only': ['store.keep'], 'relaunch': True}); open_app(); time.sleep(12); say(f'restart check {me().get("results")}')
+picture('end')
+PY
+python3 "$RUNNER_TEMP/drive.py" "$app" "$phone" "$id" "$OUT" "$only" 2>&1 | tee "$OUT/drive.log"
+mkdir -p "$OUT/crashes"; cp ~/Library/Logs/DiagnosticReports/*.ips "$OUT/crashes/" 2>/dev/null; rmdir "$OUT/crashes" 2>/dev/null
+kill $server; wait $server 2>/dev/null
+cp "$OUT/build.json" "$OUT/results/$app/" 2>/dev/null
+node lab/engine/run.mjs "$OUT/results" --out "$OUT/report" 2>&1 | tail -40 | tee "$OUT/engine.log"
+exit 0
