@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Lab Expo",
+    "slug": "lab-expo",
+    "version": "1.0.0",
+    "scheme": "labexpo",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.lab.expo",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true, "NSAllowsLocalNetworking": true },
+        "NSLocalNetworkUsageDescription": "The lab talks to the collector on your computer.",
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "CADisableMinimumFrameDurationOnPhone": true
+      }
+    },
+    "android": {
+      "package": "com.example.lab.expo",
+      "adaptiveIcon": { "backgroundColor": "#FFFFFF", "foregroundImage": "./assets/icon.png" },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png", "name": "Lab Expo" },
+    "plugins": [
+      "expo-router",
+      ["expo-build-properties", { "ios": { "deploymentTarget": "17.0" }, "android": { "usesCleartextTraffic": true } }],
+      ["expo-splash-screen", { "backgroundColor": "#FFFFFF", "image": "./assets/splash-icon.png", "imageWidth": 76, "dark": { "backgroundColor": "#000000" } }],
+      ["expo-camera", { "cameraPermission": "The lab measures how fast the camera starts and takes pictures.", "microphonePermission": false, "recordAudioAndroid": false }],
+      ["expo-image-picker", { "photosPermission": "The lab shows the photo you choose.", "cameraPermission": false, "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "The lab shows where you are.", "locationAlwaysAndWhenInUsePermission": false, "locationAlwaysPermission": false, "motionUsagePermission": false }],
+      ["expo-local-authentication", { "faceIDPermission": "The lab asks for Face ID and shows the answer." }],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-sensors", { "motionPermission": "A ball in the lab rolls with the tilt of the phone." }],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      "expo-maps",
+      "expo-video",
+      "expo-sqlite"
+    ],
+    "experiments": { "typedRoutes": false, "reactCompiler": true }
+  }
+}

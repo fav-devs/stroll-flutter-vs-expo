@@ -1,0 +1,1604 @@
+{
+ "groups": {
+  "ui": "Native components",
+  "glass": "Liquid glass",
+  "share": "Shared transitions",
+  "motion": "Animation",
+  "gpu": "Drawing load",
+  "image": "Images",
+  "camera": "Camera",
+  "net": "Network",
+  "store": "Storage",
+  "work": "Computing",
+  "system": "System features",
+  "life": "Start and memory"
+ },
+ "tests": [
+  {
+   "id": "ui.buttons",
+   "group": "ui",
+   "title": "Buttons",
+   "kind": "look",
+   "does": "Plain, bordered, bordered prominent, glass, glass prominent, destructive, disabled, with an SF Symbol.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.toggles",
+   "group": "ui",
+   "title": "Switch, slider, stepper",
+   "kind": "look",
+   "does": "One on and one off switch, a slider at 60 %, a stepper at 3.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.segmented",
+   "group": "ui",
+   "title": "Segmented control",
+   "kind": "look",
+   "does": "Three segments, the second one chosen.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.progress",
+   "group": "ui",
+   "title": "Progress and gauge",
+   "kind": "look",
+   "does": "Bar at 40 %, spinner, circular gauge at 70 %.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.fields",
+   "group": "ui",
+   "title": "Text fields",
+   "kind": "look",
+   "does": "Text, secure and multi-line fields with placeholder and filled text.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.keyboard",
+   "group": "ui",
+   "title": "Keyboard avoiding",
+   "kind": "look",
+   "does": "A field at the bottom of the screen takes focus. It must stay visible above the keyboard.",
+   "metrics": {
+    "focus_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "before",
+    "open"
+   ]
+  },
+  {
+   "id": "ui.search",
+   "group": "ui",
+   "title": "Search field",
+   "kind": "look",
+   "does": "System search bar in a navigation bar.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.date",
+   "group": "ui",
+   "title": "Date pickers",
+   "kind": "look",
+   "does": "Compact, inline calendar and wheels, all on 2026-12-24.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.picker",
+   "group": "ui",
+   "title": "Wheel picker",
+   "kind": "look",
+   "does": "Five words, the third chosen.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.menu",
+   "group": "ui",
+   "title": "Menu and context menu",
+   "kind": "look",
+   "does": "A pull-down menu button with a submenu and a destructive item, and a long-press context menu with a preview.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.alert",
+   "group": "ui",
+   "title": "Alert",
+   "kind": "look",
+   "does": "Two buttons, one destructive. Opened by code.",
+   "metrics": {},
+   "shots": [
+    "open"
+   ]
+  },
+  {
+   "id": "ui.actions",
+   "group": "ui",
+   "title": "Action sheet",
+   "kind": "look",
+   "does": "Three actions and Cancel. Opened by code.",
+   "metrics": {},
+   "shots": [
+    "open"
+   ]
+  },
+  {
+   "id": "ui.sheet",
+   "group": "ui",
+   "title": "Sheet with stops",
+   "kind": "look",
+   "does": "Medium stop, grabber, page visible behind. Then the large stop. Opened by code.",
+   "metrics": {},
+   "shots": [
+    "medium",
+    "large"
+   ]
+  },
+  {
+   "id": "ui.popover",
+   "group": "ui",
+   "title": "Popover",
+   "kind": "look",
+   "does": "A small popover with an arrow. Opened by code.",
+   "metrics": {},
+   "shots": [
+    "open"
+   ]
+  },
+  {
+   "id": "ui.tabs",
+   "group": "ui",
+   "title": "Tab bar",
+   "kind": "look",
+   "does": "The system tab bar with three SF Symbols and a badge, over a scrolled list.",
+   "metrics": {},
+   "shots": [
+    "top",
+    "scrolled"
+   ]
+  },
+  {
+   "id": "ui.nav",
+   "group": "ui",
+   "title": "Navigation bar",
+   "kind": "look",
+   "does": "Large title, two toolbar buttons, over a list that is then scrolled by 300 points. Then one screen pushed.",
+   "metrics": {},
+   "shots": [
+    "top",
+    "scrolled",
+    "pushed"
+   ]
+  },
+  {
+   "id": "ui.list",
+   "group": "ui",
+   "title": "Grouped list",
+   "kind": "look",
+   "does": "Inset grouped list with icons, a disclosure row, a switch row, swipe actions.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.refresh",
+   "group": "ui",
+   "title": "Pull to refresh",
+   "kind": "look",
+   "does": "The system refresh control, started by code for 1.5 s.",
+   "metrics": {},
+   "shots": [
+    "open"
+   ]
+  },
+  {
+   "id": "ui.color",
+   "group": "ui",
+   "title": "Color picker",
+   "kind": "look",
+   "does": "The system color well. Opens the system picker by hand.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.pages",
+   "group": "ui",
+   "title": "Page control",
+   "kind": "look",
+   "does": "Three pages swiped sideways with the system dots, on page two.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.map",
+   "group": "ui",
+   "title": "Map",
+   "kind": "look",
+   "does": "System map at 51.5072, -0.1276 with one pin.",
+   "metrics": {
+    "ready_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.web",
+   "group": "ui",
+   "title": "Web view",
+   "kind": "look",
+   "does": "System web view showing /page from the collector.",
+   "metrics": {
+    "ready_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.video",
+   "group": "ui",
+   "title": "Video player",
+   "kind": "look",
+   "does": "System player with controls on /img/clip.mp4 from the collector.",
+   "metrics": {
+    "ready_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.symbols",
+   "group": "ui",
+   "title": "SF Symbols",
+   "kind": "look",
+   "does": "Eight symbols in different weights, hierarchical and multicolor, one with a bounce or pulse effect.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.dark",
+   "group": "ui",
+   "title": "Dark mode",
+   "kind": "look",
+   "does": "A page with system colors, forced dark, then light again.",
+   "metrics": {},
+   "shots": [
+    "dark",
+    "light"
+   ]
+  },
+  {
+   "id": "ui.type",
+   "group": "ui",
+   "title": "Large text",
+   "kind": "look",
+   "does": "Body text that follows the system text size. Report the scale in use.",
+   "metrics": {
+    "scale": [
+     "×",
+     "more"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.rtl",
+   "group": "ui",
+   "title": "Right to left",
+   "kind": "look",
+   "does": "The grouped list and a switch row mirrored, with Arabic text.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "ui.mount",
+   "group": "ui",
+   "title": "Making 50 native switches",
+   "kind": "measure",
+   "does": "Mount 50 system switches at once, wait for the frame that shows them, unmount. 10 rounds. If there is no native switch, use the framework’s and say so.",
+   "metrics": {
+    "mount_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "ui.share",
+   "group": "ui",
+   "title": "Share sheet",
+   "kind": "hand",
+   "does": "Opens the system share sheet with a text.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "ui.photos",
+   "group": "ui",
+   "title": "Photo picker",
+   "kind": "hand",
+   "does": "Opens the system photo picker and shows the chosen photo.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "ui.files",
+   "group": "ui",
+   "title": "File picker",
+   "kind": "hand",
+   "does": "Opens the system file picker and shows the name.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "ui.haptics",
+   "group": "ui",
+   "title": "Haptics",
+   "kind": "hand",
+   "does": "Buttons for light, medium, heavy, success, warning, error and selection.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "glass.still",
+   "group": "glass",
+   "title": "Glass at rest",
+   "kind": "look",
+   "does": "Regular, clear and tinted glass, and `none` where the glass would be, for reference.",
+   "metrics": {},
+   "shots": [
+    "none",
+    "regular",
+    "clear",
+    "tinted"
+   ]
+  },
+  {
+   "id": "glass.move",
+   "group": "glass",
+   "title": "Glass that moves",
+   "kind": "measure",
+   "does": "The glass travels ±120 points sideways with a spring for 3 s while the backdrop stands still.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "middle",
+    "after"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.under",
+   "group": "glass",
+   "title": "Moving picture under glass",
+   "kind": "measure",
+   "does": "The backdrop scrolls under still glass for 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.scale",
+   "group": "glass",
+   "title": "Glass that grows",
+   "kind": "measure",
+   "does": "Scale 1 → 1.6 → 1 → 0.6 → 1.",
+   "metrics": {},
+   "shots": [
+    "big",
+    "small",
+    "after"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.fade-half",
+   "group": "glass",
+   "title": "Parent fades to half and back",
+   "kind": "look",
+   "does": "Opacity of the PARENT goes 1 → 0.5 → 1 over 600 ms each.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "half",
+    "after"
+   ]
+  },
+  {
+   "id": "glass.fade-out",
+   "group": "glass",
+   "title": "Parent fades out and back",
+   "kind": "look",
+   "does": "Opacity of the PARENT goes 1 → 0 → 1. The known bug: after this the glass may never return.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "gone",
+    "after"
+   ]
+  },
+  {
+   "id": "glass.fade-floor",
+   "group": "glass",
+   "title": "Workaround: never quite zero",
+   "kind": "look",
+   "does": "As above, but the opacity stops at 0.02.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "gone",
+    "after"
+   ]
+  },
+  {
+   "id": "glass.fade-effect",
+   "group": "glass",
+   "title": "Workaround: animate the effect",
+   "kind": "look",
+   "does": "Opacity stays 1. The glass effect itself is animated off and on again.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "gone",
+    "after"
+   ]
+  },
+  {
+   "id": "glass.mount-faded",
+   "group": "glass",
+   "title": "Glass born inside a fade",
+   "kind": "look",
+   "does": "A parent at opacity 0 mounts with glass inside, then fades in. As a screen that appears.",
+   "metrics": {},
+   "shots": [
+    "after"
+   ]
+  },
+  {
+   "id": "glass.remount",
+   "group": "glass",
+   "title": "Glass after its neighbour leaves",
+   "kind": "look",
+   "does": "Glass is shown, another view is unmounted, the glass is unmounted and mounted again. 5 rounds.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "after"
+   ]
+  },
+  {
+   "id": "glass.screen",
+   "group": "glass",
+   "title": "Glass carried by a moving screen",
+   "kind": "look",
+   "does": "A whole page with glass inside is dragged and thrown sideways off the screen and back, like a custom transition.",
+   "metrics": {},
+   "shots": [
+    "before",
+    "middle",
+    "after"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.sheet",
+   "group": "glass",
+   "title": "Glass in a custom sheet",
+   "kind": "look",
+   "does": "A sheet of your own (not the system’s) with glass inside slides up over the backdrop, is dragged half way, and settles.",
+   "metrics": {},
+   "shots": [
+    "middle",
+    "after"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.scroll",
+   "group": "glass",
+   "title": "Glass in a scrolling list",
+   "kind": "measure",
+   "does": "A list of 40 rows, every one with a glass capsule, scrolled by code 3000 points in 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle",
+    "after"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.clip",
+   "group": "glass",
+   "title": "Glass in a rounded clip",
+   "kind": "look",
+   "does": "Glass inside a parent with rounded corners and clipping.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "glass.merge",
+   "group": "glass",
+   "title": "Two glasses that merge",
+   "kind": "look",
+   "does": "Two glass circles in one container move together until they flow into each other, then apart.",
+   "metrics": {},
+   "shots": [
+    "apart",
+    "touching",
+    "one"
+   ],
+   "frames": true
+  },
+  {
+   "id": "glass.morph",
+   "group": "glass",
+   "title": "Glass that changes shape",
+   "kind": "look",
+   "does": "A glass circle becomes a wide capsule with three buttons.",
+   "metrics": {},
+   "shots": [
+    "small",
+    "middle",
+    "wide"
+   ]
+  },
+  {
+   "id": "glass.touch",
+   "group": "glass",
+   "title": "Interactive glass",
+   "kind": "hand",
+   "does": "Glass that answers a touch: press, hold, drag.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "glass.many",
+   "group": "glass",
+   "title": "Many glasses",
+   "kind": "measure",
+   "does": "4, 16, then 36 glass tiles over the scrolling backdrop, 2 s each. Save the frames per step.",
+   "metrics": {},
+   "shots": [
+    "36"
+   ],
+   "frames": true,
+   "steps": [
+    4,
+    16,
+    36
+   ]
+  },
+  {
+   "id": "glass.dark",
+   "group": "glass",
+   "title": "Glass in dark mode",
+   "kind": "look",
+   "does": "Glass over a dark, then a light backdrop. The content on it should flip to stay readable.",
+   "metrics": {},
+   "shots": [
+    "dark",
+    "light"
+   ]
+  },
+  {
+   "id": "share.hero",
+   "group": "share",
+   "title": "Picture grows into a page",
+   "kind": "measure",
+   "does": "A grid tile becomes the header picture of a detail page and back, 3 times. Same element, no jump.",
+   "metrics": {},
+   "shots": [
+    "start",
+    "middle",
+    "end"
+   ],
+   "frames": true
+  },
+  {
+   "id": "share.zoom",
+   "group": "share",
+   "title": "System zoom transition",
+   "kind": "look",
+   "does": "The iOS 18 zoom transition from a tile to a pushed screen, if it can be reached.",
+   "metrics": {},
+   "shots": [
+    "middle",
+    "end"
+   ],
+   "frames": true
+  },
+  {
+   "id": "share.push",
+   "group": "share",
+   "title": "System push and pop",
+   "kind": "measure",
+   "does": "Push and pop one screen 5 times by code.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "share.many",
+   "group": "share",
+   "title": "Many shared elements",
+   "kind": "measure",
+   "does": "12 elements fly from a grid to a list and back, 3 times.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "share.interrupt",
+   "group": "share",
+   "title": "Changed half way",
+   "kind": "measure",
+   "does": "The hero transition is reversed at 40 %, five times. `jump_pt` is the biggest step between two frames minus the step its speed explains.",
+   "metrics": {
+    "jump_pt": [
+     "pt",
+     "less"
+    ]
+   },
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "motion.views",
+   "group": "motion",
+   "title": "Moving squares",
+   "kind": "measure",
+   "does": "100, 400, 1000, then 2500 rounded 12-point squares, each on its own circle, 2 s each. Real views where the framework has views.",
+   "metrics": {},
+   "shots": [
+    "1000"
+   ],
+   "frames": true,
+   "steps": [
+    100,
+    400,
+    1000,
+    2500
+   ]
+  },
+  {
+   "id": "motion.canvas",
+   "group": "motion",
+   "title": "Moving squares, fastest way",
+   "kind": "measure",
+   "does": "The same picture by the fastest way the framework has (canvas, one SVG path, worklets).",
+   "metrics": {},
+   "shots": [
+    "1000"
+   ],
+   "frames": true,
+   "steps": [
+    100,
+    400,
+    1000,
+    2500
+   ]
+  },
+  {
+   "id": "motion.springs",
+   "group": "motion",
+   "title": "60 springs retargeted",
+   "kind": "measure",
+   "does": "60 circles chase a target that jumps every 400 ms for 4 s, keeping their speed.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.list",
+   "group": "motion",
+   "title": "Long list",
+   "kind": "measure",
+   "does": "2000 rows with a picture, two texts and a button, scrolled by code 20,000 points in 4 s. `blank` is the share of sampled frames in which a visible row was not drawn.",
+   "metrics": {
+    "blank": [
+     "%",
+     "less"
+    ]
+   },
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.layout",
+   "group": "motion",
+   "title": "Layout animation",
+   "kind": "measure",
+   "does": "30 cards of different size shuffle places and one is removed, 4 times.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.merge",
+   "group": "motion",
+   "title": "Merging blobs",
+   "kind": "measure",
+   "does": "Five blobs circle and melt together (metaballs) for 4 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.combine",
+   "group": "motion",
+   "title": "Five animations on one thing",
+   "kind": "measure",
+   "does": "One card moves, turns, scales, changes color and corner radius on different springs, retargeted every 500 ms for 4 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.path",
+   "group": "motion",
+   "title": "Shape that morphs",
+   "kind": "measure",
+   "does": "A 200-point star turns into a circle and back for 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.busy",
+   "group": "motion",
+   "title": "Animation while the app works",
+   "kind": "measure",
+   "does": "A spinning square runs for 4 s while the main code does 30 ms of work every 100 ms. Shows whether animation is safe from your code.",
+   "metrics": {},
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "motion.text",
+   "group": "motion",
+   "title": "Text that changes every frame",
+   "kind": "measure",
+   "does": "200 numbers count up for 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "motion.gesture",
+   "group": "motion",
+   "title": "Follows the finger",
+   "kind": "hand",
+   "does": "Drag and throw a card. The app saves the time from touch event to the frame that shows it.",
+   "metrics": {
+    "lag_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "gpu.blur",
+   "group": "gpu",
+   "title": "Stacked blurs",
+   "kind": "measure",
+   "does": "1, 4, then 8 full-width blurs over a moving picture, 2 s each.",
+   "metrics": {},
+   "shots": [
+    "4"
+   ],
+   "frames": true,
+   "steps": [
+    1,
+    4,
+    8
+   ]
+  },
+  {
+   "id": "gpu.shadow",
+   "group": "gpu",
+   "title": "Soft shadows",
+   "kind": "measure",
+   "does": "60 moving cards with a 24-point shadow, 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.mask",
+   "group": "gpu",
+   "title": "Masks",
+   "kind": "measure",
+   "does": "20 pictures in rounded or star-shaped masks, turning, 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.gradient",
+   "group": "gpu",
+   "title": "Gradients",
+   "kind": "measure",
+   "does": "30 cards with a three-color gradient that turns, 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.overdraw",
+   "group": "gpu",
+   "title": "See-through layers",
+   "kind": "measure",
+   "does": "20, then 60 full-screen layers at 4 % opacity, all moving, 2 s each.",
+   "metrics": {},
+   "shots": [],
+   "frames": true,
+   "steps": [
+    20,
+    60
+   ]
+  },
+  {
+   "id": "gpu.shader",
+   "group": "gpu",
+   "title": "Shader",
+   "kind": "measure",
+   "does": "A full-screen plasma shader for 3 s, by whatever the framework offers.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.flip",
+   "group": "gpu",
+   "title": "3D turns",
+   "kind": "measure",
+   "does": "20 cards turn around their upright axis with perspective and show their back, 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.particles",
+   "group": "gpu",
+   "title": "Particles",
+   "kind": "measure",
+   "does": "3000 particles fall and fade for 3 s, by the fastest way.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "gpu.zoom",
+   "group": "gpu",
+   "title": "Huge picture",
+   "kind": "measure",
+   "does": "The 12-megapixel picture zooms 1 → 6 → 1 and pans for 4 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "image.decode",
+   "group": "image",
+   "title": "Decode 12 megapixels",
+   "kind": "measure",
+   "does": "Load /img/big.jpg until it is on screen, 5 times with a new address each time.",
+   "metrics": {
+    "show_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.grid",
+   "group": "image",
+   "title": "100 thumbnails",
+   "kind": "measure",
+   "does": "A grid of /img/thumb/<n>.jpg, time until all are on screen.",
+   "metrics": {
+    "all_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.cache",
+   "group": "image",
+   "title": "Same picture again",
+   "kind": "measure",
+   "does": "Show the grid a second time.",
+   "metrics": {
+    "all_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "image.formats",
+   "group": "image",
+   "title": "Formats",
+   "kind": "measure",
+   "does": "JPEG, PNG with alpha, WebP, AVIF, HEIC, animated GIF, SVG. Each one: drawn or not. `ok` counts them.",
+   "metrics": {
+    "ok": [
+     "of 7",
+     "more"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.shrink",
+   "group": "image",
+   "title": "Shrinking a fine pattern",
+   "kind": "look",
+   "does": "/img/rings.png (1600 px) shown at 180 points. Rings that are not in the picture are bad filtering.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.bands",
+   "group": "image",
+   "title": "Smooth gradients",
+   "kind": "look",
+   "does": "/img/ramp.png beside the framework’s own gradient with the same colors. Steps are bad.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.color",
+   "group": "image",
+   "title": "Wide color",
+   "kind": "look",
+   "does": "/img/p3.png hides a logo only visible in Display P3, beside a P3 red drawn by the framework.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.text",
+   "group": "image",
+   "title": "Text drawing",
+   "kind": "look",
+   "does": "The same paragraph at 9, 12, 17 and 34 points with ligatures, emoji 👩🏽‍🚀, Arabic, Hindi and Thai.",
+   "metrics": {},
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "image.fade",
+   "group": "image",
+   "title": "Placeholder and fade in",
+   "kind": "look",
+   "does": "A blurred placeholder, then the picture fades in.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ]
+  },
+  {
+   "id": "camera.start",
+   "group": "camera",
+   "title": "Camera starts",
+   "kind": "measure",
+   "does": "From asking for the camera to its first picture on screen (permission already given).",
+   "metrics": {
+    "ready_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [
+    "show"
+   ]
+  },
+  {
+   "id": "camera.over",
+   "group": "camera",
+   "title": "Your views over the camera",
+   "kind": "measure",
+   "does": "Preview with a moving glass or blurred panel and a masked round preview over it for 3 s.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "camera.effect",
+   "group": "camera",
+   "title": "Live effect",
+   "kind": "measure",
+   "does": "A color or pixel shader on the live picture for 3 s, if it can be reached.",
+   "metrics": {},
+   "shots": [
+    "middle"
+   ],
+   "frames": true
+  },
+  {
+   "id": "camera.photo",
+   "group": "camera",
+   "title": "Take a photo",
+   "kind": "measure",
+   "does": "From the call to the saved file, 3 times. Save size and pixels too.",
+   "metrics": {
+    "photo_ms": [
+     "ms",
+     "less"
+    ],
+    "megapixels": [
+     "MP",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "camera.scan",
+   "group": "camera",
+   "title": "Scan a QR code",
+   "kind": "hand",
+   "does": "Reads a QR code and shows its text.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "net.small",
+   "group": "net",
+   "title": "50 small requests in a row",
+   "kind": "measure",
+   "does": "GET /net/json?n=1, one after the other.",
+   "metrics": {
+    "each_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.many",
+   "group": "net",
+   "title": "40 requests at once",
+   "kind": "measure",
+   "does": "GET /net/json?n=20 forty times in parallel.",
+   "metrics": {
+    "all_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.big",
+   "group": "net",
+   "title": "Big answer",
+   "kind": "measure",
+   "does": "GET /net/json?n=20000 (about 5 MB). Time to the text and time to parse it into typed values. 5 rounds.",
+   "metrics": {
+    "text_ms": [
+     "ms",
+     "less"
+    ],
+    "parse_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.smooth",
+   "group": "net",
+   "title": "Animation during a big answer",
+   "kind": "measure",
+   "does": "A spinning square while net.big runs twice. Shows whether parsing stops the screen.",
+   "metrics": {},
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "net.up",
+   "group": "net",
+   "title": "Upload 5 MB",
+   "kind": "measure",
+   "does": "POST /net/upload, 3 rounds. The answer’s byte count must match.",
+   "metrics": {
+    "up_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.stop",
+   "group": "net",
+   "title": "Cancel",
+   "kind": "measure",
+   "does": "GET /net/delay?ms=5000, cancel after 100 ms. `stopped` is 1 if the app heard no answer AND /net/aborted counts it.",
+   "metrics": {
+    "stopped": [
+     "",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.errors",
+   "group": "net",
+   "title": "Errors",
+   "kind": "measure",
+   "does": "Status 404 and 500, a dead port, a 1 s timeout, broken JSON. `handled` counts those that arrived as an ordinary error.",
+   "metrics": {
+    "handled": [
+     "of 5",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.socket",
+   "group": "net",
+   "title": "WebSocket",
+   "kind": "measure",
+   "does": "200 echoes through /net/ws, one after the other.",
+   "metrics": {
+    "echo_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "net.stream",
+   "group": "net",
+   "title": "Streamed answer",
+   "kind": "measure",
+   "does": "/net/stream sends 20 parts, 50 ms apart. `parts` counts how many arrived separately.",
+   "metrics": {
+    "parts": [
+     "of 20",
+     "more"
+    ],
+    "first_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "store.keys",
+   "group": "store",
+   "title": "500 small values",
+   "kind": "measure",
+   "does": "Write, then read back 500 keys, checking them. 5 rounds.",
+   "metrics": {
+    "write_ms": [
+     "ms",
+     "less"
+    ],
+    "read_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "store.file",
+   "group": "store",
+   "title": "10 MB file",
+   "kind": "measure",
+   "does": "Write, read back, compare, delete. 5 rounds.",
+   "metrics": {
+    "write_ms": [
+     "ms",
+     "less"
+    ],
+    "read_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "store.sql",
+   "group": "store",
+   "title": "Database",
+   "kind": "measure",
+   "does": "SQLite: insert 5000 rows in one transaction, 200 look-ups by index, one sum over all.",
+   "metrics": {
+    "insert_ms": [
+     "ms",
+     "less"
+    ],
+    "find_ms": [
+     "ms",
+     "less"
+    ],
+    "sum_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "store.secret",
+   "group": "store",
+   "title": "Secure storage",
+   "kind": "measure",
+   "does": "Write, read and delete one secret in the keychain. 20 rounds.",
+   "metrics": {
+    "round_ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "store.keep",
+   "group": "store",
+   "title": "Still there after a restart",
+   "kind": "measure",
+   "does": "Writes the run number and reads the last one. `kept` is 1 if the last run is found (the runner opens the app twice).",
+   "metrics": {
+    "kept": [
+     "",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.primes",
+   "group": "work",
+   "title": "Primes below 2 million",
+   "kind": "measure",
+   "does": "Sieve in a byte array. Answer 148933.",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.sort",
+   "group": "work",
+   "title": "Sort 200,000 numbers",
+   "kind": "measure",
+   "does": "The language’s own sort on the numbers of the shared generator (see SPEC).",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.matrix",
+   "group": "work",
+   "title": "Multiply 160 × 160 matrices",
+   "kind": "measure",
+   "does": "Three plain loops, 64-bit floats.",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.text",
+   "group": "work",
+   "title": "Build and search text",
+   "kind": "measure",
+   "does": "Join 50,000 words, split them again, count the distinct ones in a map.",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.bridge",
+   "group": "work",
+   "title": "1000 calls to the system",
+   "kind": "measure",
+   "does": "Call the cheapest native method there is and wait for each answer.",
+   "metrics": {
+    "each_us": [
+     "µs",
+     "less"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "work.away",
+   "group": "work",
+   "title": "Work off the main thread",
+   "kind": "measure",
+   "does": "The primes test 10 times in the background, if possible, while a square spins.",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "system.clip",
+   "group": "system",
+   "title": "Clipboard",
+   "kind": "measure",
+   "does": "Write a text and read it back.",
+   "metrics": {
+    "ok": [
+     "",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "system.info",
+   "group": "system",
+   "title": "Device facts",
+   "kind": "measure",
+   "does": "Model, system version, screen size and scale, refresh rate, safe areas, low power mode, reduce motion. `known` counts them.",
+   "metrics": {
+    "known": [
+     "of 8",
+     "more"
+    ]
+   },
+   "shots": []
+  },
+  {
+   "id": "system.notify",
+   "group": "system",
+   "title": "Local notification",
+   "kind": "hand",
+   "does": "Asks and sends one in 3 s.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "system.face",
+   "group": "system",
+   "title": "Face ID",
+   "kind": "hand",
+   "does": "Asks for Face ID and shows the answer.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "system.place",
+   "group": "system",
+   "title": "Location",
+   "kind": "hand",
+   "does": "Asks and shows where you are.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "system.away",
+   "group": "system",
+   "title": "Leaving and coming back",
+   "kind": "hand",
+   "does": "Counts leaving, coming back and memory warnings.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "system.sensor",
+   "group": "system",
+   "title": "Motion sensor",
+   "kind": "hand",
+   "does": "A ball rolls with the tilt of the phone.",
+   "metrics": {},
+   "shots": [],
+   "frames": true
+  },
+  {
+   "id": "system.voice",
+   "group": "system",
+   "title": "Screen reader",
+   "kind": "hand",
+   "does": "A labelled button, a slider with a value, a heading and a live message for VoiceOver.",
+   "metrics": {},
+   "shots": []
+  },
+  {
+   "id": "life.start",
+   "group": "life",
+   "title": "Cold start",
+   "kind": "measure",
+   "does": "From launch to the first drawn frame, seen as /hello by the collector. 5 launches.",
+   "metrics": {
+    "ms": [
+     "ms",
+     "less"
+    ]
+   },
+   "shots": [],
+   "by": "runner"
+  },
+  {
+   "id": "life.memory",
+   "group": "life",
+   "title": "Memory",
+   "kind": "measure",
+   "does": "Resident memory at the menu, and after all tests.",
+   "metrics": {
+    "menu_mb": [
+     "MB",
+     "less"
+    ],
+    "end_mb": [
+     "MB",
+     "less"
+    ]
+   },
+   "shots": [],
+   "by": "runner"
+  },
+  {
+   "id": "life.size",
+   "group": "life",
+   "title": "App size",
+   "kind": "measure",
+   "does": "Size of the installed app or web download.",
+   "metrics": {
+    "mb": [
+     "MB",
+     "less"
+    ]
+   },
+   "shots": [],
+   "by": "runner"
+  },
+  {
+   "id": "life.build",
+   "group": "life",
+   "title": "Build time",
+   "kind": "measure",
+   "does": "From a clean checkout to an app.",
+   "metrics": {
+    "s": [
+     "s",
+     "less"
+    ]
+   },
+   "shots": [],
+   "by": "runner"
+  }
+ ]
+}
