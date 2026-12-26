@@ -1,0 +1,44 @@
+The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
+  On this computer or a simulator:  http://127.0.0.1:8790
+  Type this into the app on a phone: http://192.168.64.3:8790
+For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
+hello from expo (expo-20261226-085745-5c0e), 8898.5 ms after launch
+hello from expo (expo-20261226-085828-850c), 7005.2 ms after launch
+hello from expo (expo-20261226-090037-7ac7), 21701 ms after launch
+hello from expo (expo-20261226-090211-de34), 20643.6 ms after launch
+hello from expo (expo-20261226-090301-1b39), 5686.4 ms after launch
+hello from expo (expo-20261226-090320-4734), 5657.4 ms after launch
+hello from expo (expo-20261226-090348-82bc), 5505.9 ms after launch
+hello from expo (expo-20261226-090458-8789), 5349 ms after launch
+hello from expo (expo-20261226-090512-e2bf), 5381.8 ms after launch
+expo: glass.still look (1)
+expo: glass.still@swiftui look (2)
+expo: glass.move pass (3)
+expo: glass.under pass (4)
+expo: glass.scale pass (5)
+expo: glass.fade-half look (6)
+expo: glass.fade-half@swiftui look (7)
+expo: glass.fade-out look (8)
+expo: glass.fade-out@swiftui look (9)
+expo: glass.fade-floor look (10)
+expo: glass.fade-floor@swiftui look (11)
+expo: glass.fade-effect look (12)
+expo: glass.fade-effect@swiftui look (13)
+expo: glass.mount-faded look (14)
+expo: glass.mount-faded@swiftui look (15)
+expo: glass.remount look (16)
+expo: glass.remount@swiftui look (17)
+expo: glass.screen look (18)
+expo: glass.sheet look (19)
+expo: glass.scroll pass (20)
+expo: glass.clip look (21)
+expo: glass.clip@swiftui look (22)
+expo: glass.merge look (23)
+expo: glass.merge@swiftui look (24)
+expo: glass.morph look (25)
+expo: glass.morph@swiftui look (26)
+expo: glass.touch skip (27)
+expo: glass.many pass (28)
+expo: glass.dark look (29)
+expo: glass.dark@swiftui look (30)
+expo is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/expo/expo-20261226-090512-e2bf/run.json

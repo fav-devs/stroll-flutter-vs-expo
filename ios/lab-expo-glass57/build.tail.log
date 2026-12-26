@@ -1,0 +1,2243 @@
+
+added 627 packages, and audited 628 packages in 26s
+
+54 packages are looking for funding
+  run `npm fund` for details
+
+7 vulnerabilities (5 moderate, 2 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+added 1 package, changed 1 package, and audited 629 packages in 2s
+
+54 packages are looking for funding
+  run `npm fund` for details
+
+7 vulnerabilities (5 moderate, 2 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+- Creating native directory (./ios)
+✔ Created native directory
+- Updating package.json
+✔ Updated package.json | no changes
+- Running prebuild
+✔ Finished prebuild
+- Installing CocoaPods...
+> pod install
+- Installing CocoaPods...
+Using Expo modules
+[34m[Expo] [0mEnabling modular headers for pod [32mExpoModulesCore[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-Core[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mExpoModulesWorklets[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-RCTFabric[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mExpoModulesJSI[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-RCTAppDelegate[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReactAppDependencyProvider[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReactCodegen[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mRCTRequired[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mRCTTypeSafety[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-bridging[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReactCommon[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-NativeModulesApple[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mYoga[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-Fabric[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-graphics[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-utils[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-featureflags[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-debug[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-ImageManager[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-rendererdebug[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-jsi[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-renderercss[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-cxxstableapi[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mhermes-engine[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mglog[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mboost[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mDoubleConversion[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mfast_float[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mfmt[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mRCT-Folly[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mSocketRocket[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mSDWebImage[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mSDWebImageAVIFCoder[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mSDWebImageSVGCoder[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mSDWebImageWebPCoder[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mlibavif[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mReact-jsinspector[0m
+[34m[Expo] [0mEnabling modular headers for pod [32mRNScreens[0m
+[34m[Expo-precompiled] [0m[33mRNReanimated: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/react-native-reanimated/output/4.7.1/0.88.2/260318099.0.5/debug/xcframeworks/RNReanimated.tar.gz
+[34m[Expo-precompiled] [0m[33mreact-native-safe-area-context: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/react-native-safe-area-context/output/5.11.1/0.88.2/260318099.0.5/debug/xcframeworks/RNCSafeAreaContext.tar.gz
+[34m[Expo-precompiled] [0m[33mRNScreens: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/react-native-screens/output/4.31.0/0.88.2/260318099.0.5/debug/xcframeworks/RNScreens.tar.gz
+[34m[Expo-precompiled] [0m[33mRNSVG: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/react-native-svg/output/15.16.0/0.88.2/260318099.0.5/debug/xcframeworks/RNSVG.tar.gz
+[34m[Expo-precompiled] [0m[33mRNWorklets: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/react-native-worklets/output/0.13.3/0.88.2/260318099.0.5/debug/xcframeworks/RNWorklets.tar.gz
+[34m[Expo-precompiled] [0m[33mRNCAsyncStorage: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/@react-native-async-storage/async-storage/output/2.2.0/0.88.2/260318099.0.5/debug/xcframeworks/RNCAsyncStorage.tar.gz
+[34m[Expo-precompiled] [0m[33mreact-native-skia: building from source (prebuilt tarball not found)[0m
+[34m[Expo-precompiled] [0m  Expected tarball: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/packages/precompile/.build/@shopify/react-native-skia/output/2.14.0/0.88.2/260318099.0.5/debug/xcframeworks/RNSkia.tar.gz
+-- SK_GRAPHITE: OFF (detected via libs/.graphite marker file)
+react-native-skia: installing ios Skia frameworks (154.0.0)
+react-native-skia: installing macos Skia frameworks (154.0.0)
+react-native-skia: installing tvos Skia frameworks (154.0.0)
+[NitroModules] 🔥 NitroImage is boosted by nitro!
+[NitroModules] 🔥 Your app is boosted by nitro modules!
+[NitroModules] Found react-native 0.88.2 (88) in /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native!
+[RNScreens] Gamma project enabled. Including source files.
+[NitroModules] 🔥 VisionCamera is boosted by nitro!
+[NitroModules] 🔥 VisionCameraWorklets is boosted by nitro!
+Found 16 modules for target `LabExpo`
+link_native_modules! {ios_packages: [{configurations: [], name: "@react-native-async-storage/async-storage", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@react-native-async-storage/async-storage", path: "../node_modules/@react-native-async-storage/async-storage", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@react-native-async-storage/async-storage/RNCAsyncStorage.podspec", script_phases: []}, {configurations: [], name: "@react-native-masked-view/masked-view", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@react-native-masked-view/masked-view", path: "../node_modules/@react-native-masked-view/masked-view", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@react-native-masked-view/masked-view/RNCMaskedView.podspec", script_phases: []}, {configurations: [], name: "@shopify/react-native-skia", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@shopify/react-native-skia", path: "../node_modules/@shopify/react-native-skia", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/@shopify/react-native-skia/react-native-skia.podspec", script_phases: []}, {configurations: [], name: "expo", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/expo", path: "../node_modules/expo", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/expo/Expo.podspec", script_phases: []}, {configurations: [], name: "react-native-gesture-handler", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-gesture-handler", path: "../node_modules/react-native-gesture-handler", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-gesture-handler/RNGestureHandler.podspec", script_phases: []}, {configurations: [], name: "react-native-keyboard-controller", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-keyboard-controller", path: "../node_modules/react-native-keyboard-controller", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-keyboard-controller/react-native-keyboard-controller.podspec", script_phases: []}, {configurations: [], name: "react-native-nitro-image", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-nitro-image", path: "../node_modules/react-native-nitro-image", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-nitro-image/NitroImage.podspec", script_phases: []}, {configurations: [], name: "react-native-nitro-modules", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-nitro-modules", path: "../node_modules/react-native-nitro-modules", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-nitro-modules/NitroModules.podspec", script_phases: []}, {configurations: [], name: "react-native-reanimated", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-reanimated", path: "../node_modules/react-native-reanimated", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-reanimated/RNReanimated.podspec", script_phases: []}, {configurations: [], name: "react-native-safe-area-context", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-safe-area-context", path: "../node_modules/react-native-safe-area-context", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-safe-area-context/react-native-safe-area-context.podspec", script_phases: []}, {configurations: [], name: "react-native-screens", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-screens", path: "../node_modules/react-native-screens", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-screens/RNScreens.podspec", script_phases: []}, {configurations: [], name: "react-native-svg", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-svg", path: "../node_modules/react-native-svg", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-svg/RNSVG.podspec", script_phases: []}, {configurations: [], name: "react-native-vision-camera", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-vision-camera", path: "../node_modules/react-native-vision-camera", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-vision-camera/VisionCamera.podspec", script_phases: []}, {configurations: [], name: "react-native-vision-camera-worklets", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-vision-camera-worklets", path: "../node_modules/react-native-vision-camera-worklets", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-vision-camera-worklets/VisionCameraWorklets.podspec", script_phases: []}, {configurations: [], name: "react-native-webview", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-webview", path: "../node_modules/react-native-webview", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-webview/react-native-webview.podspec", script_phases: []}, {configurations: [], name: "react-native-worklets", root: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-worklets", path: "../node_modules/react-native-worklets", podspec_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native-worklets/RNWorklets.podspec", script_phases: []}], ios_project_root_path: "/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios", react_native_path: "../node_modules/react-native"}
+-- SK_GRAPHITE: OFF (detected via libs/.graphite marker file)
+[NitroModules] 🔥 NitroImage is boosted by nitro!
+[NitroModules] 🔥 Your app is boosted by nitro modules!
+[NitroModules] Found react-native 0.88.2 (88) in /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native!
+[RNScreens] Gamma project enabled. Including source files.
+[NitroModules] 🔥 VisionCamera is boosted by nitro!
+[NitroModules] 🔥 VisionCameraWorklets is boosted by nitro!
+Auto-linking React Native modules for target `LabExpo`: NitroImage, NitroModules, RNCAsyncStorage, RNCMaskedView, RNGestureHandler, RNReanimated, RNSVG, RNScreens, RNWorklets, VisionCamera, VisionCameraWorklets, react-native-keyboard-controller, react-native-safe-area-context, react-native-skia, and react-native-webview
+Framework build type is static library
+[32m[ReactNativeDependencies] [0mSetting up ReactNativeDependencies...
+[32m[ReactNativeDependencies] [0mBuilding from source: false
+[32m[ReactNativeDependencies] [0mUsing tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+[32m[ReactNativeDependencies] [0mCache miss: downloading reactnative-dependencies-0.88.2-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+[32m[ReactNativeDependencies] [0mVerifying checksum for downloaded reactnative-dependencies-0.88.2-debug.tar.gz...
+[32m[Cache] [0mSHA1 verified for reactnative-dependencies-0.88.2-debug.tar.gz
+[32m[ReactNativeDependencies] [0mSaved reactnative-dependencies-0.88.2-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[32m[ReactNativeDependencies] [0mCache miss: downloading reactnative-dependencies-0.88.2-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-release.tar.gz
+[32m[ReactNativeDependencies] [0mVerifying checksum for downloaded reactnative-dependencies-0.88.2-release.tar.gz...
+[32m[Cache] [0mSHA1 verified for reactnative-dependencies-0.88.2-release.tar.gz
+[32m[ReactNativeDependencies] [0mSaved reactnative-dependencies-0.88.2-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[32m[ReactNativeDependencies] [0mSource: {http: "https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz"}
+[32m[ReactNativeCore] [0mSetting up ReactNativeCore...
+[32m[ReactNativeCore] [0mBuilding from source: false
+Configuring the target with the New Architecture
+[32m[ReactNativeCore] [0mUsing React Native Core and React Native Dependencies prebuilt versions.
+[36m[1m[Codegen][0m Analyzing /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/package.json[0m
+[36m[1m[Codegen][0m [33mSearching for codegen-enabled libraries in the app.[0m
+[36m[1m[Codegen][0m [33mThe "codegenConfig" field is not defined in package.json. Assuming there is nothing to generate at the app level.[0m
+[36m[1m[Codegen][0m [33mSearching for codegen-enabled libraries in react-native.config.js[0m
+[36m[1m[Codegen][0m Found @react-native-async-storage/async-storage[0m
+[36m[1m[Codegen][0m Found @shopify/react-native-skia[0m
+[36m[1m[Codegen][0m Found react-native-gesture-handler[0m
+[36m[1m[Codegen][0m Found react-native-keyboard-controller[0m
+[36m[1m[Codegen][0m Found react-native-nitro-modules[0m
+[36m[1m[Codegen][0m Found react-native-reanimated[0m
+[36m[1m[Codegen][0m Found react-native-safe-area-context[0m
+[36m[1m[Codegen][0m Found react-native-screens[0m
+[36m[1m[Codegen][0m Found react-native-svg[0m
+[36m[1m[Codegen][0m Found react-native-webview[0m
+[36m[1m[Codegen][0m Found react-native-worklets[0m
+[36m[1m[Codegen][0m Processing rnasyncstorage[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnasyncstorage[0m
+[36m[1m[Codegen][0m Processing rnskia[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos for rnskia[0m
+[36m[1m[Codegen][0m Processing rngesturehandler_codegen[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rngesturehandler_codegen[0m
+[36m[1m[Codegen][0m Processing RNKC[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios for RNKC[0m
+[36m[1m[Codegen][0m Processing NitroModulesSpec[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Processing rnreanimated[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnreanimated[0m
+[36m[1m[Codegen][0m Processing safeareacontext[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for safeareacontext[0m
+[36m[1m[Codegen][0m Processing rnscreens[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, tvos, visionos for rnscreens[0m
+[36m[1m[Codegen][0m Processing rnsvg[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnsvg[0m
+[36m[1m[Codegen][0m Processing RNCWebViewSpec[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, visionos for RNCWebViewSpec[0m
+[36m[1m[Codegen][0m Processing rnworklets[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnworklets[0m
+[36m[1m[Codegen][0m Generating Native Code for rnasyncstorage - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnskia - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rngesturehandler_codegen - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for RNKC - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for NitroModulesSpec - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnreanimated - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for safeareacontext - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnscreens - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnsvg - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for RNCWebViewSpec - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnworklets - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating RCTThirdPartyComponentsProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen/RCTThirdPartyComponentsProvider.h[0m
+[36m[1m[Codegen][0m Generating RCTThirdPartyComponentsProvider.mm[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen/RCTThirdPartyComponentsProvider.mm[0m
+[36m[1m[Codegen][0m Generating RCTModulesProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen/RCTModuleProviders.h[0m
+[36m[1m[Codegen][0m Generating RCTModuleProviders.mm[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen/RCTModuleProviders.mm[0m
+[36m[1m[Codegen][0m Generating RCTAppDependencyProvider[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactAppDependencyProvider/RCTAppDependencyProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactAppDependencyProvider/RCTAppDependencyProvider.mm[0m
+[36m[1m[Codegen][0m Generated podspec: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactAppDependencyProvider/ReactAppDependencyProvider.podspec[0m
+[36m[1m[Codegen][0m Generated podspec: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/ReactCodegen/ReactCodegen.podspec[0m
+[36m[1m[Codegen][0m Generating Package.swift[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/build/generated/ios/Package.swift[0m
+[36m[1m[Codegen][0m [33mDone.[0m
+Analyzing dependencies
+[34m[Expo-precompiled] [0mBundled SPM frameworks: ZXingObjC, SDWebImage, SDWebImageAVIFCoder, SDWebImageSVGCoder, SDWebImageWebPCoder, libavif, libdav1d
+Fetching podspec for `ExpoCamera` from `../node_modules/expo-camera/ios/ExpoCamera.podspec`
+Fetching podspec for `ExpoCameraBarcodeScanning` from `../node_modules/expo-camera/ios/ExpoCameraBarcodeScanning.podspec`
+[34m[Expo-precompiled] [0mStripping bundled dependency 'ZXingObjC/PDF417' from ExpoCameraBarcodeScanning
+[34m[Expo-precompiled] [0mStripping bundled dependency 'ZXingObjC/OneD' from ExpoCameraBarcodeScanning
+Fetching podspec for `ExpoFileSystem` from `../node_modules/expo-file-system/ios/ExpoFileSystem.podspec`
+Fetching podspec for `ExpoFont` from `../node_modules/expo-font/ios/ExpoFont.podspec`
+Fetching podspec for `ExpoImage` from `../node_modules/expo-image/ios/ExpoImage.podspec`
+[34m[Expo-precompiled] [0mStripping bundled dependency 'SDWebImage' from ExpoImage
+[34m[Expo-precompiled] [0mStripping bundled dependency 'SDWebImageAVIFCoder' from ExpoImage
+[34m[Expo-precompiled] [0mStripping bundled dependency 'SDWebImageSVGCoder' from ExpoImage
+[34m[Expo-precompiled] [0mStripping bundled dependency 'SDWebImageWebPCoder' from ExpoImage
+[34m[Expo-precompiled] [0mStripping bundled dependency 'libavif/libdav1d' from ExpoImage
+Fetching podspec for `ExpoMaps` from `../node_modules/expo-maps/ios/ExpoMaps.podspec`
+Fetching podspec for `ExpoModulesCore` from `../node_modules/expo-modules-core/ExpoModulesCore.podspec`
+Fetching podspec for `ExpoModulesWorklets` from `../node_modules/expo-modules-core/ExpoModulesWorklets.podspec`
+Fetching podspec for `ExpoVideo` from `../node_modules/expo-video/ios/ExpoVideo.podspec`
+[NitroModules] 🔥 NitroImage is boosted by nitro!
+[NitroModules] 🔥 Your app is boosted by nitro modules!
+[NitroModules] Found react-native 0.88.2 (88) in /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/react-native!
+[RNScreens] Gamma project enabled. Including source files.
+Fetching podspec for `React-Core-prebuilt` from `../node_modules/react-native/React-Core-prebuilt.podspec`
+[32m[ReactNativeCore] [0mCache miss: downloading reactnative-core-0.88.2-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-debug.tar.gz
+[32m[ReactNativeCore] [0mVerifying checksum for downloaded reactnative-core-0.88.2-debug.tar.gz...
+[32m[Cache] [0mSHA1 verified for reactnative-core-0.88.2-debug.tar.gz
+[32m[ReactNativeCore] [0mSaved reactnative-core-0.88.2-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[32m[ReactNativeCore] [0mCache miss: downloading reactnative-core-0.88.2-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-release.tar.gz
+[32m[ReactNativeCore] [0mVerifying checksum for downloaded reactnative-core-0.88.2-release.tar.gz...
+[32m[Cache] [0mSHA1 verified for reactnative-core-0.88.2-release.tar.gz
+[32m[ReactNativeCore] [0mSaved reactnative-core-0.88.2-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[32m[ReactNativeCore] [0mResolved stable ReactNativeCore-prebuilt version:
+[32m[ReactNativeCore] [0m  ../../ios/Pods/ReactNativeCore-artifacts/reactnative-core-0.88.2-debug.tar.gz
+[32m[ReactNativeCore] [0m  ../../ios/Pods/ReactNativeCore-artifacts/reactnative-core-0.88.2-release.tar.gz
+Fetching podspec for `ReactNativeDependencies` from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`
+[32m[ReactNativeDependencies] [0mUsing tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+[32m[ReactNativeDependencies] [0mTarball reactnative-dependencies-0.88.2-debug.tar.gz already exists in Pods. Skipping download.
+[32m[ReactNativeDependencies] [0mTarball reactnative-dependencies-0.88.2-release.tar.gz already exists in Pods. Skipping download.
+[NitroModules] 🔥 VisionCamera is boosted by nitro!
+[NitroModules] 🔥 VisionCameraWorklets is boosted by nitro!
+Fetching podspec for `hermes-engine` from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`
+[33m[Hermes] Using release tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-debug.tar.gz[0m
+[32m[Hermes] Cache miss: downloading hermes-ios-260318099.0.5-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-debug.tar.gz[0m
+[32m[Hermes] Verifying checksum for downloaded hermes-ios-260318099.0.5-debug.tar.gz...[0m
+[32m[Hermes] SHA1 verified for hermes-ios-260318099.0.5-debug.tar.gz[0m
+[32m[Hermes] Saved hermes-ios-260318099.0.5-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)[0m
+[32m[Hermes] Cache miss: downloading hermes-ios-260318099.0.5-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-release.tar.gz[0m
+[32m[Hermes] Verifying checksum for downloaded hermes-ios-260318099.0.5-release.tar.gz...[0m
+[32m[Hermes] SHA1 verified for hermes-ios-260318099.0.5-release.tar.gz[0m
+[32m[Hermes] Saved hermes-ios-260318099.0.5-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)[0m
+-- SK_GRAPHITE: OFF (detected via libs/.graphite marker file)
+Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
+Downloading dependencies
+Installing DoubleConversion (1.1.6)
+Installing EXConstants (58.0.16)
+Installing Expo (58.1.5)
+Installing ExpoApplication (58.1.2)
+Installing ExpoAsset (58.0.21)
+Installing ExpoBattery (58.0.4)
+Installing ExpoBlur (58.0.7)
+Installing ExpoCamera (58.0.15)
+Installing ExpoCameraBarcodeScanning (58.0.15)
+Installing ExpoClipboard (58.0.4)
+Installing ExpoDevice (58.0.5)
+Installing ExpoDocumentPicker (58.0.5)
+Installing ExpoDomWebView (58.0.2)
+Installing ExpoFileSystem (58.0.18)
+Installing ExpoFont (58.0.12)
+Installing ExpoGlassEffect (57.0.1)
+Installing ExpoHaptics (58.0.8)
+Installing ExpoImage (58.0.19)
+Installing ExpoImagePicker (58.0.10)
+Installing ExpoKeepAwake (58.0.4)
+Installing ExpoLinearGradient (58.0.4)
+Installing ExpoLinking (58.0.18)
+Installing ExpoLocalAuthentication (58.0.3)
+Installing ExpoLocation (58.0.24)
+Installing ExpoLogBox (58.0.16)
+Installing ExpoMaps (58.0.11)
+Installing ExpoModulesCore (58.2.4)
+Installing ExpoModulesJSI (58.0.24)
+Installing ExpoModulesWorklets (58.2.4)
+Installing ExpoModulesWorkletsAdapter (58.2.4)
+Installing ExpoNotifications (58.1.12)
+Installing ExpoRouter (58.1.2)
+Installing ExpoSQLite (58.0.20)
+Installing ExpoSecureStore (58.0.4)
+Installing ExpoSensors (58.0.5)
+Installing ExpoSharing (58.0.25)
+Installing ExpoSplashScreen (58.0.16)
+Installing ExpoStatusBar (58.0.6)
+Installing ExpoSymbols (58.0.5)
+Installing ExpoSystemUI (58.0.7)
+Installing ExpoUI (58.2.1)
+Installing ExpoVideo (58.0.14)
+Installing FBLazyVector (0.88.2)
+Installing NitroImage (0.15.2)
+Installing NitroModules (0.37.2)
+Installing RCT-Folly (2024.11.18.00)
+Installing RCTDeprecation (0.88.2)
+Installing RCTRequired (0.88.2)
+Installing RCTSwiftUI (0.88.2)
+Installing RCTSwiftUIWrapper (0.88.2)
+Installing RCTTypeSafety (0.88.2)
+Installing RNCAsyncStorage (2.2.0)
+Installing RNCMaskedView (0.3.2)
+Installing RNGestureHandler (3.3.0)
+Installing RNReanimated (4.7.1)
+Installing RNSVG (15.16.0)
+Installing RNScreens (4.31.0)
+Installing RNWorklets (0.13.3)
+Installing React (0.88.2)
+Installing React-Core (0.88.2)
+Installing React-Core-prebuilt (0.88.2)
+Installing React-CoreModules (0.88.2)
+Installing React-Fabric (0.88.2)
+Installing React-FabricComponents (0.88.2)
+Installing React-FabricImage (0.88.2)
+Installing React-ImageManager (0.88.2)
+Installing React-Mapbuffer (0.88.2)
+Installing React-NativeModulesApple (0.88.2)
+Installing React-RCTActionSheet (0.88.2)
+Installing React-RCTAnimatedModuleProvider (0.88.2)
+Installing React-RCTAnimation (0.88.2)
+Installing React-RCTAppDelegate (0.88.2)
+Installing React-RCTBlob (0.88.2)
+Installing React-RCTFBReactNativeSpec (0.88.2)
+Installing React-RCTFabric (0.88.2)
+Installing React-RCTImage (0.88.2)
+Installing React-RCTLinking (0.88.2)
+Installing React-RCTNetwork (0.88.2)
+Installing React-RCTRuntime (0.88.2)
+Installing React-RCTSettings (0.88.2)
+Installing React-RCTText (0.88.2)
+Installing React-RCTVibration (0.88.2)
+Installing React-RuntimeApple (0.88.2)
+Installing React-RuntimeCore (0.88.2)
+Installing React-RuntimeHermes (0.88.2)
+Installing React-bridging (0.88.2)
+Installing React-callinvoker (0.88.2)
+Installing React-cxxreact (0.88.2)
+Installing React-cxxstableapi (0.88.2)
+Installing React-debug (0.88.2)
+Installing React-defaultsnativemodule (0.88.2)
+Installing React-domnativemodule (0.88.2)
+Installing React-featureflags (0.88.2)
+Installing React-featureflagsnativemodule (0.88.2)
+Installing React-graphics (0.88.2)
+Installing React-hermes (0.88.2)
+Installing React-idlecallbacksnativemodule (0.88.2)
+Installing React-intersectionobservernativemodule (0.88.2)
+Installing React-jserrorhandler (0.88.2)
+Installing React-jsi (0.88.2)
+Installing React-jsiexecutor (0.88.2)
+Installing React-jsinspector (0.88.2)
+Installing React-jsinspectorcdp (0.88.2)
+Installing React-jsinspectornetwork (0.88.2)
+Installing React-jsinspectortracing (0.88.2)
+Installing React-jsitooling (0.88.2)
+Installing React-jsitracing (0.88.2)
+Installing React-logger (0.88.2)
+Installing React-microtasksnativemodule (0.88.2)
+Installing React-mutationobservernativemodule (0.88.2)
+Installing React-networking (0.88.2)
+Installing React-oscompat (0.88.2)
+Installing React-perflogger (0.88.2)
+Installing React-performancecdpmetrics (0.88.2)
+Installing React-performancetimeline (0.88.2)
+Installing React-rendererconsistency (0.88.2)
+Installing React-renderercss (0.88.2)
+Installing React-rendererdebug (0.88.2)
+Installing React-resizeobservernativemodule (0.88.2)
+Installing React-runtimeexecutor (0.88.2)
+Installing React-runtimescheduler (0.88.2)
+Installing React-timing (0.88.2)
+Installing React-utils (0.88.2)
+Installing React-viewtransitionnativemodule (0.88.2)
+Installing React-webperformancenativemodule (0.88.2)
+Installing ReactAppDependencyProvider (0.88.2)
+Installing ReactCodegen (0.88.2)
+Installing ReactCommon (0.88.2)
+Installing ReactNativeDependencies (0.88.2)
+Installing SocketRocket (0.7.1)
+Installing VisionCamera (5.2.5)
+Installing VisionCameraWorklets (5.2.5)
+Installing Yoga (0.0.0)
+Installing boost (1.84.0)
+Installing fast_float (8.0.0)
+Installing fmt (12.1.0)
+Installing glog (0.3.5)
+Installing hermes-engine (260318099.0.5)
+Installing react-native-keyboard-controller (1.22.7)
+Installing react-native-safe-area-context (5.11.1)
+Installing react-native-skia (2.14.0)
+Installing react-native-webview (14.0.1)
+[Expo] Ensuring required slices in ExpoModulesJSI.xcframework
+[Expo] Staged 7/7 shared SPM xcframework(s) (debug)
+Generating Pods project
+Setting USE_HERMES build settings
+Setting REACT_NATIVE_PATH build settings
+Setting SWIFT_ACTIVE_COMPILATION_CONDITIONS build settings
+[Ccache]: Removing Ccache from CC, LD, CXX & LDPLUSPLUS build settings
+Setting GCC_OPTIMIZATION_LEVEL to 2 for React Native pods in Release, and for Yoga, glog in all configurations
+[ReactNativeCore] Configuring xcconfig for prebuilt React Native Core...
+[ReactNativeCore] Prebuilt xcconfig configuration complete
+[ReactNativeDependencies] Configuring xcconfig for prebuilt React Native Dependencies...
+[ReactNativeDependencies] Prebuilt deps xcconfig configuration complete
+[SPM] Cleaning old SPM dependencies from Pods project
+[SPM] Adding SPM dependencies to Pods project
+[Privacy Manifest Aggregation] No existing PrivacyInfo.xcprivacy file found, creating a new one.
+[Privacy Manifest Aggregation] Reading .xcprivacy files to aggregate all used Required Reason APIs.
+file_root: LabExpo
+Setting CLANG_CXX_LANGUAGE_STANDARD to c++20 on /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/LabExpo.xcodeproj
+
+==================== DEPRECATION NOTICE =====================
+Calling `pod install` directly is deprecated in React Native
+because we are moving away from Cocoapods toward alternative
+solutions to build the project.
+* If you are using Expo, please run:
+`npx expo run:ios`
+* If you are using the Community CLI, please run:
+`yarn ios`
+=============================================================
+
+Pod install took 113 [s] to run
+Integrating client project
+
+[!] Please close any current Xcode sessions and use `LabExpo.xcworkspace` for this project from now on.
+[Expo] Installing the build script for target LabExpo
+Pod installation complete! There are 143 dependencies from the Podfile and 142 total pods installed.
+[Expo-precompiled] Precompiled modules:
+[Expo-precompiled]   📦 ExpoCamera (58.0.15)
+[Expo-precompiled]   📦 ExpoCameraBarcodeScanning (58.0.15)
+[Expo-precompiled]       ∟ ZXingObjC.xcframework
+[Expo-precompiled]   📦 ExpoFileSystem (58.0.18)
+[Expo-precompiled]   📦 ExpoFont (58.0.12)
+[Expo-precompiled]   📦 ExpoImage (58.0.19)
+[Expo-precompiled]       ∟ SDWebImage.xcframework (5.21.6)
+[Expo-precompiled]       ∟ SDWebImageAVIFCoder.xcframework (0.12.0)
+[Expo-precompiled]       ∟ SDWebImageSVGCoder.xcframework (1.8.0)
+[Expo-precompiled]       ∟ SDWebImageWebPCoder.xcframework (0.15.0)
+[Expo-precompiled]       ∟ libavif.xcframework (1.0.0)
+[Expo-precompiled]       ∟ libdav1d.xcframework (1.2.0)
+[Expo-precompiled]   📦 ExpoMaps (58.0.11)
+[Expo-precompiled]   📦 ExpoModulesCore (58.2.4)
+[Expo-precompiled]   📦 ExpoModulesWorklets (58.2.4)
+[Expo-precompiled]   📦 ExpoVideo (58.0.14)
+[Expo] Disabling SWIFT_EMIT_MODULE_INTERFACE for pod targets (prebuilt React compatibility)
+[Expo] Ensured modular React header flags on 0 xcconfig(s)
+[Expo-precompiled] Looking for ExpoModulesCore.xcframework at: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/Pods/ExpoModulesCore/ExpoModulesCore.xcframework
+[Expo-precompiled] Adding ExpoModulesJSI header search paths to all targets
+[Expo-precompiled] Adding ExpoModulesWorklets header search paths to ExpoModulesWorkletsAdapter
+[Expo-precompiled] Adding ExpoModulesWorklets header search paths to ExpoUI
+[Expo] Adding '[Expo] Remove duplicate codegen output' build phase to ReactCodegen
+[Expo] Raised resource bundle deployment targets to match their pods: RNCAsyncStorage-RNCAsyncStorage_resources
+✔ Installed CocoaPods
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Starting Metro Bundler
+
+iOS Bundled 22549ms node_modules/expo-router/entry.js (2697 modules)
+Writing bundle output to: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/zz8bpb9vb2q/main.jsbundle
+Copying 34 asset files
+Done writing bundle output
+› Planning build
+› Executing react-native Pods/hermes-engine » [CP-User] [Hermes] Replace Hermes for the right configuration, if needed
+› Executing react-native Pods/ReactNativeDependencies » [CP-User] [RNDeps] Replace React Native Dependencies for the right configuration, if needed
+› Executing react-native Pods/hermes-engine » [CP] Copy XCFrameworks
+› Preparing Pods/React-timing-React-timing_privacy » ResourceBundle-React-timing_privacy-React-timing-Info.plist
+› Copying   React-timing/React-timing_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/react-native/ReactCommon/react/timing/PrivacyInfo.xcprivacy
+› Preparing Pods/React-cxxreact-React-cxxreact_privacy » ResourceBundle-React-cxxreact_privacy-React-cxxreact-Info.plist
+› Copying   React-cxxreact/React-cxxreact_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/react-native/ReactCommon/cxxreact/PrivacyInfo.xcprivacy
+› Creating  Pods/React-timing-React-timing_privacy » React-timing_privacy.bundle
+› Preparing Pods/RNSVG-RNSVGFilters » ResourceBundle-RNSVGFilters-RNSVG-Info.plist
+› Copying   RNSVG/RNSVGFilters.bundle/RNSVGCompositeXor.iphoneos.metallib ➜ node_modules/react-native-svg/apple/Filters/MetalCI/RNSVGCompositeXor.iphoneos.metallib
+› Copying   RNSVG/RNSVGFilters.bundle/RNSVGArithmeticFilter.iphoneos.metallib ➜ node_modules/react-native-svg/apple/Filters/MetalCI/RNSVGArithmeticFilter.iphoneos.metallib
+› Creating  Pods/React-cxxreact-React-cxxreact_privacy » React-cxxreact_privacy.bundle
+› Copying   RNCAsyncStorage/RNCAsyncStorage_resources.bundle/PrivacyInfo.xcprivacy ➜ node_modules/@react-native-async-storage/async-storage/ios/PrivacyInfo.xcprivacy
+› Preparing Pods/RNCAsyncStorage-RNCAsyncStorage_resources » ResourceBundle-RNCAsyncStorage_resources-RNCAsyncStorage-Info.plist
+› Preparing Pods/ExpoSystemUI-ExpoSystemUI_privacy » ResourceBundle-ExpoSystemUI_privacy-ExpoSystemUI-Info.plist
+› Copying   ExpoSystemUI/ExpoSystemUI_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/expo-system-ui/ios/PrivacyInfo.xcprivacy
+› Creating  Pods/RNSVG-RNSVGFilters » RNSVGFilters.bundle
+› Creating  Pods/RNCAsyncStorage-RNCAsyncStorage_resources » RNCAsyncStorage_resources.bundle
+› Preparing Pods/ExpoNotifications-ExpoNotifications_privacy » ResourceBundle-ExpoNotifications_privacy-ExpoNotifications-Info.plist
+› Copying   ExpoNotifications/ExpoNotifications_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/expo-notifications/ios/PrivacyInfo.xcprivacy
+› Creating  Pods/ExpoSystemUI-ExpoSystemUI_privacy » ExpoSystemUI_privacy.bundle
+› Creating  Pods/ExpoNotifications-ExpoNotifications_privacy » ExpoNotifications_privacy.bundle
+› Preparing Pods/ExpoFileSystem-ExpoFileSystem_privacy » ResourceBundle-ExpoFileSystem_privacy-ExpoFileSystem-Info.plist
+› Preparing Pods/ExpoDevice-ExpoDevice_privacy » ResourceBundle-ExpoDevice_privacy-ExpoDevice-Info.plist
+› Copying   ExpoDevice/ExpoDevice_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/expo-device/ios/PrivacyInfo.xcprivacy
+› Creating  Pods/ExpoFileSystem-ExpoFileSystem_privacy » ExpoFileSystem_privacy.bundle
+› Creating  Pods/ExpoDevice-ExpoDevice_privacy » ExpoDevice_privacy.bundle
+› Preparing Pods/ExpoApplication-ExpoApplication_privacy » ResourceBundle-ExpoApplication_privacy-ExpoApplication-Info.plist
+› Copying   ExpoApplication/ExpoApplication_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/expo-application/ios/PrivacyInfo.xcprivacy
+› Preparing Pods/EXConstants-ExpoConstants_privacy » ResourceBundle-ExpoConstants_privacy-EXConstants-Info.plist
+› Copying   EXConstants/ExpoConstants_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/expo-constants/ios/PrivacyInfo.xcprivacy
+› Creating  Pods/ExpoApplication-ExpoApplication_privacy » ExpoApplication_privacy.bundle
+› Preparing expo-constants Pods/EXConstants-EXConstants » ResourceBundle-EXConstants-EXConstants-Info.plist
+› Creating  Pods/EXConstants-ExpoConstants_privacy » ExpoConstants_privacy.bundle
+› Creating  expo-constants Pods/EXConstants-EXConstants » EXConstants.bundle
+› Executing react-native Pods/ReactNativeDependencies » [CP] Copy XCFrameworks
+› Executing react-native Pods/React-Core-prebuilt » [CP-User] [RNCore] Replace React Native Core for the right configuration, if needed
+› Executing react-native Pods/React-Core-prebuilt » [CP] Copy XCFrameworks
+› Executing expo-modules-jsi Pods/ExpoModulesJSI » [CP-User] Build ExpoModulesJSI xcframework
+› Executing react-native Pods/React-RCTFBReactNativeSpec » [CP-User] [RN]Check FBReactNativeSpec
+› Executing lab-expo Pods/ReactCodegen » [CP-User] Generate Specs
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoRedBoxSwap.mm
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoRedBoxSwap.mm
+› Executing lab-expo Pods/ReactCodegen » [Expo] Remove duplicate codegen output
+› Compiling lab-expo Pods/ReactCodegen » safeareacontext-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnworklets-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnsvg-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnskia-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnscreens-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnreanimated-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rngesturehandler_codegen-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnasyncstorage-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » RNKC-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » RNCWebViewSpec-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTUnstableModulesRequiringMainQueueSetupProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTThirdPartyComponentsProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTModulesConformingToProtocolsProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTModuleProviders.mm
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » NitroModulesSpec-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » safeareacontext-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnworklets-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnsvg-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnskia-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnscreens-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnreanimated-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rngesturehandler_codegen-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » rnasyncstorage-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » States.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » ShadowNodes.cpp
+› Compiling lab-expo Pods/ReactCodegen » RNKC-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » RNCWebViewSpec-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTUnstableModulesRequiringMainQueueSetupProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTThirdPartyComponentsProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTModulesConformingToProtocolsProvider.mm
+› Compiling lab-expo Pods/ReactCodegen » RCTModuleProviders.mm
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » Props.cpp
+› Compiling lab-expo Pods/ReactCodegen » NitroModulesSpec-generated.mm
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » EventEmitters.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling lab-expo Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
+› Compiling lab-expo Pods/ReactCodegen » ReactCodegen-dummy.m
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
+› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
+› Packaging lab-expo Pods/ReactCodegen » libReactCodegen.a
+› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
+› Executing expo-modules-jsi Pods/ExpoModulesJSI » [CP] Copy XCFrameworks
+› Executing @expo/log-box Pods/ExpoLogBox » Copy generated compatibility header
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewModule.mm
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewManager.mm
+› Compiling react-native-webview Pods/react-native-webview » RNCWebView.mm
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewModule.mm
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewManager.mm
+› Compiling react-native-webview Pods/react-native-webview » RNCWebView.mm
+› Compiling lab-expo Pods/ReactCodegen » ReactCodegen-dummy.m
+› Packaging lab-expo Pods/ReactCodegen » libReactCodegen.a
+› Compiling react-native-webview Pods/react-native-webview » react-native-webview-dummy.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewImpl.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewDecisionManager.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWKProcessPoolManager.m
+› Compiling react-native-webview Pods/react-native-webview » RCTConvert+WKDataDetectorTypes.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
+› Compiling react-native-webview Pods/react-native-webview » react-native-webview-dummy.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWKProcessPoolManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewImpl.m
+› Compiling react-native-webview Pods/react-native-webview » RNCWebViewDecisionManager.m
+› Compiling react-native-webview Pods/react-native-webview » RCTConvert+WKDataDetectorTypes.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
+› Compiling lab-expo Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
+› Compiling lab-expo Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
+› Compiling lab-expo Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
+› Compiling lab-expo Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsVersion.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsURLSessionDelegate.mm
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModuleProxyInitializer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModuleProxy.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModule.mm
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsJSIUtils.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletRuntimeDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletRuntime.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletHermesRuntime.cpp
+› Compiling react-native-worklets Pods/RNWorklets » VersionUtils.cpp
+› Compiling react-native-worklets Pods/RNWorklets » UIScheduler.cpp
+› Compiling react-native-worklets Pods/RNWorklets » UIRuntimeDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » TextDecoding.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableFixed.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableDynamic.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableAccess.cpp
+› Compiling react-native-worklets Pods/RNWorklets » StableApi.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SlowAnimations.mm
+› Compiling react-native-worklets Pods/RNWorklets » Shareable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableWorklet.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableTurboModuleLike.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableString.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableSet.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableScalar.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableRemoteFunction.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableRegExp.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableObject.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableMap.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableImport.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableHostObject.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableHostFunction.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableError.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableBigInt.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableArrayBuffer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableArray.cpp
+› Compiling react-native-worklets Pods/RNWorklets » Serializable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » ScriptLoader.mm
+› Compiling react-native-worklets Pods/RNWorklets » RuntimeManager.cpp
+› Compiling react-native-worklets Pods/RNWorklets » RuntimeIdentity.cpp
+› Compiling react-native-worklets Pods/RNWorklets » RNRuntimeWorkletDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » PlatformLogger.mm
+› Compiling react-native-worklets Pods/RNWorklets » NetworkingInstaller.cpp
+› Compiling react-native-worklets Pods/RNWorklets » Networking.cpp
+› Compiling react-native-worklets Pods/RNWorklets » MemoryManager.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSScheduler.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSLogger.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSIWorkletsModuleProxy.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSISerializer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » IOSUIScheduler.mm
+› Compiling react-native-worklets Pods/RNWorklets » HermesProfiling.cpp
+› Compiling react-native-worklets Pods/RNWorklets » FeatureFlags.cpp
+› Compiling react-native-worklets Pods/RNWorklets » EventLoop.cpp
+› Compiling react-native-worklets Pods/RNWorklets » CustomSerializable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » AsyncQueueImpl.cpp
+› Compiling react-native-worklets Pods/RNWorklets » AppleNetworkingBackend.mm
+› Compiling react-native-worklets Pods/RNWorklets » AnimationFrameQueue.mm
+› Compiling react-native-worklets Pods/RNWorklets » AnimationFrameBatchinator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsVersion.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsURLSessionDelegate.mm
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModuleProxyInitializer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModuleProxy.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsModule.mm
+› Compiling react-native-worklets Pods/RNWorklets » WorkletsJSIUtils.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletRuntimeDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletRuntime.cpp
+› Compiling react-native-worklets Pods/RNWorklets » WorkletHermesRuntime.cpp
+› Compiling react-native-worklets Pods/RNWorklets » VersionUtils.cpp
+› Compiling react-native-worklets Pods/RNWorklets » UIScheduler.cpp
+› Compiling react-native-worklets Pods/RNWorklets » UIRuntimeDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » TextDecoding.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableFixed.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableDynamic.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SynchronizableAccess.cpp
+› Compiling react-native-worklets Pods/RNWorklets » StableApi.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SlowAnimations.mm
+› Compiling react-native-worklets Pods/RNWorklets » Shareable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableWorklet.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableTurboModuleLike.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableString.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableSet.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableScalar.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableRemoteFunction.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableRegExp.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableObject.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableMap.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableImport.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableHostObject.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableHostFunction.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableError.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableBigInt.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableArrayBuffer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » SerializableArray.cpp
+› Compiling react-native-worklets Pods/RNWorklets » Serializable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » ScriptLoader.mm
+› Compiling react-native-worklets Pods/RNWorklets » RuntimeManager.cpp
+› Compiling react-native-worklets Pods/RNWorklets » RuntimeIdentity.cpp
+› Compiling react-native-worklets Pods/RNWorklets » RNRuntimeWorkletDecorator.cpp
+› Compiling react-native-worklets Pods/RNWorklets » PlatformLogger.mm
+› Compiling react-native-worklets Pods/RNWorklets » NetworkingInstaller.cpp
+› Compiling react-native-worklets Pods/RNWorklets » Networking.cpp
+› Compiling react-native-worklets Pods/RNWorklets » MemoryManager.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSScheduler.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSLogger.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSIWorkletsModuleProxy.cpp
+› Compiling react-native-worklets Pods/RNWorklets » JSISerializer.cpp
+› Compiling react-native-worklets Pods/RNWorklets » IOSUIScheduler.mm
+› Compiling react-native-worklets Pods/RNWorklets » HermesProfiling.cpp
+› Compiling react-native-worklets Pods/RNWorklets » FeatureFlags.cpp
+› Compiling react-native-worklets Pods/RNWorklets » EventLoop.cpp
+› Compiling react-native-worklets Pods/RNWorklets » CustomSerializable.cpp
+› Compiling react-native-worklets Pods/RNWorklets » AsyncQueueImpl.cpp
+› Compiling react-native-worklets Pods/RNWorklets » AppleNetworkingBackend.mm
+› Compiling react-native-worklets Pods/RNWorklets » AnimationFrameQueue.mm
+› Compiling react-native-worklets Pods/RNWorklets » AnimationFrameBatchinator.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCOverKeyboardViewState.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCOverKeyboardViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardToolbarGroupViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardGestureAreaShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardExtenderShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardControllerViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardBackgroundViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCClippingScrollViewDecoratorViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » OverKeyboardViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardToolbarGroupViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardGestureAreaManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardExtenderManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerView.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerModule.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardBackgroundViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » ClippingScrollViewDecoratorViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCOverKeyboardViewState.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCOverKeyboardViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardToolbarGroupViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardGestureAreaShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardExtenderShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardControllerViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCKeyboardBackgroundViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RNKCClippingScrollViewDecoratorViewShadowNode.cpp
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » OverKeyboardViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardToolbarGroupViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardGestureAreaManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardExtenderManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerView.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardControllerModule.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardBackgroundViewManager.mm
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » ClippingScrollViewDecoratorViewManager.mm
+› Compiling react-native-worklets Pods/RNWorklets » RNWorklets-dummy.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » react-native-keyboard-controller-dummy.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » TextInput+DelegateManager.m
+› Compiling react-native-worklets Pods/RNWorklets » RNWorklets-dummy.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » NSObject+SafeKVC.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardMoveEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputTextChangedEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RCTUIManager+LayoutAnimationManager.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputSelectionChangedEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputLayoutChangedEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » react-native-keyboard-controller-dummy.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » TextInput+DelegateManager.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » NSObject+SafeKVC.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » RCTUIManager+LayoutAnimationManager.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » KeyboardMoveEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputTextChangedEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputSelectionChangedEvent.m
+› Compiling react-native-keyboard-controller Pods/react-native-keyboard-controller » FocusedInputLayoutChangedEvent.m
+› Packaging react-native-webview Pods/react-native-webview » libreact-native-webview.a
+› Packaging react-native-webview Pods/react-native-webview » libreact-native-webview.a
+› Executing @shopify/react-native-skia Pods/react-native-skia » [CP] Copy XCFrameworks
+› Packaging react-native-safe-area-context Pods/react-native-safe-area-context » libreact-native-safe-area-context.a
+› Packaging react-native-safe-area-context Pods/react-native-safe-area-context » libreact-native-safe-area-context.a
+› Packaging react-native-keyboard-controller Pods/react-native-keyboard-controller » libreact-native-keyboard-controller.a
+› Packaging react-native-keyboard-controller Pods/react-native-keyboard-controller » libreact-native-keyboard-controller.a
+› Packaging lab-expo Pods/ReactAppDependencyProvider » libReactAppDependencyProvider.a
+› Packaging lab-expo Pods/ReactAppDependencyProvider » libReactAppDependencyProvider.a
+› Packaging react-native-worklets Pods/RNWorklets » libRNWorklets.a
+› Packaging react-native-worklets Pods/RNWorklets » libRNWorklets.a
+› Executing react-native-keyboard-controller Pods/react-native-keyboard-controller » Copy generated compatibility header
+› Executing expo-modules-core Pods/ExpoModulesCore » [CP-User] [Expo] Resolve ExpoModulesCore dSYM source maps
+› Compiling react-native-screens Pods/RNScreens » UIWindow+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UIViewController+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UIView+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » UIScrollView+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UINavigationBar+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » RNScreensTurboModule.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenViewController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsNavigationStateObserverRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsNavigationState.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostComponentView+RNSImageLoader.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryWrapperView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryContentComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarItemCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarAppearanceCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenHeaderCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackOperationCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackOperation.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackNavigationController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackNavigationBarCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHostComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderSubviewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderSubviewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuUpdateOptions.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuTrackerRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuToggleStateTracker.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuMapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuFinder.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuData.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemWrapperView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemSpacerComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconResolver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconMapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconData.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderContentFactory.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitNavigationControllerFrameObserver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitNavigationController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitAppearanceCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitAppearanceApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSearchBar.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewMarkerComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewFinder.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollToTopGuardGestureRecognizer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollToTopGuard.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollEdgeEffectApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenWindowTraits.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenViewEvent.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubviewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubviewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubview.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfigState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfigShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfig.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackAnimator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStack.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenShadowNodeCommitHook.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenRemovalListener.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenNavigationContainer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenFooter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenContentWrapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenContainer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreen.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSReactBaseView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSPresentationSourceProvider.mm
+› Compiling react-native-screens Pods/RNScreens » RNSPercentDrivenInteractiveTransition.mm
+› Compiling react-native-screens Pods/RNScreens » RNSParentContainerItemRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSNavigationBar.mm
+› Compiling react-native-screens Pods/RNScreens » RNSModule.mm
+› Compiling react-native-screens Pods/RNScreens » RNSModalScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSModalScreen.mm
+› Compiling react-native-screens Pods/RNScreens » RNSImageLoadingHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSHeaderHeightChangeEvent.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFullWindowOverlayShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFullWindowOverlay.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetUpdateCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetPresentationManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetDetentResolver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentWrapperComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetConfigurationApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConvert.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Tabs.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Stack.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-SplitView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-ScrollViewMarker.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Fabric.mm
+› Compiling react-native-screens Pods/RNScreens » RNSContainerItemSupport.mm
+› Compiling react-native-screens Pods/RNScreens » RNSContainerHelpers.mm
+› Compiling react-native-screens Pods/RNScreens » RNSBarButtonItem.mm
+› Compiling react-native-screens Pods/RNScreens » RNSBackBarButtonItem.mm
+› Compiling react-native-screens Pods/RNScreens » RCTSurfaceTouchHandler+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » RCTImageComponentView+RNSScreenStackHeaderConfig.mm
+› Compiling react-native-screens Pods/RNScreens » RCTConvert+RNSTabs.mm
+› Compiling react-native-screens Pods/RNScreens » NSString+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » UIWindow+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UIViewController+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UIView+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » UIScrollView+RNScreens.mm
+› Compiling react-native-screens Pods/RNScreens » UINavigationBar+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » RNScreensTurboModule.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenViewController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsNavigationStateObserverRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsNavigationState.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsHostComponentView+RNSImageLoader.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryWrapperView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryContentComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabsBottomAccessoryComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarItemCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSTabBarAppearanceCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenHeaderCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackScreenComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackOperationCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackOperation.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackNavigationController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackNavigationBarCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHostComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderSubviewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderSubviewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuUpdateOptions.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuTrackerRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuToggleStateTracker.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuMapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuFinder.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuData.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderMenuCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemWrapperView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemSpacerComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderItemComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconResolver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconMapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderIconData.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderContentFactory.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSStackHeaderConfigComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitScreenComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitNavigationControllerFrameObserver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitNavigationController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentViewManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitHostComponentEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitAppearanceCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSplitAppearanceApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSearchBar.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewMarkerComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollViewFinder.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollToTopGuardGestureRecognizer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollToTopGuard.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScrollEdgeEffectApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenWindowTraits.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenViewEvent.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubviewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubviewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderSubview.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfigState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfigShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackHeaderConfig.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStackAnimator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenStack.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenShadowNodeCommitHook.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenRemovalListener.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSScreenNavigationContainer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenFooter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenContentWrapper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreenContainer.mm
+› Compiling react-native-screens Pods/RNScreens » RNSScreen.mm
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSSafeAreaViewComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSReactBaseView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSPresentationSourceProvider.mm
+› Compiling react-native-screens Pods/RNScreens » RNSPercentDrivenInteractiveTransition.mm
+› Compiling react-native-screens Pods/RNScreens » RNSParentContainerItemRegistry.mm
+› Compiling react-native-screens Pods/RNScreens » RNSNavigationBar.mm
+› Compiling react-native-screens Pods/RNScreens » RNSModule.mm
+› Compiling react-native-screens Pods/RNScreens » RNSModalScreenShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSModalScreen.mm
+› Compiling react-native-screens Pods/RNScreens » RNSImageLoadingHelper.mm
+› Compiling react-native-screens Pods/RNScreens » RNSHeaderHeightChangeEvent.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFullWindowOverlayShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFullWindowOverlay.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetUpdateCoordinator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetPresentationManager.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostState.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostShadowStateProxy.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostShadowNode.cpp
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostEventEmitter.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetHostComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetDetentResolver.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentWrapperComponentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetContentController.mm
+› Compiling react-native-screens Pods/RNScreens » RNSFormSheetConfigurationApplicator.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConvert.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Tabs.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Stack.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-SplitView.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-ScrollViewMarker.mm
+› Compiling react-native-screens Pods/RNScreens » RNSConversions-Fabric.mm
+› Compiling react-native-screens Pods/RNScreens » RNSContainerItemSupport.mm
+› Compiling react-native-screens Pods/RNScreens » RNSContainerHelpers.mm
+› Compiling react-native-screens Pods/RNScreens » RNSBarButtonItem.mm
+› Compiling react-native-screens Pods/RNScreens » RNSBackBarButtonItem.mm
+› Compiling react-native-screens Pods/RNScreens » RCTSurfaceTouchHandler+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » RCTImageComponentView+RNSScreenStackHeaderConfig.mm
+› Compiling react-native-screens Pods/RNScreens » RCTConvert+RNSTabs.mm
+› Compiling react-native-screens Pods/RNScreens » NSString+RNSUtility.mm
+› Compiling react-native-screens Pods/RNScreens » RNScreens-dummy.m
+› Packaging react-native-screens Pods/RNScreens » libRNScreens.a
+› Compiling react-native-screens Pods/RNScreens » RNScreens-dummy.m
+› Compiling @shopify/react-native-skia Pods/react-native-skia » base64.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » ViewScreenshotService.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » ViewProperty.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkottieUtils.cpp
+› Packaging react-native-screens Pods/RNScreens » libRNScreens.a
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaUIView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaPictureView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaCVPixelBufferUtils.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkJSONReader.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkiaModule.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkPictureView.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkMetalCanvasProvider.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkManager.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkAppleView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkAppleVideo.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkApplePlatformContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » Promise.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalWindowContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalLayerColorSpace.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JsiSkDispatcher.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JsiPromises.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JSICache.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » CSSColorParser.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » base64.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » ViewScreenshotService.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » ViewProperty.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkottieUtils.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaUIView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaPictureView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkiaCVPixelBufferUtils.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » SkJSONReader.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkiaModule.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkPictureView.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkMetalCanvasProvider.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkManager.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkAppleView.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkAppleVideo.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » RNSkApplePlatformContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » Promise.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalWindowContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalLayerColorSpace.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » MetalContext.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JsiSkDispatcher.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JsiPromises.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » JSICache.cpp
+› Compiling @shopify/react-native-skia Pods/react-native-skia » CSSColorParser.cpp
+› Executing expo-modules-core Pods/ExpoModulesCore » [CP-User] [Expo] Switch ExpoModulesCore XCFramework for build configuration
+› Compiling react-native-svg Pods/RNSVG » RNSVGViewBox.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGUseManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGUse.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTopAlignedLabel.ios.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextProperties.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGText.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTSpanManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTSpan.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSymbolManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSymbol.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgViewModule.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgViewManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgView.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSolidColorBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGShadowNodes.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderableModule.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderableManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderable.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderUtils.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRectManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRect.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRadialGradientManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRadialGradient.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPropHelper.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPatternManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPattern.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathParser.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathMeasure.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPainterBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPainter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGNodeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGNode.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMaskManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMask.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarkerPosition.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarkerManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarker.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLinearGradientManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLinearGradient.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLineManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLine.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLength.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLayoutableShadowNode.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageState.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageShadowNode.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGImage.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGroupManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGroup.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGlyphContext.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGForeignObjectManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGForeignObject.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFontData.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterRegion.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterPrimitiveManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterPrimitive.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeOffsetManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeOffset.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeMergeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeMerge.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeGaussianBlurManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeGaussianBlur.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeFloodManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeFlood.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeCompositeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeComposite.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeColorMatrixManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeColorMatrix.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeBlendManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeBlend.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGEllipseManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGEllipse.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGDefsManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGDefs.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCustomFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGConvert.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGContextBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCompositeXor.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGClipPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGClipPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCircleManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCircle.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGBezierElement.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGArithmeticFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RCTConvert+RNSVG.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGViewBox.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGUseManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGUse.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTopAlignedLabel.ios.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextProperties.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTextManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGText.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTSpanManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGTSpan.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSymbolManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSymbol.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgViewModule.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgViewManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSvgView.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGSolidColorBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGShadowNodes.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderableModule.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderableManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderable.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRenderUtils.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRectManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRect.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRadialGradientManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGRadialGradient.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPropHelper.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPatternManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPattern.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathParser.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathMeasure.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPainterBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGPainter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGNodeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGNode.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMaskManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMask.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarkerPosition.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarkerManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGMarker.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLinearGradientManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLinearGradient.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLineManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLine.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLength.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGLayoutableShadowNode.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageState.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageShadowNode.cpp
+› Compiling react-native-svg Pods/RNSVG » RNSVGImageManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGImage.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGroupManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGroup.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGGlyphContext.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGForeignObjectManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGForeignObject.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFontData.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterRegion.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterPrimitiveManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterPrimitive.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilterManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeOffsetManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeOffset.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeMergeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeMerge.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeGaussianBlurManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeGaussianBlur.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeFloodManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeFlood.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeCompositeManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeComposite.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeColorMatrixManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeColorMatrix.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeBlendManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGFeBlend.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGEllipseManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGEllipse.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGDefsManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGDefs.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCustomFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGConvert.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGContextBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCompositeXor.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGClipPathManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGClipPath.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCircleManager.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGCircle.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGBrush.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGBezierElement.mm
+› Compiling react-native-svg Pods/RNSVG » RNSVGArithmeticFilter.mm
+› Compiling react-native-svg Pods/RNSVG » RCTConvert+RNSVG.mm
+› Compiling react-native-reanimated Pods/RNReanimated » vectors.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » translate.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » steps.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » skew.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » scale.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » rotate.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » props.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » platform.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » perspective.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » matrix.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » linear.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » interpolators.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » cubicBezier.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » common.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » algorithms.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ViewStylesRepository.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UpdatesRegistryManager.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UpdatesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIRuntimeDecorator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIEventHandlerRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIEventHandler.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransitionStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransitionProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformsStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOp.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix3D.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix2D.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TimeProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SynchronousWritesTracker.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SynchronousPropsBufferSerializer.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StyleOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StyleOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StaticPropsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StaleSynchronousPropsTracker.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SimpleValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SharedTransitions.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ShadowTreeCloner.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SetGestureState.mm
+› Compiling react-native-reanimated Pods/RNReanimated » SVGStrokeDashArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGStops.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGPath.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGBrush.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RunLifecycle.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ResolvableValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RecordPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedVersion.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedMountHook.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedModuleProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedModule.mm
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedCommitHook.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RNRuntimeDecorator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » REATouchHoverCoordinator.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASynchronousPropsRewriter.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASlowAnimations.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASharedTransitionBoundaryView.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASharedTransitionBoundaryShadowNode.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » REAPseudoSelectorObserver.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REAPseudoSelectorAttachQueue.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REANodesManager.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REAKeyboardEventObserver.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REACSSPlatformTransitions.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REACSSPlatformProps.mm
+› Compiling react-native-reanimated Pods/RNReanimated » Quaternion.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PseudoStylesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropsDiffer.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropertyInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropValueProcessor.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PlatformDepMethodsHolderImpl.mm
+› Compiling react-native-reanimated Pods/RNReanimated » OperationsStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » OperationsLoop.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » NativeProxy.mm
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxy_Legacy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxyRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxyCommon.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsManager.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » InterpolatorRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » InterpolatorFactory.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » GroupPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOp.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FeatureFlags.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » EasingFunctions.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » EasingConfigs.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSValueVariant.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransitionsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransitionConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransition.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSPlatformTransitionProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSNumber.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLoopTransition.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLoopAnimation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLengthVector.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLengthArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLength.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyword.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyframesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyframesConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSEventsEmitter.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSDropShadow.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSDiscreteArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSColor.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSBoxShadow.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSBoolean.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationsGroup.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAngle.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ArrayPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationStyleInterpolatorFactory.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimatedSensorModule.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimatedPropsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » vectors.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » translate.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » steps.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » skew.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » scale.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » rotate.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » props.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » platform.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » perspective.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » matrix.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » linear.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » interpolators.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » cubicBezier.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » common.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » algorithms.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ViewStylesRepository.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UpdatesRegistryManager.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UpdatesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIRuntimeDecorator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIEventHandlerRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » UIEventHandler.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransitionStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransitionProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformsStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformOp.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix3D.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix2D.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TransformMatrix.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » TimeProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SynchronousWritesTracker.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SynchronousPropsBufferSerializer.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StyleOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StyleOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StaticPropsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » StaleSynchronousPropsTracker.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SimpleValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SharedTransitions.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ShadowTreeCloner.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SetGestureState.mm
+› Compiling react-native-reanimated Pods/RNReanimated » SVGStrokeDashArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGStops.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGPath.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » SVGBrush.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RunLifecycle.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ResolvableValueInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RecordPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedVersion.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedMountHook.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedModuleProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedModule.mm
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedCommitHook.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » RNRuntimeDecorator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » REATouchHoverCoordinator.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASynchronousPropsRewriter.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASlowAnimations.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASharedTransitionBoundaryView.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REASharedTransitionBoundaryShadowNode.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » REAPseudoSelectorObserver.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REAPseudoSelectorAttachQueue.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REANodesManager.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REAKeyboardEventObserver.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REACSSPlatformTransitions.mm
+› Compiling react-native-reanimated Pods/RNReanimated » REACSSPlatformProps.mm
+› Compiling react-native-reanimated Pods/RNReanimated » Quaternion.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PseudoStylesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropsDiffer.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropertyInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PropValueProcessor.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » PlatformDepMethodsHolderImpl.mm
+› Compiling react-native-reanimated Pods/RNReanimated » OperationsStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » OperationsLoop.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » NativeProxy.mm
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxy_Legacy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxyRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxyCommon.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » LayoutAnimationsManager.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » InterpolatorRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » InterpolatorFactory.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » GroupPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOperationInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOperation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FilterOp.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » FeatureFlags.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » EasingFunctions.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » EasingConfigs.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSValueVariant.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransitionsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransitionConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSTransition.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSPlatformTransitionProxy.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSNumber.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLoopTransition.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLoopAnimation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLengthVector.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLengthArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSLength.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyword.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyframesRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSKeyframesConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSEventsEmitter.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSDropShadow.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSDiscreteArray.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSColor.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSBoxShadow.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSBoolean.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationsRegistry.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationsGroup.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimationConfig.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAnimation.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » CSSAngle.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » ArrayPropertiesInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationStyleInterpolatorFactory.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationStyleInterpolator.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimationProgressProvider.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimatedSensorModule.cpp
+› Compiling react-native-reanimated Pods/RNReanimated » AnimatedPropsRegistry.cpp
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNNativeViewHandler.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerRootViewComponentView.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerPointerTracker.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerNativeEventUtils.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerModule.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerManager.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerEvents.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerDetectorShadowNode.cpp
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerDetector.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerButtonComponentView.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerButton.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandler.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHRuntimeDecorator.cpp
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNNativeViewHandler.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerRootViewComponentView.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerPointerTracker.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerNativeEventUtils.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerModule.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerManager.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerEvents.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerDetectorShadowNode.cpp
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerDetector.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerButtonComponentView.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerButton.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandler.mm
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHRuntimeDecorator.cpp
+› Compiling @react-native-async-storage/async-storage Pods/RNCAsyncStorage » RNCAsyncStorage.mm
+› Compiling @react-native-async-storage/async-storage Pods/RNCAsyncStorage » RNCAsyncStorage.mm
+› Compiling @shopify/react-native-skia Pods/react-native-skia » react-native-skia-dummy.m
+› Packaging @shopify/react-native-skia Pods/react-native-skia » libreact-native-skia.a
+› Compiling @shopify/react-native-skia Pods/react-native-skia » react-native-skia-dummy.m
+› Packaging @shopify/react-native-skia Pods/react-native-skia » libreact-native-skia.a
+› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
+› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedSensorContainer.m
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedSensor.m
+› Compiling react-native-reanimated Pods/RNReanimated » RCTUIView+Reanimated.m
+› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
+› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedSensorContainer.m
+› Compiling react-native-reanimated Pods/RNReanimated » ReanimatedSensor.m
+› Compiling react-native-reanimated Pods/RNReanimated » RCTUIView+Reanimated.m
+› Compiling react-native-reanimated Pods/RNReanimated » RNReanimated-dummy.m
+› Compiling react-native-reanimated Pods/RNReanimated » RNReanimated-dummy.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHVector.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHStylusData.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNTapHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNRotationHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNRootViewGestureRecognizer.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNPinchHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNPanHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNManualHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNManualActivationRecognizer.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNLongPressHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNHoverHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerRegistry.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNForceTouchHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNFlingHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandler-dummy.m
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedViewManager.m
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedView.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHVector.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGHStylusData.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNTapHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNRotationHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNRootViewGestureRecognizer.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNPinchHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNPanHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNManualHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNManualActivationRecognizer.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNLongPressHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNHoverHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandlerRegistry.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNForceTouchHandler.m
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNFlingHandler.m
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedView-dummy.m
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedViewManager.m
+› Packaging @react-native-masked-view/masked-view Pods/RNCMaskedView » libRNCMaskedView.a
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedView.m
+› Compiling @react-native-async-storage/async-storage Pods/RNCAsyncStorage » RNCAsyncStorage-dummy.m
+› Compiling @react-native-masked-view/masked-view Pods/RNCMaskedView » RNCMaskedView-dummy.m
+› Packaging @react-native-async-storage/async-storage Pods/RNCAsyncStorage » libRNCAsyncStorage.a
+› Compiling @react-native-async-storage/async-storage Pods/RNCAsyncStorage » RNCAsyncStorage-dummy.m
+› Packaging @react-native-masked-view/masked-view Pods/RNCMaskedView » libRNCMaskedView.a
+› Packaging @react-native-async-storage/async-storage Pods/RNCAsyncStorage » libRNCAsyncStorage.a
+› Executing expo-modules-core Pods/ExpoModulesCore » [CP] Copy XCFrameworks
+› Compiling react-native-gesture-handler Pods/RNGestureHandler » RNGestureHandler-dummy.m
+› Executing expo-video Pods/ExpoVideo » [CP-User] [Expo] Resolve ExpoVideo dSYM source maps
+› Executing expo-modules-core Pods/ExpoModulesWorklets » [CP-User] [Expo] Resolve ExpoModulesWorklets dSYM source maps
+› Executing expo-maps Pods/ExpoMaps » [CP-User] [Expo] Resolve ExpoMaps dSYM source maps
+› Executing expo-image Pods/ExpoImage » [CP-User] [Expo] Resolve ExpoImage dSYM source maps
+› Executing expo-font Pods/ExpoFont » [CP-User] [Expo] Resolve ExpoFont dSYM source maps
+› Executing expo-file-system Pods/ExpoFileSystem » [CP-User] [Expo] Resolve ExpoFileSystem dSYM source maps
+› Executing expo-camera Pods/ExpoCamera » [CP-User] [Expo] Resolve ExpoCamera dSYM source maps
+› Executing expo-video Pods/ExpoVideo » [CP-User] [Expo] Switch ExpoVideo XCFramework for build configuration
+› Packaging react-native-reanimated Pods/RNReanimated » libRNReanimated.a
+› Packaging react-native-reanimated Pods/RNReanimated » libRNReanimated.a
+› Packaging react-native-gesture-handler Pods/RNGestureHandler » libRNGestureHandler.a
+› Packaging react-native-gesture-handler Pods/RNGestureHandler » libRNGestureHandler.a
+› Executing expo-video Pods/ExpoVideo » [CP] Copy XCFrameworks
+› Executing expo-modules-core Pods/ExpoModulesWorklets » [CP-User] [Expo] Switch ExpoModulesWorklets XCFramework for build configuration
+› Executing expo-modules-core Pods/ExpoModulesWorklets » [CP] Copy XCFrameworks
+› Executing expo-maps Pods/ExpoMaps » [CP-User] [Expo] Switch ExpoMaps XCFramework for build configuration
+› Executing expo-maps Pods/ExpoMaps » [CP] Copy XCFrameworks
+› Compiling expo-system-ui Pods/ExpoSystemUI » ExpoSystemUI-dummy.m
+› Packaging expo-system-ui Pods/ExpoSystemUI » libExpoSystemUI.a
+› Compiling expo-system-ui Pods/ExpoSystemUI » ExpoSystemUI-dummy.m
+› Packaging expo-system-ui Pods/ExpoSystemUI » libExpoSystemUI.a
+› Executing expo-system-ui Pods/ExpoSystemUI » Copy generated compatibility header
+› Compiling react-native-nitro-modules Pods/NitroModules » UIThreadDispatcher.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ThreadUtils.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ThreadPool.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » RawPropsCompat.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » PropNameIDCache.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » Promise.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroTypeInfo.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroModules-dummy.m
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroLogger.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NativeNitroModules+OldArch.mm
+› Compiling react-native-nitro-modules Pods/NitroModules » NativeNitroModules+NewArch.mm
+› Compiling react-native-nitro-modules Pods/NitroModules » JSICache.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » InstallNitro.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObjectRegistry.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObjectPrototype.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObject.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridNitroModulesProxy.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » Dispatcher.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » CommonGlobals.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » BoxedHybridObject.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ArrayBuffer.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » AnyMap.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » UIThreadDispatcher.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ThreadUtils.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ThreadPool.cpp
+› Packaging react-native-nitro-modules Pods/NitroModules » libNitroModules.a
+› Compiling react-native-nitro-modules Pods/NitroModules » RawPropsCompat.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » PropNameIDCache.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » Promise.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroTypeInfo.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroLogger.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » NativeNitroModules+OldArch.mm
+› Compiling react-native-nitro-modules Pods/NitroModules » NativeNitroModules+NewArch.mm
+› Compiling react-native-nitro-modules Pods/NitroModules » JSICache.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » InstallNitro.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObjectRegistry.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObjectPrototype.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridObject.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » HybridNitroModulesProxy.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » Dispatcher.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » CommonGlobals.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » BoxedHybridObject.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » ArrayBuffer.cpp
+› Compiling react-native-nitro-modules Pods/NitroModules » AnyMap.cpp
+› Compiling @expo/ui Pods/ExpoUI » ExpoUITouchHandlerHelper.mm
+› Compiling react-native-nitro-modules Pods/NitroModules » NitroModules-dummy.m
+› Compiling @expo/ui Pods/ExpoUI » ExpoUITouchHandlerHelper.mm
+› Packaging react-native-nitro-modules Pods/NitroModules » libNitroModules.a
+› Compiling @expo/ui Pods/ExpoUI » ExpoUI-dummy.m
+› Compiling expo-symbols Pods/ExpoSymbols » ExpoSymbols-dummy.m
+› Compiling @expo/ui Pods/ExpoUI » ExpoUI-dummy.m
+› Packaging @expo/ui Pods/ExpoUI » libExpoUI.a
+› Packaging expo-symbols Pods/ExpoSymbols » libExpoSymbols.a
+› Packaging @expo/ui Pods/ExpoUI » libExpoUI.a
+› Executing react-native-nitro-modules Pods/NitroModules » Copy generated compatibility header
+› Compiling expo-symbols Pods/ExpoSymbols » ExpoSymbols-dummy.m
+› Packaging expo-symbols Pods/ExpoSymbols » libExpoSymbols.a
+› Compiling expo-status-bar Pods/ExpoStatusBar » ExpoStatusBar-dummy.m
+› Compiling expo-status-bar Pods/ExpoStatusBar » ExpoStatusBar-dummy.m
+› Packaging expo-status-bar Pods/ExpoStatusBar » libExpoStatusBar.a
+› Packaging expo-status-bar Pods/ExpoStatusBar » libExpoStatusBar.a
+› Executing @expo/ui Pods/ExpoUI » Copy generated compatibility header
+› Executing expo-symbols Pods/ExpoSymbols » Copy generated compatibility header
+› Executing expo-status-bar Pods/ExpoStatusBar » Copy generated compatibility header
+› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
+› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
+› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
+› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
+› Executing expo-splash-screen Pods/ExpoSplashScreen » Copy generated compatibility header
+› Executing expo-image Pods/ExpoImage » [CP-User] [Expo] Switch ExpoImage XCFramework for build configuration
+› Executing expo-font Pods/ExpoFont » [CP-User] [Expo] Switch ExpoFont XCFramework for build configuration
+› Executing expo-file-system Pods/ExpoFileSystem » [CP-User] [Expo] Switch ExpoFileSystem XCFramework for build configuration
+› Executing expo-camera Pods/ExpoCamera » [CP-User] [Expo] Switch ExpoCamera XCFramework for build configuration
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImageAutolinking.mm
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImage-Swift-Cxx-Bridge.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewComponent.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewComponent.mm
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageUtilsSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageUtilsSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderFactorySpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderFactorySpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageFactorySpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageFactorySpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImageAutolinking.mm
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImage-Swift-Cxx-Bridge.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewComponent.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridNitroImageViewComponent.mm
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageUtilsSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageUtilsSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderSpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderSpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderFactorySpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageLoaderFactorySpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageFactorySpecSwift.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » HybridImageFactorySpec.cpp
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImage-dummy.m
+› Compiling react-native-nitro-image Pods/NitroImage » NitroImage-dummy.m
+› Packaging react-native-nitro-image Pods/NitroImage » libNitroImage.a
+› Compiling expo-sharing Pods/ExpoSharing » ExpoSharing-dummy.m
+› Compiling expo-sharing Pods/ExpoSharing » ExpoSharing-dummy.m
+› Packaging expo-sharing Pods/ExpoSharing » libExpoSharing.a
+› Packaging expo-sharing Pods/ExpoSharing » libExpoSharing.a
+› Compiling expo-sensors Pods/ExpoSensors » ExpoSensors-dummy.m
+› Packaging expo-sensors Pods/ExpoSensors » libExpoSensors.a
+› Executing expo-sharing Pods/ExpoSharing » Copy generated compatibility header
+› Packaging react-native-nitro-image Pods/NitroImage » libNitroImage.a
+› Compiling expo-sensors Pods/ExpoSensors » ExpoSensors-dummy.m
+› Packaging expo-sensors Pods/ExpoSensors » libExpoSensors.a
+› Executing react-native-nitro-image Pods/NitroImage » Copy generated compatibility header
+› Executing expo-sensors Pods/ExpoSensors » Copy generated compatibility header
+› Compiling expo-secure-store Pods/ExpoSecureStore » ExpoSecureStore-dummy.m
+› Packaging expo-secure-store Pods/ExpoSecureStore » libExpoSecureStore.a
+› Compiling expo-secure-store Pods/ExpoSecureStore » ExpoSecureStore-dummy.m
+› Packaging expo-secure-store Pods/ExpoSecureStore » libExpoSecureStore.a
+› Executing expo-secure-store Pods/ExpoSecureStore » Copy generated compatibility header
+› Compiling expo-sqlite Pods/ExpoSQLite » sqlite3.c
+› Compiling expo-sqlite Pods/ExpoSQLite » sqlite3.c
+› Compiling expo-sqlite Pods/ExpoSQLite » ExpoSQLite-dummy.m
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCameraAutolinking.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCamera-Swift-Cxx-Bridge.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridZoomGestureControllerSpecSwift.cpp
+› Packaging expo-sqlite Pods/ExpoSQLite » libExpoSQLite.a
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridZoomGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridTapToFocusGestureControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridTapToFocusGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedObjectSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedObjectSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedFaceSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedFaceSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedCodeSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedCodeSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridRecorderSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridRecorderSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewComponent.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewComponent.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPhotoSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPhotoSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridOrientationManagerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridOrientationManagerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridMeteringPointSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridMeteringPointSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridLocationSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridLocationSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridGestureControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewComponent.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewComponent.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFramePlaneSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFramePlaneSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameConverterSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameConverterSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridDepthSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridDepthSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraVideoOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraVideoOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionConfigSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionConfigSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPreviewOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPreviewOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPhotoOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPhotoOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSynchronizerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSynchronizerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraObjectOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraObjectOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFrameOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFrameOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraExtensionSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraExtensionSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDepthFrameOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDepthFrameOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraCalibrationDataSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraCalibrationDataSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCameraAutolinking.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCamera-Swift-Cxx-Bridge.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridZoomGestureControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridZoomGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridTapToFocusGestureControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridTapToFocusGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedObjectSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedObjectSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedFaceSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedFaceSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedCodeSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridScannedCodeSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridRecorderSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridRecorderSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewComponent.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPreviewViewComponent.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPhotoSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridPhotoSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridOrientationManagerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridOrientationManagerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridNativeThreadFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridMeteringPointSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridMeteringPointSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridLocationSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridLocationSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridGestureControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridGestureControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewComponent.mm
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererViewComponent.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameRendererSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFramePlaneSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFramePlaneSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameConverterSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridFrameConverterSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridDepthSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridDepthSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraVideoOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraVideoOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionConfigSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraSessionConfigSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPreviewOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPreviewOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPhotoOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraPhotoOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSynchronizerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSynchronizerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraObjectOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraObjectOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFrameOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFrameOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraExtensionSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraExtensionSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceFactorySpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDeviceFactorySpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDepthFrameOutputSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraDepthFrameOutputSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraControllerSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraControllerSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraCalibrationDataSpecSwift.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » HybridCameraCalibrationDataSpec.cpp
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCamera-dummy.m
+› Compiling react-native-vision-camera Pods/VisionCamera » VisionCamera-dummy.m
+› Packaging react-native-vision-camera Pods/VisionCamera » libVisionCamera.a
+› Compiling expo-router Pods/ExpoRouter » ExpoRouter-dummy.m
+› Packaging react-native-vision-camera Pods/VisionCamera » libVisionCamera.a
+› Packaging expo-router Pods/ExpoRouter » libExpoRouter.a
+› Compiling expo-router Pods/ExpoRouter » ExpoRouter-dummy.m
+› Packaging expo-router Pods/ExpoRouter » libExpoRouter.a
+› Executing expo-router Pods/ExpoRouter » Copy generated compatibility header
+› Executing react-native-vision-camera Pods/VisionCamera » Copy generated compatibility header
+› Compiling expo-sqlite Pods/ExpoSQLite » ExpoSQLite-dummy.m
+› Packaging expo-sqlite Pods/ExpoSQLite » libExpoSQLite.a
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorkletsAutolinking.mm
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorklets-Swift-Cxx-Bridge.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » HybridWorkletQueueFactorySpec.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » HybridWorkletQueueFactory.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorkletsAutolinking.mm
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorklets-Swift-Cxx-Bridge.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » HybridWorkletQueueFactorySpec.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » HybridWorkletQueueFactory.cpp
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorklets-dummy.m
+› Executing expo-sqlite Pods/ExpoSQLite » Copy generated compatibility header
+› Packaging react-native-vision-camera-worklets Pods/VisionCameraWorklets » libVisionCameraWorklets.a
+› Compiling react-native-vision-camera-worklets Pods/VisionCameraWorklets » VisionCameraWorklets-dummy.m
+› Packaging react-native-vision-camera-worklets Pods/VisionCameraWorklets » libVisionCameraWorklets.a
+› Executing react-native-vision-camera-worklets Pods/VisionCameraWorklets » Copy generated compatibility header
+› Compiling expo-notifications Pods/ExpoNotifications » ExpoNotifications-dummy.m
+› Compiling expo-modules-core Pods/ExpoModulesWorkletsAdapter » ExpoWorkletsBridgeProvider.mm
+› Compiling expo-modules-core Pods/ExpoModulesWorkletsAdapter » ExpoWorkletsBridgeProvider.mm
+› Packaging expo-notifications Pods/ExpoNotifications » libExpoNotifications.a
+› Compiling expo-notifications Pods/ExpoNotifications » ExpoNotifications-dummy.m
+› Packaging expo-notifications Pods/ExpoNotifications » libExpoNotifications.a
+› Compiling expo-modules-core Pods/ExpoModulesWorkletsAdapter » ExpoModulesWorkletsAdapter-dummy.m
+› Compiling expo-modules-core Pods/ExpoModulesWorkletsAdapter » ExpoModulesWorkletsAdapter-dummy.m
+› Executing expo-notifications Pods/ExpoNotifications » Copy generated compatibility header
+› Packaging expo-modules-core Pods/ExpoModulesWorkletsAdapter » libExpoModulesWorkletsAdapter.a
+› Packaging expo-modules-core Pods/ExpoModulesWorkletsAdapter » libExpoModulesWorkletsAdapter.a
+› Compiling expo-local-authentication Pods/ExpoLocalAuthentication » ExpoLocalAuthentication-dummy.m
+› Compiling expo-local-authentication Pods/ExpoLocalAuthentication » ExpoLocalAuthentication-dummy.m
+› Packaging expo-local-authentication Pods/ExpoLocalAuthentication » libExpoLocalAuthentication.a
+› Packaging expo-local-authentication Pods/ExpoLocalAuthentication » libExpoLocalAuthentication.a
+› Executing expo-local-authentication Pods/ExpoLocalAuthentication » Copy generated compatibility header
+› Compiling expo-location Pods/ExpoLocation » ExpoLocation-dummy.m
+› Compiling expo-location Pods/ExpoLocation » EXLocation.m
+› Compiling expo-location Pods/ExpoLocation » ExpoLocation-dummy.m
+› Compiling expo-location Pods/ExpoLocation » EXLocationTaskConsumer.m
+› Compiling expo-location Pods/ExpoLocation » EXLocationPermissionRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXGeofencingTaskConsumer.m
+› Compiling expo-location Pods/ExpoLocation » EXForegroundPermissionRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXBaseLocationRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXBackgroundLocationPermissionRequester.m
+› Packaging expo-location Pods/ExpoLocation » libExpoLocation.a
+› Compiling expo-location Pods/ExpoLocation » EXLocation.m
+› Compiling expo-linking Pods/ExpoLinking » ExpoLinking-dummy.m
+› Packaging expo-linking Pods/ExpoLinking » libExpoLinking.a
+› Compiling expo-linking Pods/ExpoLinking » ExpoLinking-dummy.m
+› Packaging expo-linking Pods/ExpoLinking » libExpoLinking.a
+› Executing expo-linking Pods/ExpoLinking » Copy generated compatibility header
+› Compiling expo-location Pods/ExpoLocation » EXLocationTaskConsumer.m
+› Compiling expo-location Pods/ExpoLocation » EXLocationPermissionRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXGeofencingTaskConsumer.m
+› Compiling expo-location Pods/ExpoLocation » EXForegroundPermissionRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXBackgroundLocationPermissionRequester.m
+› Compiling expo-location Pods/ExpoLocation » EXBaseLocationRequester.m
+› Packaging expo-location Pods/ExpoLocation » libExpoLocation.a
+› Executing expo-location Pods/ExpoLocation » Copy generated compatibility header
+› Executing expo-image Pods/ExpoImage » [CP] Copy XCFrameworks
+› Executing expo-font Pods/ExpoFont » [CP] Copy XCFrameworks
+› Executing expo-file-system Pods/ExpoFileSystem » [CP] Copy XCFrameworks
+› Executing expo-camera Pods/ExpoCamera » [CP] Copy XCFrameworks
+› Executing expo-camera Pods/ExpoCameraBarcodeScanning » [CP-User] [Expo] Resolve ExpoCameraBarcodeScanning dSYM source maps
+› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
+› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
+› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
+› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
+› Compiling expo-linear-gradient Pods/ExpoLinearGradient » ExpoLinearGradient-dummy.m
+› Packaging expo-linear-gradient Pods/ExpoLinearGradient » libExpoLinearGradient.a
+› Compiling expo-linear-gradient Pods/ExpoLinearGradient » ExpoLinearGradient-dummy.m
+› Packaging expo-linear-gradient Pods/ExpoLinearGradient » libExpoLinearGradient.a
+› Executing expo-keep-awake Pods/ExpoKeepAwake » Copy generated compatibility header
+› Executing expo-linear-gradient Pods/ExpoLinearGradient » Copy generated compatibility header
+› Executing expo-camera Pods/ExpoCameraBarcodeScanning » [CP-User] [Expo] Switch ExpoCameraBarcodeScanning XCFramework for build configuration
+› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
+› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
+› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
+› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
+› Compiling expo-image-picker Pods/ExpoImagePicker » ExpoImagePicker-dummy.m
+› Compiling expo-image-picker Pods/ExpoImagePicker » ExpoImagePicker-dummy.m
+› Packaging expo-image-picker Pods/ExpoImagePicker » libExpoImagePicker.a
+› Packaging expo-image-picker Pods/ExpoImagePicker » libExpoImagePicker.a
+› Executing expo-image-picker Pods/ExpoImagePicker » Copy generated compatibility header
+› Executing expo-haptics Pods/ExpoHaptics » Copy generated compatibility header
+› Executing expo-camera Pods/ExpoCameraBarcodeScanning » [CP] Copy XCFrameworks
+› Compiling expo-glass-effect Pods/ExpoGlassEffect » ExpoGlassEffect-dummy.m
+› Packaging expo-glass-effect Pods/ExpoGlassEffect » libExpoGlassEffect.a
+› Compiling expo-glass-effect Pods/ExpoGlassEffect » ExpoGlassEffect-dummy.m
+› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
+› Packaging expo-glass-effect Pods/ExpoGlassEffect » libExpoGlassEffect.a
+› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
+› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
+› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
+› Executing expo-glass-effect Pods/ExpoGlassEffect » Copy generated compatibility header
+› Executing @expo/dom-webview Pods/ExpoDomWebView » Copy generated compatibility header
+› Compiling expo-device Pods/ExpoDevice » ExpoDevice-dummy.m
+› Packaging expo-device Pods/ExpoDevice » libExpoDevice.a
+› Compiling expo-device Pods/ExpoDevice » ExpoDevice-dummy.m
+› Packaging expo-device Pods/ExpoDevice » libExpoDevice.a
+› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
+› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
+› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
+› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
+› Compiling expo-battery Pods/ExpoBattery » ExpoBattery-dummy.m
+› Compiling expo-document-picker Pods/ExpoDocumentPicker » ExpoDocumentPicker-dummy.m
+› Compiling expo-battery Pods/ExpoBattery » ExpoBattery-dummy.m
+› Packaging expo-battery Pods/ExpoBattery » libExpoBattery.a
+› Packaging expo-document-picker Pods/ExpoDocumentPicker » libExpoDocumentPicker.a
+› Packaging expo-battery Pods/ExpoBattery » libExpoBattery.a
+› Executing expo-device Pods/ExpoDevice » Copy generated compatibility header
+› Compiling expo-document-picker Pods/ExpoDocumentPicker » ExpoDocumentPicker-dummy.m
+› Packaging expo-document-picker Pods/ExpoDocumentPicker » libExpoDocumentPicker.a
+› Compiling expo-clipboard Pods/ExpoClipboard » ExpoClipboard-dummy.m
+› Packaging expo-clipboard Pods/ExpoClipboard » libExpoClipboard.a
+› Executing expo-document-picker Pods/ExpoDocumentPicker » Copy generated compatibility header
+› Compiling expo-clipboard Pods/ExpoClipboard » ExpoClipboard-dummy.m
+› Executing expo-blur Pods/ExpoBlur » Copy generated compatibility header
+› Packaging expo-clipboard Pods/ExpoClipboard » libExpoClipboard.a
+› Executing expo-battery Pods/ExpoBattery » Copy generated compatibility header
+› Executing expo-clipboard Pods/ExpoClipboard » Copy generated compatibility header
+› Executing expo-constants Pods/EXConstants » [CP-User] Generate app.config for prebuilt Constants.manifest
+› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
+› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
+› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
+› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
+› Executing expo-asset Pods/ExpoAsset » Copy generated compatibility header
+› Compiling expo-application Pods/ExpoApplication » ExpoApplication-dummy.m
+› Compiling expo-application Pods/ExpoApplication » EXProvisioningProfile.m
+› Packaging expo-application Pods/ExpoApplication » libExpoApplication.a
+› Compiling expo-application Pods/ExpoApplication » ExpoApplication-dummy.m
+› Compiling expo-application Pods/ExpoApplication » EXProvisioningProfile.m
+› Packaging expo-application Pods/ExpoApplication » libExpoApplication.a
+› Executing expo-application Pods/ExpoApplication » Copy generated compatibility header
+› Compiling expo-constants Pods/EXConstants » EXConstantsInstallationIdProvider.m
+› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
+› Compiling expo-constants Pods/EXConstants » EXConstantsService.m
+› Compiling expo-constants Pods/EXConstants » EXConstantsInstallationIdProvider.m
+› Packaging expo-constants Pods/EXConstants » libEXConstants.a
+› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
+› Compiling expo-constants Pods/EXConstants » EXConstantsService.m
+› Packaging expo-constants Pods/EXConstants » libEXConstants.a
+› Executing expo-constants Pods/EXConstants » Copy generated compatibility header
+› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
+› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
+› Compiling expo Pods/Expo » EXBundleConfiguration.mm
+› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
+› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
+› Compiling expo Pods/Expo » EXBundleConfiguration.mm
+› Compiling expo Pods/Expo » Expo-dummy.m
+› Compiling expo Pods/Expo » Expo-dummy.m
+› Compiling expo Pods/Expo » EXLegacyAppDelegateWrapper.m
+› Compiling expo Pods/Expo » EXAppDelegatesLoader.m
+› Compiling expo Pods/Expo » EXAppDefinesLoader.m
+› Packaging expo Pods/Expo » libExpo.a
+› Compiling expo Pods/Expo » EXLegacyAppDelegateWrapper.m
+› Compiling expo Pods/Expo » EXAppDelegatesLoader.m
+› Compiling expo Pods/Expo » EXAppDefinesLoader.m
+› Packaging expo Pods/Expo » libExpo.a
+› Executing expo Pods/Expo » Copy generated compatibility header
+› Compiling Pods/Pods-LabExpo » Pods-LabExpo-dummy.m
+› Packaging Pods/Pods-LabExpo » libPods-LabExpo.a
+› Compiling Pods/Pods-LabExpo » Pods-LabExpo-dummy.m
+› Packaging Pods/Pods-LabExpo » libPods-LabExpo.a
+› Executing LabExpo » [CP] Check Pods Manifest.lock
+› Executing LabExpo » [Expo] Configure project
+    The @ExpoModule class 'CoreModule' (/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/node_modules/expo-modules-core/ios/Core/Modules/CoreModule.swift) is internal, so the generated modules provider cannot reference it. Declare it public to link it automatically, or use a lower access level such as private to opt it out of linking.
+› Copying   ./PrivacyInfo.xcprivacy ➜ ios/LabExpo/PrivacyInfo.xcprivacy
+› Copying   ios/LabExpo/Supporting/Expo.plist ➜ ./Expo.plist
+› Compiling LabExpo » SplashScreen.storyboard
+› Preparing LabExpo » Info.plist
+› Compiling LabExpo » LabExpo_vers.c
+› Compiling LabExpo » LabExpo_vers.c
+› Linking   LabExpo » LabExpo
+⚠️  ignoring duplicate libraries: '-lc++'
+   └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/LabExpo.xcodeproj: LabExpo: ld
+› Linking   LabExpo » LabExpo
+⚠️  search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.fKjRuD/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+   └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/LabExpo.xcodeproj: LabExpo: ld
+⚠️  ignoring duplicate libraries: '-lc++'
+   └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/LabExpo.xcodeproj: LabExpo: ld
+› Generating debug LabExpo » LabExpo.app.dSYM
+› Executing LabExpo » Bundle React Native code and images
+    Eager bundle does not match new options, bundling again.
+⚠️  search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.fKjRuD/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+   └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/ios/LabExpo.xcodeproj: LabExpo: ld
+› Executing LabExpo » [CP] Copy Pods Resources
+› Executing LabExpo » [CP] Embed Pods Frameworks
+› Signing   LabExpo » LabExpo.app
+› Creating  LabExpo » LabExpo.app
+› Build Succeeded
+
+› 0 error(s), and 6 warning(s)
+
+Copied to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/build/LabExpo.app
+
+✓ Build complete
+Binary: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/lab/expo/build/LabExpo.app

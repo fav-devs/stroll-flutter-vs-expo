@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lab report</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --axis:#c2c2c2; --accent:#5b3df5; --good:#006c10; --bad:#b4232a; --badbg:#dc3c3d14; --goodbg:#0aac2318; --flutter:#257de0; --expo:#f47230; --blood:#00b894; --swift:#f2a600 }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --accent:#a99bff; --good:#53c556; --bad:#ff8c8c; --badbg:#dc3c3d2e; --goodbg:#0aac2326; --flutter:#338ced; --expo:#e76624; --blood:#00a888; --swift:#d28e05 } }
+:root[data-theme="dark"] { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --accent:#a99bff; --good:#53c556; --bad:#ff8c8c; --badbg:#dc3c3d2e; --goodbg:#0aac2326; --flutter:#338ced; --expo:#e76624; --blood:#00a888; --swift:#d28e05 }
+* { box-sizing: border-box }
+html { scroll-padding-top: 64px; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main, header { max-width: 1120px; margin: 0 auto; padding: 0 16px }
+header { padding-top: 32px }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em }
+h2 { font-size: 21px; margin: 0; line-height: 1.3 }
+h3 { font-size: 16px; margin: 24px 0 8px }
+p { margin: 8px 0; max-width: 72ch; overflow-wrap: anywhere }
+.quiet { color: var(--ink2) } .small { font-size: 13px }
+button, select, .button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); cursor: pointer }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; align-items: center }
+#where { max-width: 100%; min-width: 0 } .bar select { width: 100%; min-width: 0; text-overflow: ellipsis }
+body.drop::after { content: "Drop the result files"; position: fixed; inset: 12px; display: grid; place-items: center; border: 3px dashed var(--accent); border-radius: 20px; background: color-mix(in srgb, var(--page) 88%, transparent); font-size: 24px; z-index: 9 }
+nav { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); margin: 0 -16px 24px; padding: 0 12px; overflow-x: auto; white-space: nowrap }
+nav a { display: inline-block; padding: 12px 8px; color: var(--ink2); text-decoration: none; font-size: 14px }
+nav a:hover { color: var(--ink) }
+section { margin: 0 0 48px }
+.apps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; padding: 0; list-style: none; font-size: 14px }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px }
+.scroll { overflow-x: auto; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; min-width: 118px; font-weight: 400 }
+thead th { font-weight: 600; border-bottom: 1px solid var(--axis); white-space: nowrap }
+th:first-child { position: sticky; left: 0; background: var(--surface); min-width: 132px; max-width: 210px; z-index: 1 }
+tbody.test + tbody.test { border-top: 1px solid var(--line) }
+tr.head th:first-child { font-weight: 600 }
+tr.num th:first-child { color: var(--ink2); padding-left: 20px }
+tr.num td, tr.num th { padding-top: 2px }
+td b { font-weight: 600 } td .sub, th .sub { display: block; color: var(--ink2); font-size: 12px }
+.tag { display: inline-block; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap }
+.tag.good { color: var(--good); background: var(--goodbg) } .tag.bad { color: var(--bad); background: var(--badbg) } .tag.none { color: var(--ink2); background: var(--line) }
+.why { font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; display: block; max-width: 34ch }
+#score th, #score td { min-width: 96px }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 8px 0 }
+summary { padding: 12px 16px; cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px }
+summary span { font-weight: 400; color: var(--ink2) }
+.in { padding: 0 16px 16px }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px } .shots .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px }
+figure { margin: 0; flex: none } figure img { display: block; height: 220px; width: auto; max-width: none; border-radius: 10px; border: 1px solid var(--line); background: var(--line) }
+figcaption { font-size: 12px; color: var(--ink2); margin-top: 4px }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px } .steps button { min-height: 36px; padding: 4px 12px; font-size: 14px } .steps button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.chart { position: relative; touch-action: pan-y; border-radius: 8px } .chart svg { display: block; width: 100%; overflow: visible } .chart text { fill: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 16px #0002; white-space: nowrap; z-index: 3 }
+.tip i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px }
+.empty { padding: 32px 20px; background: var(--surface); border: 1px dashed var(--axis); border-radius: 14px }
+ul.plain { margin: 8px 0; padding-left: 20px; font-size: 14px } ul.plain li { overflow-wrap: anywhere }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lab report</h1>
+  <p class="quiet" id="about" role="status"></p>
+  <div class="bar" id="bar">
+    <label id="where" hidden><span class="hide">Device</span><select id="place"></select></label>
+    <label class="button" tabindex="0" id="openlabel">Open result files<input class="hide" id="open" type="file" accept=".json,application/json" multiple tabindex="-1"></label>
+    <button id="reload" type="button">Read this browser again</button>
+  </div>
+</header>
+<main id="main"></main>
+<script type="application/json" id="data">{"made":"2026-12-26T09:08:11.775Z","runs":[{"data":{"schema":1,"app":"expo","run":"expo-20261226-090512-e2bf","framework":"Expo SDK 58.0.0 (expo 58.1.5, React Native 0.88.2)","mode":"release","platform":"ios","os":"26.5","device":"arm64","simulator":true,"screen":{"width":402,"height":874,"dpr":3,"hz":60},"started":"2026-12-26T09:05:12.921Z","done":true,"tests":[{"id":"glass.still","status":"look","how":"system","ms":5076,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.still@swiftui","status":"look","how":"system","ms":5418,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.move","status":"pass","how":"system","ms":6274,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. The parent moves with withSpring of Reanimated","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[20.363,15.24,13.257,16.849,21.131,15.349,13.524,18.103,19.056,16.632,15.798,13.625,15.164,18.272,16.596,19.18,16.945,16.606,16.604,18.393,12.472,16.403,17.023,21.822,13.912,12.773,19.122,18.789,14.562,15.962,15.99,16.641,17.951,18.798,14.062,19.569,16.371,17.062,13.188,18.608,14.379,16.719,16.746,21.755,11.266,18.053,13.752,18.585,19.501,15.076,15.26,16.692,20.913,15.94,14.11,16.858,15.192,22.876,13.192,14.211,15.885,18.357,20.811,12.438,16.002,19.109,18.675,15.586,13.813,16.027,16.376,19.485,18.384,14.571,14.794,14.722,21.838,16.799,16.711,12.976,16.655,21.213,15.287,12.116,17.485,16.279,19.76,18.976,10.864,16.836,18.748,18.3,17.28,15.898,13.476,21.756,16.079,16.812,12.859,16.606,21.958,14.398,17.971,12.137,15.132,23.884,13.945,14.185,15.099,18.023,17.764,19.814,12.834,17.478,18.611,17.525,16.05,13.272,16.626,16.651,18.65,14.43,18.723,16.233,19.218,16.476,16.729,12.484,17.062,18.538,19.758,14.899,13.999,17.476,16.745,17.895,13.887,16.836,16.591,21.82,14.814,17.503,12.613,15.492,20.607,16.561,13.945,16.689,17.055,16.583,20.873,12.826,18.06,15.839,13.658,23.837,11.335,14.817,21.999,19.614,13.993]}},{"id":"glass.under","status":"pass","how":"system","ms":4343,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[18.334,19.884,15.212,13.858,19.413,17.405,12.823,18.407,14.649,16.687,21.067,14.141,16.212,15.244,17.217,17.881,19.862,12.605,15.762,18.498,19.579,12.419,18.05,18.51,16.88,15.127,16.459,14.49,16.604,16.679,17.868,16.024,17.274,16.062,20.214,15.799,17.227,12.902,16.746,16.546,21.705,12.795,16.518,16.181,17.659,19.629,15.895,13.007,16.599,18.184,17.816,14.7,16.887,20.286,15.873,13.984,20.385,11.903,16.981,18.184,16.308,15.33,18.567,19.088,15.536,17.351,12.787,16.598,16.701,21.475,13.849,17.138,15.481,20.209,12.211,20.959,12.198,16.424,16.67,20.14,17.032,15.608,14.729,19.723,16.007,17.218,13.067,16.459,17.639,19.941,14.092,16.085,18.035,18.713,12.898,21.235,11.419,16.64,17.982,19.989,14.685,17.584,15.205,18.835,15.835,16.698,13.265,16.599,16.677,18.776,18.613,14.281,16.197,17.116,18.311,13.683,17.202,15.967,16.436,20.729,14.994,17.125,13.881,18.335,19.468,14.115,15.976,15.766,16.309,16.815,20.81,15.17,17.763,15.916,17.493,13.712,16.501,15.885,16.558,18.358,19.812,15.2,13.341,17.872,20.607,12.234,16.273,16.406,16.818,21.837,14.859,15.734,14.172,21.194,12.704,21.04,14.055,14.224,16.657,20.505,15.584]}},{"id":"glass.scale","status":"pass","how":"system","ms":7286,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[16.308,17.434,16.175,18.278,14.709,17.24,16.304,16.594,16.621,16.616,16.669,16.842,16.619,16.552,16.619,16.598,16.781,16.995,16.488,16.5,16.675,16.823,16.491,16.923,16.418,16.59,16.758,16.65,17.049,16.891,16.062,16.67,16.674,16.656,16.627,16.683,16.714,16.657,16.803,16.731,16.431,16.71,17.148,16.182,16.61,16.612,17.092,16.42,16.654,16.717,16.507,16.608,16.772,16.864,16.417,16.602,16.898,16.621,16.526,16.699,16.758,16.735,16.659,16.854,16.352,16.687,16.549,16.686,16.741,16.604,16.698,16.637,16.714,16.695,16.559,16.735,17.093,16.255,16.595,16.881,16.511,16.659,16.609,17.226,16.165,16.853,16.443,16.741,16.643,16.598,16.736,16.686,16.574,16.728,16.985,16.351,16.66,17.117,16.215,16.609,16.735,16.682,16.624,16.617,17.278,16.121,16.604,16.719,16.675,16.687,16.658,16.69,16.588,16.678,16.767,16.594,16.71,17.34,16.341,16.252,16.697,16.697,16.639,16.664,16.625,17.382,16.029]}},{"id":"glass.fade-half","status":"look","how":"system","ms":4402,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. Reanimated fades the parent. UIKit turns the glass off only when the opacity of all parents together is about 0.01 or lower, so half is safe","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-half@swiftui","status":"look","how":"system","ms":4881,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-out","status":"look","how":"system","ms":4504,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. Reanimated fades the parent. This package puts the effect on once, when the view is first visible (it waits for more than 0.02, PR 48994) and takes it off when the view leaves the window (PR 52000). When a parent of glass that is already there reaches 0, UIKit drops the effect and nothing in the package puts it on again (issue 50097)","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-out@swiftui","status":"look","how":"system","ms":4555,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-floor","status":"look","how":"system","ms":4355,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. The parent never goes below 0.02, which is above the level at which UIKit drops the glass","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-floor@swiftui","status":"look","how":"system","ms":4971,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-effect","status":"look","how":"system","ms":4469,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. glassEffectStyle goes to none and back with animate: true, so no opacity changes","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.fade-effect@swiftui","status":"look","how":"system","ms":5029,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.mount-faded","status":"look","how":"system","ms":2513,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. GlassView looks at the opacity of its parents every frame and puts the effect on once it is above 0.02 (PR 48994)","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.mount-faded@swiftui","status":"look","how":"system","ms":3077,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.remount","status":"look","how":"system","ms":6376,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. The neighbour has glass of its own, so React Native can hand its views on to the next glass (issues 51575 and 50097, PR 52000 clears the effect when the view leaves the window)","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.remount@swiftui","status":"look","how":"system","ms":6987,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.screen","status":"look","how":"system","ms":6654,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[16.464,16.717,16.769,16.593,16.634,16.602,17.009,16.34,16.69,16.732,16.58,16.682,16.721,16.716,16.58,16.608,16.796,16.598,16.682,16.703,16.698,16.58,16.679,16.889,16.478,16.578,16.69,16.733,16.719,16.51,17.069,16.861,16.284,16.516,16.719,16.619,16.666,16.766,16.621,16.608,16.631,16.715,16.627,16.689,16.722,16.71,16.578,16.625,16.734,16.652,16.601,16.91,16.443,16.687,16.867,16.641,16.491,16.785,16.621,16.633,16.617,16.78,16.639,16.573,16.82,16.56,16.652,16.671,16.999,16.364,16.57,17.289,16.094,16.674,16.733,16.648,16.637,16.597,16.911,16.439,16.646,16.766,16.632,16.592,16.874,16.638,16.551,16.686,16.75,16.557,16.615,16.735,16.684,16.645,16.608,16.919,16.503,16.686,16.55,16.78,16.641,16.584,16.741,16.667,16.778,17.073,16.181,16.637,16.643,16.889,16.464,16.585,17.075,16.6,16.386,16.629,16.738,16.598,16.644,17.007,16.371,16.642,16.697,17.16,16.19,16.61,16.732,16.638,16.751,16.638,16.569,16.71,16.623,16.741,16.688,16.591,16.724,16.592]}},{"id":"glass.sheet","status":"look","how":"system","ms":6005,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. The sheet is white at 35 %, so the backdrop stays visible through it","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[16.633,16.667,16.662,16.623,16.67,16.774,18.057,15.227,16.711,16.614,19.572,13.821,17.073,16.187,16.693,16.646,16.948,16.368,16.786,16.55,16.636,16.671,16.732,16.64,16.615,16.731,16.696,16.662,16.613,16.757,16.546,16.732,16.702,16.616,16.599,16.686,16.674,16.738,16.603,16.786,16.544,16.647,16.75,16.579,16.728,16.688,16.634,16.697,16.65,16.72,16.612,16.601,16.754,16.63,16.744,16.7,16.59,16.592,16.657,18.928,14.552,16.526,17.214,16.278,16.502,17.183,17.856,15.005,17.138,16.246,16.627,16.68,16.641,16.677,16.674,16.821,17.426,15.756,16.629,16.718,16.653,16.617,16.686,16.764,16.581,16.731,16.641,16.627,17.354,17.106,15.513,16.692,17.124,16.218,16.668,19.71,15.261,15.068,16.629,18.281,15.325,16.529,16.718,16.558,16.591,16.739,19.056,14.164,16.65,16.746,16.726,16.575,16.721,16.625,16.614,16.779,16.734,16.538,17.173,16.45,16.385,16.647,17.149,16.205,16.666,16.761,17.067,16.112,18.019,15.997,15.977,17.893,16.733,15.404,16.87,16.762,16.413,16.852,17.005]}},{"id":"glass.scroll","status":"pass","how":"system","ms":6274,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. ScrollView with all 40 rows, scrolled by scrollTo on the UI thread. \"after\" is taken back at the top","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[16.971,16.28,16.759,16.463,17.017,16.966,16.125,16.687,16.935,16.265,17.013,16.442,16.697,16.573,16.664,16.849,16.489,16.689,16.722,16.574,16.627,16.815,16.584,16.768,16.479,16.687,16.762,16.568,16.694,16.651,16.913,16.456,16.654,16.976,16.534,16.436,16.67,16.874,16.64,16.572,16.82,16.496,16.7,16.699,16.754,16.539,16.574,16.924,16.48,16.737,16.755,16.59,16.601,16.683,16.8,16.635,16.571,17.187,17.121,16.324,15.956,16.862,16.964,17.019,16.113,16.816,16.496,16.443,17.105,16.559,16.398,16.889,16.724,17,16.868,15.928,16.466,16.776,16.713,17.05,16.303,17.053,16.292,17.124,16.126,16.57,16.868,16.6,16.66,16.757,16.902,16.26,16.677,16.796,17.06,16.618,16.321,18.743,14.749,16.335,16.77,16.964,16.401,16.656,19.367,14.006,17.208,16.567,16.718,17.258,16.138,16.429,18.068,15.215,16.248,16.725,16.679,16.577,17.221,16.315,16.811,16.395,16.779,16.669,16.504,16.797,16.754,17.187,15.993,16.606,16.705,17.02,16.589,16.561,16.62,16.477,16.942,16.372,16.912,16.686,16.425,16.805,16.656,16.775,16.523,16.86,16.603,17.008,16.191,18.129,15.852,16.226,17.32,15.949,16.692,16.423,17.232,16.357,16.696,16.802,16.474,16.512]}},{"id":"glass.clip","status":"look","how":"system","ms":1983,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.clip@swiftui","status":"look","how":"system","ms":2008,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.merge","status":"look","how":"system","ms":7574,"reason":"","notes":"UIGlassContainerEffect through GlassContainer of expo-glass-effect 58.0.6, spacing 40, moved by Reanimated","metrics":{},"samples":{},"frames":{"all":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"all":[16.632,16.769,16.58,16.684,16.594,16.746,16.58,16.684,16.717,16.63,16.762,16.572,16.628,16.686,16.712,16.669,16.617,16.679,16.724,16.65,16.708,16.584,16.707,16.714,16.571,16.658,16.725,16.64,16.636,16.656,16.68,16.667,16.661,16.674,16.666,16.761,16.567,16.675,16.662,16.668,16.691,16.632,16.686,16.66,16.662,16.677,16.683,16.713,16.594,16.675,16.711,16.626,16.658,16.666,16.663,16.686,16.649,16.766,16.577,16.673,16.711,16.629,16.761,16.61,16.606,16.663,16.778,16.561,16.663,16.682,16.702,16.656,16.645,16.726,16.588,16.716,16.664,16.649,16.694,16.681,16.621,16.661,16.703,16.616,16.764,16.599,16.643,16.676,16.727,16.649,16.659,16.747,16.619,16.695,17.073,16.201,16.607,16.699,16.688,16.662,17.261,16.245,16.502,16.691,16.774,16.538,16.628,16.755,16.649,16.642,16.739,16.656,16.543,16.735,16.78,16.536,16.616,16.907,16.534,16.554,18.012,15.411,16.571,16.754,18.175,15.08,16.729,16.944,16.726,16.323,17.002,16.359,16.657,16.711,16.82,16.425,16.7,16.684,16.642,16.627,17.259,16.098,16.642,17.428]}},{"id":"glass.merge@swiftui","status":"look","how":"system","ms":3607,"reason":"","notes":"GlassEffectContainer of @expo/ui 58.2.1, spacing 40, at three distances","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.morph","status":"look","how":"system","ms":6424,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6: the width of the view is animated","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.morph@swiftui","status":"look","how":"system","ms":3523,"reason":"","notes":"glassEffectId of @expo/ui 58.2.1. SwiftUI owns this motion, so it can’t be held still and \"middle\" is only roughly the middle","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.touch","status":"skip","how":"none","ms":0,"reason":"needs a person and a real phone","notes":"","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.many","status":"pass","how":"system","ms":9750,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6, one view per tile, without a GlassContainer","metrics":{},"samples":{},"frames":{"4":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667],"16":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667],"36":[16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667,16.667]},"frame_source":"ui","frames_js":{"4":[16.472,14.836,16.704,18.192,16.005,15.705,15.523,17.897,16.583,16.664,16.683,17.216,14.799,18.01,16.606,19.198,14.143,16.653,16.67,16.676,15.443,17.945,16.788,17.602,15.763,16.502,16.678,18.122,15.205,15.985,17.264,18.174,14.242,17.621,17.138,16.255,16.6,18.231,15.909,14.293,16.871,17.997,17.078,16.688,16.255,16.651,17.068,16.306,16.651,16.936,16.454,16.586,17.176,16.181,16.679,16.669,17.975,17.222,14.839,14.704,18.632,16.663,16.671,16.848,16.719,16.428,15.583,18.596,15.143,17.271,16.703,18.082,15.36,15.597,17.748,14.951,18.3,16.608,16.836,16.587,16.607,16.633,16.717,16.676,16.607,17.614,15.828,15.854,16.737,19.432,14.545,16.68,16.709,17.715,14.152,16.598,18.141,16.957,16.438,16.68,16.728,16.648],"16":[16.285,16.828,16.635,16.47,16.738,16.739,16.681,16.54,16.115,17.166,16.778,15.284,17.964,16.775,16.617,16.803,16.517,16.73,16.611,16.731,16.604,16.601,16.729,16.803,16.044,17.192,16.642,16.82,16.545,16.596,16.74,16.748,16.511,16.69,16.68,16.65,16.701,16.727,16.537,16.68,16.704,17.819,15.657,16.521,16.888,16.62,15.795,15.331,18.7,16.633,16.704,16.072,17.877,16.125,16.617,16.266,17.101,15.206,18.072,15.122,18.241,16.608,16.691,16.637,16.885,14.799,18.276,16.877,16.435,16.737,16.683,15.499,17.795,16.744,16.712,16.619,16.635,16.7,16.627,16.642,16.679,15.424,18.087,16.532,16.695,16.604,16.741,16.663,15.187,16.632,18.178,16.654,16.754,15.609,17.623,16.607,16.657,16.736,16.608,16.676,16.695],"36":[17.161,16.108,17.9,15.428,16.927,16.763,16.266,16.833,16.476,17.56,15.816,16.876,16.432,16.704,19.931,13.371,16.688,16.698,16.814,16.61,16.509,16.841,17.218,16.089,16.865,16.306,17.081,16.385,16.578,16.932,16.375,16.705,17.349,16.042,16.613,17.236,16.023,16.723,16.818,16.787,16.476,16.56,16.74,16.629,16.638,16.632,16.896,16.623,16.489,16.707,16.748,16.734,16.53,16.952,16.368,16.788,16.741,16.471,16.682,16.658,16.686,16.675,16.715,16.782,16.467,16.754,16.629,16.65,16.566,16.958,16.802,16.53,16.501,16.978,16.254,16.712,17.105,16.381,16.486,16.776,16.655,16.532,16.842,16.748,16.541,16.617,16.676,16.694,16.616,16.928,16.477,16.601,16.647,16.757,16.551,16.686,16.737,16.7,17.265,16.322,16.443,16.596,16.698]}},{"id":"glass.dark","status":"look","how":"system","ms":3263,"reason":"","notes":"UIVisualEffectView with UIGlassEffect through expo-glass-effect 58.0.6. The text is React Native’s in PlatformColor label","metrics":{},"samples":{},"frames":{},"frame_source":""},{"id":"glass.dark@swiftui","status":"look","how":"system","ms":3636,"reason":"","notes":"glassEffect of @expo/ui 58.2.1, in a Host inside the same React Native views. The text is SwiftUI’s","metrics":{},"samples":{},"frames":{},"frame_source":""}]},"extra":{"machine":"Apple M1 (Virtual) × 3, darwin","load":34.79,"marks":[{"test":"glass.still","what":"start","t":771621.6,"cpu_s":3.73,"rss_mb":319.7,"procs":1},{"test":"glass.still","what":"end","t":782327.1,"cpu_s":4.68,"rss_mb":333.6,"procs":1},{"test":"glass.move","what":"start","t":782424.6,"cpu_s":4.69,"rss_mb":333.7,"procs":1},{"test":"glass.move","what":"end","t":788789.2,"cpu_s":5.07,"rss_mb":340,"procs":1},{"test":"glass.under","what":"start","t":788845,"cpu_s":5.07,"rss_mb":340,"procs":1},{"test":"glass.under","what":"end","t":793245.8,"cpu_s":5.34,"rss_mb":341.5,"procs":1},{"test":"glass.scale","what":"start","t":793323.3,"cpu_s":5.35,"rss_mb":341.6,"procs":1},{"test":"glass.scale","what":"end","t":800713.5,"cpu_s":5.78,"rss_mb":343.6,"procs":1},{"test":"glass.fade-half","what":"start","t":800832.7,"cpu_s":5.79,"rss_mb":343.6,"procs":1},{"test":"glass.fade-half","what":"end","t":810251.9,"cpu_s":6.13,"rss_mb":344.2,"procs":1},{"test":"glass.fade-out","what":"start","t":810382.6,"cpu_s":6.15,"rss_mb":345,"procs":1},{"test":"glass.fade-out","what":"end","t":819547.4,"cpu_s":6.5,"rss_mb":345.4,"procs":1},{"test":"glass.fade-floor","what":"start","t":819621.4,"cpu_s":6.51,"rss_mb":345.4,"procs":1},{"test":"glass.fade-floor","what":"end","t":829068.1,"cpu_s":6.87,"rss_mb":346.9,"procs":1},{"test":"glass.fade-effect","what":"start","t":829154.4,"cpu_s":6.88,"rss_mb":346.9,"procs":1},{"test":"glass.fade-effect","what":"end","t":838785.1,"cpu_s":7.33,"rss_mb":348.2,"procs":1},{"test":"glass.mount-faded","what":"start","t":838914.3,"cpu_s":7.34,"rss_mb":348.2,"procs":1},{"test":"glass.mount-faded","what":"end","t":844604.4,"cpu_s":7.57,"rss_mb":349.2,"procs":1},{"test":"glass.remount","what":"start","t":844715.2,"cpu_s":7.58,"rss_mb":349.2,"procs":1},{"test":"glass.remount","what":"end","t":858237.2,"cpu_s":8.11,"rss_mb":352.1,"procs":1},{"test":"glass.screen","what":"start","t":858372.9,"cpu_s":8.12,"rss_mb":352.1,"procs":1},{"test":"glass.screen","what":"end","t":865165.3,"cpu_s":8.5,"rss_mb":329.3,"procs":1},{"test":"glass.sheet","what":"start","t":865326.5,"cpu_s":8.51,"rss_mb":329.3,"procs":1},{"test":"glass.sheet","what":"end","t":871483,"cpu_s":8.83,"rss_mb":330.1,"procs":1},{"test":"glass.scroll","what":"start","t":871596.6,"cpu_s":8.85,"rss_mb":330.2,"procs":1},{"test":"glass.scroll","what":"end","t":878117.4,"cpu_s":9.89,"rss_mb":337.7,"procs":1},{"test":"glass.clip","what":"start","t":878335.1,"cpu_s":9.9,"rss_mb":337.8,"procs":1},{"test":"glass.clip","what":"end","t":882556.8,"cpu_s":10.1,"rss_mb":338.7,"procs":1},{"test":"glass.merge","what":"start","t":882679.6,"cpu_s":10.11,"rss_mb":338.7,"procs":1},{"test":"glass.merge","what":"end","t":894025,"cpu_s":10.67,"rss_mb":340.3,"procs":1},{"test":"glass.morph","what":"start","t":894163.3,"cpu_s":10.68,"rss_mb":340.3,"procs":1},{"test":"glass.morph","what":"end","t":904285.9,"cpu_s":11.68,"rss_mb":347.1,"procs":1},{"test":"glass.many","what":"start","t":904454.1,"cpu_s":11.71,"rss_mb":347.1,"procs":1},{"test":"glass.many","what":"end","t":914314.9,"cpu_s":12.71,"rss_mb":348.2,"procs":1},{"test":"glass.dark","what":"start","t":914458.4,"cpu_s":12.73,"rss_mb":349.3,"procs":1},{"test":"glass.dark","what":"end","t":921485.2,"cpu_s":13.07,"rss_mb":350.2,"procs":1}],"runner":[{"id":"life.start","status":"pass","samples":{"ms":[7005.2,21701,20643.6,5686.4,5657.4,5505.9,5349]},"metrics":{}},{"id":"life.memory","status":"pass","metrics":{"menu_mb":319.3,"end_mb":350.9}},{"id":"life.build","status":"pass","how":"none","reason":"","notes":"Measured by the build script","metrics":{"s":2237}},{"id":"life.size","status":"pass","how":"none","reason":"","notes":"The app folder as it is installed","metrics":{"mb":197.2578125}}],"shots":[{"test":"glass.clip","phase":"show","src":"shots/expo/expo-20261226-090512-e2bf/glass.clip.show.png","w":560,"h":653},{"test":"glass.clip@swiftui","phase":"show","src":"shots/expo/expo-20261226-090512-e2bf/glass.clip@swiftui.show.png","w":560,"h":653},{"test":"glass.dark","phase":"dark","src":"shots/expo/expo-20261226-090512-e2bf/glass.dark.dark.png","w":560,"h":653},{"test":"glass.dark@swiftui","phase":"dark","src":"shots/expo/expo-20261226-090512-e2bf/glass.dark@swiftui.dark.png","w":560,"h":653},{"test":"glass.dark","phase":"light","src":"shots/expo/expo-20261226-090512-e2bf/glass.dark.light.png","w":560,"h":653},{"test":"glass.dark@swiftui","phase":"light","src":"shots/expo/expo-20261226-090512-e2bf/glass.dark@swiftui.light.png","w":560,"h":653},{"test":"glass.fade-effect","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect.after.png","w":560,"h":653},{"test":"glass.fade-effect@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect@swiftui.after.png","w":560,"h":653},{"test":"glass.fade-effect","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect.before.png","w":560,"h":653},{"test":"glass.fade-effect@swiftui","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect@swiftui.before.png","w":560,"h":653},{"test":"glass.fade-effect","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect.gone.png","w":560,"h":653},{"test":"glass.fade-effect@swiftui","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-effect@swiftui.gone.png","w":560,"h":653},{"test":"glass.fade-floor","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor.after.png","w":560,"h":653},{"test":"glass.fade-floor@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor@swiftui.after.png","w":560,"h":653},{"test":"glass.fade-floor","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor.before.png","w":560,"h":653},{"test":"glass.fade-floor@swiftui","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor@swiftui.before.png","w":560,"h":653},{"test":"glass.fade-floor","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor.gone.png","w":560,"h":653},{"test":"glass.fade-floor@swiftui","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-floor@swiftui.gone.png","w":560,"h":653},{"test":"glass.fade-half","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half.after.png","w":560,"h":653},{"test":"glass.fade-half@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half@swiftui.after.png","w":560,"h":653},{"test":"glass.fade-half","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half.before.png","w":560,"h":653},{"test":"glass.fade-half@swiftui","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half@swiftui.before.png","w":560,"h":653},{"test":"glass.fade-half","phase":"half","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half.half.png","w":560,"h":653},{"test":"glass.fade-half@swiftui","phase":"half","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-half@swiftui.half.png","w":560,"h":653},{"test":"glass.fade-out","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out.after.png","w":560,"h":653},{"test":"glass.fade-out@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out@swiftui.after.png","w":560,"h":653},{"test":"glass.fade-out","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out.before.png","w":560,"h":653},{"test":"glass.fade-out@swiftui","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out@swiftui.before.png","w":560,"h":653},{"test":"glass.fade-out","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out.gone.png","w":560,"h":653},{"test":"glass.fade-out@swiftui","phase":"gone","src":"shots/expo/expo-20261226-090512-e2bf/glass.fade-out@swiftui.gone.png","w":560,"h":653},{"test":"glass.many","phase":"36","src":"shots/expo/expo-20261226-090512-e2bf/glass.many.36.png","w":560,"h":653},{"test":"glass.merge","phase":"apart","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge.apart.png","w":560,"h":653},{"test":"glass.merge@swiftui","phase":"apart","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge@swiftui.apart.png","w":560,"h":653},{"test":"glass.merge","phase":"one","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge.one.png","w":560,"h":653},{"test":"glass.merge@swiftui","phase":"one","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge@swiftui.one.png","w":560,"h":653},{"test":"glass.merge","phase":"touching","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge.touching.png","w":560,"h":653},{"test":"glass.merge@swiftui","phase":"touching","src":"shots/expo/expo-20261226-090512-e2bf/glass.merge@swiftui.touching.png","w":560,"h":653},{"test":"glass.morph","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph.middle.png","w":560,"h":653},{"test":"glass.morph@swiftui","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph@swiftui.middle.png","w":560,"h":653},{"test":"glass.morph","phase":"small","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph.small.png","w":560,"h":653},{"test":"glass.morph@swiftui","phase":"small","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph@swiftui.small.png","w":560,"h":653},{"test":"glass.morph","phase":"wide","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph.wide.png","w":560,"h":653},{"test":"glass.morph@swiftui","phase":"wide","src":"shots/expo/expo-20261226-090512-e2bf/glass.morph@swiftui.wide.png","w":560,"h":653},{"test":"glass.mount-faded","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.mount-faded.after.png","w":560,"h":653},{"test":"glass.mount-faded@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.mount-faded@swiftui.after.png","w":560,"h":653},{"test":"glass.move","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.move.after.png","w":560,"h":653},{"test":"glass.move","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.move.before.png","w":560,"h":653},{"test":"glass.move","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.move.middle.png","w":560,"h":653},{"test":"glass.remount","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.remount.after.png","w":560,"h":653},{"test":"glass.remount@swiftui","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.remount@swiftui.after.png","w":560,"h":653},{"test":"glass.remount","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.remount.before.png","w":560,"h":653},{"test":"glass.remount@swiftui","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.remount@swiftui.before.png","w":560,"h":653},{"test":"glass.scale","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.scale.after.png","w":560,"h":653},{"test":"glass.scale","phase":"big","src":"shots/expo/expo-20261226-090512-e2bf/glass.scale.big.png","w":560,"h":653},{"test":"glass.scale","phase":"small","src":"shots/expo/expo-20261226-090512-e2bf/glass.scale.small.png","w":560,"h":653},{"test":"glass.screen","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.screen.after.png","w":560,"h":653},{"test":"glass.screen","phase":"before","src":"shots/expo/expo-20261226-090512-e2bf/glass.screen.before.png","w":560,"h":653},{"test":"glass.screen","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.screen.middle.png","w":560,"h":653},{"test":"glass.scroll","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.scroll.after.png","w":560,"h":653},{"test":"glass.scroll","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.scroll.middle.png","w":560,"h":653},{"test":"glass.sheet","phase":"after","src":"shots/expo/expo-20261226-090512-e2bf/glass.sheet.after.png","w":560,"h":653},{"test":"glass.sheet","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.sheet.middle.png","w":560,"h":653},{"test":"glass.still","phase":"clear","src":"shots/expo/expo-20261226-090512-e2bf/glass.still.clear.png","w":560,"h":653},{"test":"glass.still@swiftui","phase":"clear","src":"shots/expo/expo-20261226-090512-e2bf/glass.still@swiftui.clear.png","w":560,"h":653},{"test":"glass.still","phase":"none","src":"shots/expo/expo-20261226-090512-e2bf/glass.still.none.png","w":560,"h":653},{"test":"glass.still@swiftui","phase":"none","src":"shots/expo/expo-20261226-090512-e2bf/glass.still@swiftui.none.png","w":560,"h":653},{"test":"glass.still","phase":"regular","src":"shots/expo/expo-20261226-090512-e2bf/glass.still.regular.png","w":560,"h":653},{"test":"glass.still@swiftui","phase":"regular","src":"shots/expo/expo-20261226-090512-e2bf/glass.still@swiftui.regular.png","w":560,"h":653},{"test":"glass.still","phase":"tinted","src":"shots/expo/expo-20261226-090512-e2bf/glass.still.tinted.png","w":560,"h":653},{"test":"glass.still@swiftui","phase":"tinted","src":"shots/expo/expo-20261226-090512-e2bf/glass.still@swiftui.tinted.png","w":560,"h":653},{"test":"glass.under","phase":"middle","src":"shots/expo/expo-20261226-090512-e2bf/glass.under.middle.png","w":560,"h":653}],"glass":{"glass.fade-effect":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-effect@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-floor":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-floor@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-half":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-half@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-out":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.fade-out@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.mount-faded":{"verdict":"gone","left":0,"moved":0.3599,"strength":0.3599,"against":"glass at rest"},"glass.mount-faded@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"glass at rest"},"glass.move":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.remount":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.remount@swiftui":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"},"glass.scale":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"glass at rest"},"glass.screen":{"verdict":"kept","left":1,"moved":0,"strength":0.3599,"against":"before"}}},"name":"out/results/expo/expo-20261226-090512-e2bf/run.json"}],"problems":[]}</script>
+<script type="module">
+const { tests, groups } = (() => {
+// Every test in the lab. The apps implement these ids; the engine reads this list.
+// kind: measure = numbers decide, look = a person or a picture decides, hand = needs a real phone and a person
+// metrics: name -> [unit, 'less' | 'more' is better]. shots: phases photographed by the collector.
+const T = (id, title, kind, does, extra = {}) => ({ id, group: id.split('.')[0], title, kind, does, metrics: {}, shots: [], ...extra })
+const FRAMES = { frames: true } // the app saves raw frame times; the engine works out fps, p95, worst, dropped
+
+const groups = {
+  ui: 'Native components', glass: 'Liquid glass', share: 'Shared transitions', motion: 'Animation', gpu: 'Drawing load',
+  image: 'Images', camera: 'Camera', net: 'Network', store: 'Storage', work: 'Computing', system: 'System features', life: 'Start and memory',
+}
+
+const tests = [
+  // ── Native components. Show the REAL system control if the framework can reach it. `how` says what was used.
+  T('ui.buttons', 'Buttons', 'look', 'Plain, bordered, bordered prominent, glass, glass prominent, destructive, disabled, with an SF Symbol.', { shots: ['show'] }),
+  T('ui.toggles', 'Switch, slider, stepper', 'look', 'One on and one off switch, a slider at 60 %, a stepper at 3.', { shots: ['show'] }),
+  T('ui.segmented', 'Segmented control', 'look', 'Three segments, the second one chosen.', { shots: ['show'] }),
+  T('ui.progress', 'Progress and gauge', 'look', 'Bar at 40 %, spinner, circular gauge at 70 %.', { shots: ['show'] }),
+  T('ui.fields', 'Text fields', 'look', 'Text, secure and multi-line fields with placeholder and filled text.', { shots: ['show'] }),
+  T('ui.keyboard', 'Keyboard avoiding', 'look', 'A field at the bottom of the screen takes focus. It must stay visible above the keyboard.', { shots: ['before', 'open'], metrics: { focus_ms: ['ms', 'less'] } }),
+  T('ui.search', 'Search field', 'look', 'System search bar in a navigation bar.', { shots: ['show'] }),
+  T('ui.date', 'Date pickers', 'look', 'Compact, inline calendar and wheels, all on 2026-12-24.', { shots: ['show'] }),
+  T('ui.picker', 'Wheel picker', 'look', 'Five words, the third chosen.', { shots: ['show'] }),
+  T('ui.menu', 'Menu and context menu', 'look', 'A pull-down menu button with a submenu and a destructive item, and a long-press context menu with a preview.', { shots: ['show'] }),
+  T('ui.alert', 'Alert', 'look', 'Two buttons, one destructive. Opened by code.', { shots: ['open'] }),
+  T('ui.actions', 'Action sheet', 'look', 'Three actions and Cancel. Opened by code.', { shots: ['open'] }),
+  T('ui.sheet', 'Sheet with stops', 'look', 'Medium stop, grabber, page visible behind. Then the large stop. Opened by code.', { shots: ['medium', 'large'] }),
+  T('ui.popover', 'Popover', 'look', 'A small popover with an arrow. Opened by code.', { shots: ['open'] }),
+  T('ui.tabs', 'Tab bar', 'look', 'The system tab bar with three SF Symbols and a badge, over a scrolled list.', { shots: ['top', 'scrolled'] }),
+  T('ui.nav', 'Navigation bar', 'look', 'Large title, two toolbar buttons, over a list that is then scrolled by 300 points. Then one screen pushed.', { shots: ['top', 'scrolled', 'pushed'] }),
+  T('ui.list', 'Grouped list', 'look', 'Inset grouped list with icons, a disclosure row, a switch row, swipe actions.', { shots: ['show'] }),
+  T('ui.refresh', 'Pull to refresh', 'look', 'The system refresh control, started by code for 1.5 s.', { shots: ['open'] }),
+  T('ui.color', 'Color picker', 'look', 'The system color well. Opens the system picker by hand.', { shots: ['show'] }),
+  T('ui.pages', 'Page control', 'look', 'Three pages swiped sideways with the system dots, on page two.', { shots: ['show'] }),
+  T('ui.map', 'Map', 'look', 'System map at 51.5072, -0.1276 with one pin.', { shots: ['show'], metrics: { ready_ms: ['ms', 'less'] } }),
+  T('ui.web', 'Web view', 'look', 'System web view showing /page from the collector.', { shots: ['show'], metrics: { ready_ms: ['ms', 'less'] } }),
+  T('ui.video', 'Video player', 'look', 'System player with controls on /img/clip.mp4 from the collector.', { shots: ['show'], metrics: { ready_ms: ['ms', 'less'] } }),
+  T('ui.symbols', 'SF Symbols', 'look', 'Eight symbols in different weights, hierarchical and multicolor, one with a bounce or pulse effect.', { shots: ['show'] }),
+  T('ui.dark', 'Dark mode', 'look', 'A page with system colors, forced dark, then light again.', { shots: ['dark', 'light'] }),
+  T('ui.type', 'Large text', 'look', 'Body text that follows the system text size. Report the scale in use.', { shots: ['show'], metrics: { scale: ['×', 'more'] } }),
+  T('ui.rtl', 'Right to left', 'look', 'The grouped list and a switch row mirrored, with Arabic text.', { shots: ['show'] }),
+  T('ui.mount', 'Making 50 native switches', 'measure', 'Mount 50 system switches at once, wait for the frame that shows them, unmount. 10 rounds. If there is no native switch, use the framework’s and say so.', { metrics: { mount_ms: ['ms', 'less'] } }),
+  T('ui.share', 'Share sheet', 'hand', 'Opens the system share sheet with a text.'),
+  T('ui.photos', 'Photo picker', 'hand', 'Opens the system photo picker and shows the chosen photo.'),
+  T('ui.files', 'File picker', 'hand', 'Opens the system file picker and shows the name.'),
+  T('ui.haptics', 'Haptics', 'hand', 'Buttons for light, medium, heavy, success, warning, error and selection.'),
+
+  // ── Liquid glass. Always drawn over the same backdrop (see SPEC) with the glass at the same place, so pictures can be compared.
+  T('glass.still', 'Glass at rest', 'look', 'Regular, clear and tinted glass, and `none` where the glass would be, for reference.', { shots: ['none', 'regular', 'clear', 'tinted'] }),
+  T('glass.move', 'Glass that moves', 'measure', 'The glass travels ±120 points sideways with a spring for 3 s while the backdrop stands still.', { ...FRAMES, shots: ['before', 'middle', 'after'] }),
+  T('glass.under', 'Moving picture under glass', 'measure', 'The backdrop scrolls under still glass for 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('glass.scale', 'Glass that grows', 'measure', 'Scale 1 → 1.6 → 1 → 0.6 → 1.', { ...FRAMES, shots: ['big', 'small', 'after'] }),
+  T('glass.fade-half', 'Parent fades to half and back', 'look', 'Opacity of the PARENT goes 1 → 0.5 → 1 over 600 ms each.', { shots: ['before', 'half', 'after'] }),
+  T('glass.fade-out', 'Parent fades out and back', 'look', 'Opacity of the PARENT goes 1 → 0 → 1. The known bug: after this the glass may never return.', { shots: ['before', 'gone', 'after'] }),
+  T('glass.fade-floor', 'Workaround: never quite zero', 'look', 'As above, but the opacity stops at 0.02.', { shots: ['before', 'gone', 'after'] }),
+  T('glass.fade-effect', 'Workaround: animate the effect', 'look', 'Opacity stays 1. The glass effect itself is animated off and on again.', { shots: ['before', 'gone', 'after'] }),
+  T('glass.mount-faded', 'Glass born inside a fade', 'look', 'A parent at opacity 0 mounts with glass inside, then fades in. As a screen that appears.', { shots: ['after'] }),
+  T('glass.remount', 'Glass after its neighbour leaves', 'look', 'Glass is shown, another view is unmounted, the glass is unmounted and mounted again. 5 rounds.', { shots: ['before', 'after'] }),
+  T('glass.screen', 'Glass carried by a moving screen', 'look', 'A whole page with glass inside is dragged and thrown sideways off the screen and back, like a custom transition.', { ...FRAMES, shots: ['before', 'middle', 'after'] }),
+  T('glass.sheet', 'Glass in a custom sheet', 'look', 'A sheet of your own (not the system’s) with glass inside slides up over the backdrop, is dragged half way, and settles.', { ...FRAMES, shots: ['middle', 'after'] }),
+  T('glass.scroll', 'Glass in a scrolling list', 'measure', 'A list of 40 rows, every one with a glass capsule, scrolled by code 3000 points in 3 s.', { ...FRAMES, shots: ['middle', 'after'] }),
+  T('glass.clip', 'Glass in a rounded clip', 'look', 'Glass inside a parent with rounded corners and clipping.', { shots: ['show'] }),
+  T('glass.merge', 'Two glasses that merge', 'look', 'Two glass circles in one container move together until they flow into each other, then apart.', { ...FRAMES, shots: ['apart', 'touching', 'one'] }),
+  T('glass.morph', 'Glass that changes shape', 'look', 'A glass circle becomes a wide capsule with three buttons.', { shots: ['small', 'middle', 'wide'] }),
+  T('glass.touch', 'Interactive glass', 'hand', 'Glass that answers a touch: press, hold, drag.'),
+  T('glass.many', 'Many glasses', 'measure', '4, 16, then 36 glass tiles over the scrolling backdrop, 2 s each. Save the frames per step.', { ...FRAMES, steps: [4, 16, 36], shots: ['36'] }),
+  T('glass.dark', 'Glass in dark mode', 'look', 'Glass over a dark, then a light backdrop. The content on it should flip to stay readable.', { shots: ['dark', 'light'] }),
+
+  // ── Shared transitions
+  T('share.hero', 'Picture grows into a page', 'measure', 'A grid tile becomes the header picture of a detail page and back, 3 times. Same element, no jump.', { ...FRAMES, shots: ['start', 'middle', 'end'] }),
+  T('share.zoom', 'System zoom transition', 'look', 'The iOS 18 zoom transition from a tile to a pushed screen, if it can be reached.', { ...FRAMES, shots: ['middle', 'end'] }),
+  T('share.push', 'System push and pop', 'measure', 'Push and pop one screen 5 times by code.', { ...FRAMES, shots: ['middle'] }),
+  T('share.many', 'Many shared elements', 'measure', '12 elements fly from a grid to a list and back, 3 times.', { ...FRAMES, shots: ['middle'] }),
+  T('share.interrupt', 'Changed half way', 'measure', 'The hero transition is reversed at 40 %, five times. `jump_pt` is the biggest step between two frames minus the step its speed explains.', { ...FRAMES, metrics: { jump_pt: ['pt', 'less'] } }),
+
+  // ── Animation
+  T('motion.views', 'Moving squares', 'measure', '100, 400, 1000, then 2500 rounded 12-point squares, each on its own circle, 2 s each. Real views where the framework has views.', { ...FRAMES, steps: [100, 400, 1000, 2500], shots: ['1000'] }),
+  T('motion.canvas', 'Moving squares, fastest way', 'measure', 'The same picture by the fastest way the framework has (canvas, one SVG path, worklets).', { ...FRAMES, steps: [100, 400, 1000, 2500], shots: ['1000'] }),
+  T('motion.springs', '60 springs retargeted', 'measure', '60 circles chase a target that jumps every 400 ms for 4 s, keeping their speed.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.list', 'Long list', 'measure', '2000 rows with a picture, two texts and a button, scrolled by code 20,000 points in 4 s. `blank` is the share of sampled frames in which a visible row was not drawn.', { ...FRAMES, metrics: { blank: ['%', 'less'] }, shots: ['middle'] }),
+  T('motion.layout', 'Layout animation', 'measure', '30 cards of different size shuffle places and one is removed, 4 times.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.merge', 'Merging blobs', 'measure', 'Five blobs circle and melt together (metaballs) for 4 s.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.combine', 'Five animations on one thing', 'measure', 'One card moves, turns, scales, changes color and corner radius on different springs, retargeted every 500 ms for 4 s.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.path', 'Shape that morphs', 'measure', 'A 200-point star turns into a circle and back for 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.busy', 'Animation while the app works', 'measure', 'A spinning square runs for 4 s while the main code does 30 ms of work every 100 ms. Shows whether animation is safe from your code.', { ...FRAMES }),
+  T('motion.text', 'Text that changes every frame', 'measure', '200 numbers count up for 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('motion.gesture', 'Follows the finger', 'hand', 'Drag and throw a card. The app saves the time from touch event to the frame that shows it.', { ...FRAMES, metrics: { lag_ms: ['ms', 'less'] } }),
+
+  // ── Drawing load
+  T('gpu.blur', 'Stacked blurs', 'measure', '1, 4, then 8 full-width blurs over a moving picture, 2 s each.', { ...FRAMES, steps: [1, 4, 8], shots: ['4'] }),
+  T('gpu.shadow', 'Soft shadows', 'measure', '60 moving cards with a 24-point shadow, 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.mask', 'Masks', 'measure', '20 pictures in rounded or star-shaped masks, turning, 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.gradient', 'Gradients', 'measure', '30 cards with a three-color gradient that turns, 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.overdraw', 'See-through layers', 'measure', '20, then 60 full-screen layers at 4 % opacity, all moving, 2 s each.', { ...FRAMES, steps: [20, 60] }),
+  T('gpu.shader', 'Shader', 'measure', 'A full-screen plasma shader for 3 s, by whatever the framework offers.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.flip', '3D turns', 'measure', '20 cards turn around their upright axis with perspective and show their back, 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.particles', 'Particles', 'measure', '3000 particles fall and fade for 3 s, by the fastest way.', { ...FRAMES, shots: ['middle'] }),
+  T('gpu.zoom', 'Huge picture', 'measure', 'The 12-megapixel picture zooms 1 → 6 → 1 and pans for 4 s.', { ...FRAMES, shots: ['middle'] }),
+
+  // ── Images
+  T('image.decode', 'Decode 12 megapixels', 'measure', 'Load /img/big.jpg until it is on screen, 5 times with a new address each time.', { metrics: { show_ms: ['ms', 'less'] }, shots: ['show'] }),
+  T('image.grid', '100 thumbnails', 'measure', 'A grid of /img/thumb/<n>.jpg, time until all are on screen.', { metrics: { all_ms: ['ms', 'less'] }, shots: ['show'] }),
+  T('image.cache', 'Same picture again', 'measure', 'Show the grid a second time.', { metrics: { all_ms: ['ms', 'less'] } }),
+  T('image.formats', 'Formats', 'measure', 'JPEG, PNG with alpha, WebP, AVIF, HEIC, animated GIF, SVG. Each one: drawn or not. `ok` counts them.', { metrics: { ok: ['of 7', 'more'] }, shots: ['show'] }),
+  T('image.shrink', 'Shrinking a fine pattern', 'look', '/img/rings.png (1600 px) shown at 180 points. Rings that are not in the picture are bad filtering.', { shots: ['show'] }),
+  T('image.bands', 'Smooth gradients', 'look', '/img/ramp.png beside the framework’s own gradient with the same colors. Steps are bad.', { shots: ['show'] }),
+  T('image.color', 'Wide color', 'look', '/img/p3.png hides a logo only visible in Display P3, beside a P3 red drawn by the framework.', { shots: ['show'] }),
+  T('image.text', 'Text drawing', 'look', 'The same paragraph at 9, 12, 17 and 34 points with ligatures, emoji 👩🏽‍🚀, Arabic, Hindi and Thai.', { shots: ['show'] }),
+  T('image.fade', 'Placeholder and fade in', 'look', 'A blurred placeholder, then the picture fades in.', { shots: ['middle'] }),
+
+  // ── Camera. On a simulator without a camera: skip with a reason. In a browser the runner supplies a fake camera.
+  T('camera.start', 'Camera starts', 'measure', 'From asking for the camera to its first picture on screen (permission already given).', { metrics: { ready_ms: ['ms', 'less'] }, shots: ['show'] }),
+  T('camera.over', 'Your views over the camera', 'measure', 'Preview with a moving glass or blurred panel and a masked round preview over it for 3 s.', { ...FRAMES, shots: ['middle'] }),
+  T('camera.effect', 'Live effect', 'measure', 'A color or pixel shader on the live picture for 3 s, if it can be reached.', { ...FRAMES, shots: ['middle'] }),
+  T('camera.photo', 'Take a photo', 'measure', 'From the call to the saved file, 3 times. Save size and pixels too.', { metrics: { photo_ms: ['ms', 'less'], megapixels: ['MP', 'more'] } }),
+  T('camera.scan', 'Scan a QR code', 'hand', 'Reads a QR code and shows its text.'),
+
+  // ── Network, against the collector
+  T('net.small', '50 small requests in a row', 'measure', 'GET /net/json?n=1, one after the other.', { metrics: { each_ms: ['ms', 'less'] } }),
+  T('net.many', '40 requests at once', 'measure', 'GET /net/json?n=20 forty times in parallel.', { metrics: { all_ms: ['ms', 'less'] } }),
+  T('net.big', 'Big answer', 'measure', 'GET /net/json?n=20000 (about 5 MB). Time to the text and time to parse it into typed values. 5 rounds.', { metrics: { text_ms: ['ms', 'less'], parse_ms: ['ms', 'less'] } }),
+  T('net.smooth', 'Animation during a big answer', 'measure', 'A spinning square while net.big runs again and again, at least twice and for at least 1.5 s. Shows whether parsing stops the screen.', { ...FRAMES }),
+  T('net.up', 'Upload 5 MB', 'measure', 'POST /net/upload, 3 rounds. The answer’s byte count must match.', { metrics: { up_ms: ['ms', 'less'] } }),
+  T('net.stop', 'Cancel', 'measure', 'GET /net/delay?ms=5000, cancel after 100 ms. `stopped` is 1 if the app heard no answer AND /net/aborted counts it.', { metrics: { stopped: ['', 'more'] } }),
+  T('net.errors', 'Errors', 'measure', 'Status 404 and 500, a dead port, a 1 s timeout, broken JSON. `handled` counts those that arrived as an ordinary error.', { metrics: { handled: ['of 5', 'more'] } }),
+  T('net.socket', 'WebSocket', 'measure', '200 echoes through /net/ws, one after the other.', { metrics: { echo_ms: ['ms', 'less'] } }),
+  T('net.stream', 'Streamed answer', 'measure', '/net/stream sends 20 parts, 50 ms apart. `parts` counts how many arrived separately.', { metrics: { parts: ['of 20', 'more'], first_ms: ['ms', 'less'] } }),
+
+  // ── Storage. Use the framework’s usual choice and name it in `notes`.
+  T('store.keys', '500 small values', 'measure', 'Write, then read back 500 keys, checking them. 5 rounds.', { metrics: { write_ms: ['ms', 'less'], read_ms: ['ms', 'less'] } }),
+  T('store.file', '10 MB file', 'measure', 'Write, read back, compare, delete. 5 rounds.', { metrics: { write_ms: ['ms', 'less'], read_ms: ['ms', 'less'] } }),
+  T('store.sql', 'Database', 'measure', 'SQLite: insert 5000 rows in one transaction, 200 look-ups by index, one sum over all.', { metrics: { insert_ms: ['ms', 'less'], find_ms: ['ms', 'less'], sum_ms: ['ms', 'less'] } }),
+  T('store.secret', 'Secure storage', 'measure', 'Write, read and delete one secret in the keychain. 20 rounds.', { metrics: { round_ms: ['ms', 'less'] } }),
+  T('store.keep', 'Still there after a restart', 'measure', 'Writes the run number and reads the last one. `kept` is 1 if the last run is found (the runner opens the app twice).', { metrics: { kept: ['', 'more'] } }),
+
+  // ── Computing, in the framework’s own language, same algorithm, 10 rounds after one warm-up
+  T('work.primes', 'Primes below 2 million', 'measure', 'Sieve in a byte array. Answer 148933.', { metrics: { ms: ['ms', 'less'] } }),
+  T('work.sort', 'Sort 200,000 numbers', 'measure', 'The language’s own sort on the numbers of the shared generator (see SPEC).', { metrics: { ms: ['ms', 'less'] } }),
+  T('work.matrix', 'Multiply 160 × 160 matrices', 'measure', 'Three plain loops, 64-bit floats.', { metrics: { ms: ['ms', 'less'] } }),
+  T('work.text', 'Build and search text', 'measure', 'Join 50,000 words, split them again, count the distinct ones in a map.', { metrics: { ms: ['ms', 'less'] } }),
+  T('work.bridge', '1000 calls to the system', 'measure', 'Call the cheapest native method there is and wait for each answer.', { metrics: { each_us: ['µs', 'less'] } }),
+  T('work.away', 'Work off the main thread', 'measure', 'The primes test in the background, if possible, at least 10 times and for at least 1.5 s, while a square spins.', { ...FRAMES, metrics: { ms: ['ms', 'less'] } }),
+
+  // ── System features
+  T('system.clip', 'Clipboard', 'measure', 'Write a text and read it back.', { metrics: { ok: ['', 'more'] } }),
+  T('system.info', 'Device facts', 'measure', 'Model, system version, screen size and scale, refresh rate, safe areas, low power mode, reduce motion. `known` counts them.', { metrics: { known: ['of 8', 'more'] } }),
+  T('system.notify', 'Local notification', 'hand', 'Asks and sends one in 3 s.'),
+  T('system.face', 'Face ID', 'hand', 'Asks for Face ID and shows the answer.'),
+  T('system.place', 'Location', 'hand', 'Asks and shows where you are.'),
+  T('system.away', 'Leaving and coming back', 'hand', 'Counts leaving, coming back and memory warnings.'),
+  T('system.sensor', 'Motion sensor', 'hand', 'A ball rolls with the tilt of the phone.', { ...FRAMES }),
+  T('system.voice', 'Screen reader', 'hand', 'A labelled button, a slider with a value, a heading and a live message for VoiceOver.'),
+
+  // ── Start and memory. Measured by the runner from outside, or from the app’s own first message.
+  T('life.start', 'Cold start', 'measure', 'From launch to the first drawn frame, seen as /hello by the collector. 5 launches.', { metrics: { ms: ['ms', 'less'] }, by: 'runner' }),
+  T('life.memory', 'Memory', 'measure', 'Resident memory at the menu, and after all tests.', { metrics: { menu_mb: ['MB', 'less'], end_mb: ['MB', 'less'] }, by: 'runner' }),
+  T('life.size', 'App size', 'measure', 'Size of the installed app or web download.', { metrics: { mb: ['MB', 'less'] }, by: 'runner' }),
+  T('life.build', 'Build time', 'measure', 'From a clean checkout to an app.', { metrics: { s: ['s', 'less'] }, by: 'runner' }),
+]
+
+return { tests, groups } })()
+const S = (() => {
+// The statistics of the lab. Pure: no files, no page, so Node and the browser use the very same code.
+
+
+const NAMES = { flutter: 'Flutter', expo: 'Expo', blood: 'Blood', swift: 'Swift' }
+const ORDER = ['flutter', 'expo', 'blood', 'swift']
+const CONTROL = 'swift' // shown beside the others, never ranked
+const byId = new Map(tests.map((t) => [t.id, t]))
+/** An app may save extra entries as `<id>@<variant>`, for example glass.move@swiftui. They are shown, but never ranked or counted. */
+const variantOf = (id) => /^[^@]+@([a-z][a-z0-9-]{0,31})$/.exec(id)?.[1] ?? ''
+const defOf = (id) => (typeof id !== 'string' ? undefined : byId.get(variantOf(id) ? id.split('@')[0] : id))
+const STATUS = ['pass', 'fail', 'unsupported', 'skip', 'look'], HOW = ['system', 'library', 'drawn', 'none'], MODES = ['release', 'profile', 'debug']
+const MIN_ROUNDS = 5, MIN_TIME = 1000, REAL = 0.05, NOISY = 0.5
+const STEP_TIME = 1700 // every step in the catalogue lasts 2 s, and the first 300 ms are not saved
+// Tests about not getting stuck. One long stop disappears in an average, so its length is a number of its own.
+const FREEZE = new Set(['motion.busy', 'net.smooth', 'work.away', 'share.push'])
+// Tests in which a real system control and an imitation of it are two different jobs.
+const howMatters = (id) => /^(ui|glass)\./.test(id) || id === 'share.zoom' || id === 'share.push'
+// A count is simply right or wrong. It has no spread, so it needs no rounds.
+const isCount = (id, unit) => unit === '' || unit === '×' || unit === 'MP' || unit.startsWith('of ') || id === 'life.size'
+const number = (x) => typeof x === 'number' && Number.isFinite(x)
+
+// ── Numbers ──
+function quantile(sorted, q) {
+  if (!sorted.length) return NaN
+  const at = (sorted.length - 1) * q, i = Math.floor(at)
+  return i + 1 < sorted.length ? sorted[i] + (sorted[i + 1] - sorted[i]) * (at - i) : sorted[i]
+}
+const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length
+/** Same numbers in, same intervals out: the dice always start at the same place. */
+function dice(seed = 1) { return () => (seed = (seed * 48271) % 2147483647) / 2147483647 }
+
+/** 95 % bootstrap interval of the median. */
+function medianInterval(values, rounds = 1000) {
+  const n = values.length, roll = dice(), pick = new Float64Array(n), medians = new Float64Array(rounds)
+  for (let r = 0; r < rounds; r++) { for (let i = 0; i < n; i++) pick[i] = values[Math.floor(roll() * n)]; pick.sort(); medians[r] = quantile(pick, 0.5) }
+  medians.sort(); return [quantile(medians, 0.025), quantile(medians, 0.975)]
+}
+
+function summarize(values, count = false) {
+  const s = Float64Array.from(values).sort(), n = s.length, m = mean(values), median = quantile(s, 0.5), p5 = quantile(s, 0.05), p95 = quantile(s, 0.95)
+  const [lo, hi] = count ? [s[0], s[n - 1]] : n >= MIN_ROUNDS ? medianInterval(values) : [null, null]
+  return { n, value: median, lo, hi, median, mean: m, sd: n > 1 ? Math.sqrt(values.reduce((a, v) => a + (v - m) ** 2, 0) / (n - 1)) : null, p5, p95, min: s[0], max: s[n - 1], noisy: !count && n > 2 && p95 - p5 > NOISY * Math.abs(median) }
+}
+
+const fpsOf = (f) => 1000 / mean(f), sum = (f) => f.reduce((a, b) => a + b, 0)
+/** Frames per second if every frame were as slow as the slowest 1 %. */
+function low1Of(f) { const s = Float64Array.from(f).sort(), k = Math.max(1, Math.round(s.length / 100)); return 1000 / mean(Array.from(s.subarray(s.length - k))) }
+/** How many screen refreshes a frame took. A picture can only change with the screen, so 14 or 20 ms on a 60 Hz screen are both one refresh and only the clock was late. */
+const refreshes = (f, hz) => Math.max(1, Math.round((f * hz) / 1000))
+
+function frameStats(frames, hz) {
+  const n = frames.length, s = Float64Array.from(frames).sort(), known = number(hz) && hz > 0, even = known ? frames.map((f) => (refreshes(f, hz) * 1000) / hz) : frames
+  let dropped = null
+  if (known) { let missed = 0; for (const f of frames) missed += refreshes(f, hz) - 1; dropped = missed / (missed + n) }
+  const time = sum(frames), out = { n, time, fps: fpsOf(frames), low1: low1Of(even), median: quantile(s, 0.5), p95: quantile(s, 0.95), worst: s[n - 1], dropped, fps_lo: null, fps_hi: null, low1_lo: null, low1_hi: null }
+  if (time < MIN_TIME) return out // under a second says nothing about smoothness
+  // Hardly any frame in a whole second or more is a clear answer: slow. The true rate lies between none and one frame more.
+  if (n < 5) return Object.assign(out, { fps_lo: 0, fps_hi: ((n + 1) * 1000) / time, low1_lo: 0, low1_hi: ((n + 1) * 1000) / time })
+  // Slow frames come in groups, so whole blocks of neighbours are drawn, not single frames.
+  const roll = dice(), B = Math.min(12, Math.max(1, Math.floor(n / 5))), a = [], b = [], pick = new Array(n), flat = new Array(n)
+  for (let r = 0; r < 300; r++) { for (let i = 0; i < n;) { let j = Math.floor(roll() * (n - B + 1)); for (let k = 0; k < B && i < n; k++, i++, j++) { pick[i] = frames[j]; flat[i] = even[j] } } a.push(fpsOf(pick)); b.push(low1Of(flat)) }
+  a.sort((x, y) => x - y); b.sort((x, y) => x - y)
+  return Object.assign(out, { fps_lo: quantile(a, 0.025), fps_hi: quantile(a, 0.975), low1_lo: quantile(b, 0.025), low1_hi: quantile(b, 0.975) })
+}
+
+/**
+ * The frames of one step of one test, the way a person saw them. → {list, seen, thread, js} or null
+ * - Normally that is `frames`, the thread that draws.
+ * - With animated_by "code" the code thread works out every picture, so the worse of the two threads counts.
+ * - An empty step beside filled ones was measured and showed nothing new: that is one frame as long as the step. The same goes for
+ *   a long silence after the last frame. How long the step was, the other thread knows, or the catalogue (2 s).
+ * - If the test has no `frames` at all, `frames_js` is all there is.
+ */
+function effectiveFrames(t, def, step, hz) {
+  const all = t.frames ?? {}, js = t.frames_js?.[step]?.length ? t.frames_js[step] : null
+  const measured = all[step] !== undefined && (all[step].length || Object.values(all).some((f) => f?.length))
+  if (!measured) return js && { list: js, seen: js.length, thread: 'only code', js: null }
+  const list = [...all[step]], quiet = Math.max(js ? sum(js) : 0, def.steps ? STEP_TIME : 0) - sum(list), longest = list.length ? Math.max(...list) : 0
+  if (quiet > Math.max(2 * longest, 300)) list.push(quiet)
+  const mine = { list, seen: all[step].length, thread: 'screen', js }
+  if (t.animated_by !== 'code' || !js) return mine
+  const a = fpsOf(list), b = fpsOf(js), stop = (f) => refreshes(Math.max(...f), hz || 60)
+  return b < a * 0.98 || (b <= a * 1.02 && stop(js) > stop(list)) ? { list: js, seen: js.length, thread: 'code', js } : mine
+}
+
+// ── Checking ──
+/** Says what is wrong with a run. `errors` make the run unusable, `bad` lists tests that are left out, `warnings` are only told. */
+function validate(run) {
+  const errors = [], warnings = [], bad = new Map()
+  if (!run || typeof run !== 'object' || Array.isArray(run)) return { errors: ['this is not a run'], warnings, bad }
+  if (run.schema !== 1) errors.push(`schema is ${JSON.stringify(run.schema)}, not 1`)
+  for (const k of ['app', 'run', 'framework', 'platform', 'os', 'device']) if (typeof run[k] !== 'string' || !run[k]) errors.push(`${k} is missing`)
+  if (!MODES.includes(run.mode)) errors.push(`mode is ${JSON.stringify(run.mode)}, not release, profile or debug`)
+  if (typeof run.simulator !== 'boolean') errors.push('simulator is not true or false')
+  if (run.app && !NAMES[run.app]) errors.push(`unknown app ${JSON.stringify(run.app)}`)
+  if (Number.isNaN(Date.parse(run.started))) errors.push('started is not a date')
+  for (const k of ['width', 'height', 'dpr']) if (!(run.screen?.[k] > 0)) warnings.push(`screen.${k} is missing`)
+  if (!(run.screen?.hz > 0)) warnings.push('screen.hz is missing. The rate of the other apps on the same screen is used, if there is one')
+  if (!Array.isArray(run.tests)) return { errors: [...errors, 'tests is not a list'], warnings, bad }
+  const seen = new Set()
+  run.tests.forEach((t, i) => {
+    const id = t?.id, def = defOf(id), wrong = []
+    if (!def) { warnings.push(`test ${i + 1} (${JSON.stringify(id)}) is not in the catalogue`); return }
+    if (seen.has(id)) warnings.push(`${id} is in it twice, the last one counts`)
+    seen.add(id)
+    if (!STATUS.includes(t.status)) wrong.push(`status is ${JSON.stringify(t.status)}`)
+    if (t.how !== undefined && !HOW.includes(t.how)) wrong.push(`how is ${JSON.stringify(t.how)}`)
+    if (['fail', 'unsupported', 'skip'].includes(t.status) && !t.reason) warnings.push(`${id} is ${t.status} without a reason`)
+    for (const [k, v] of Object.entries(t.metrics ?? {})) { if (def.metrics[k] && !number(v)) wrong.push(`${k} is ${JSON.stringify(v)}, not a number`); if (!def.metrics[k] && !number(v) && typeof v !== 'string' && typeof v !== 'boolean') warnings.push(`${id}: extra value ${k} can’t be shown`) }
+    for (const [k, v] of Object.entries(t.samples ?? {})) if (!Array.isArray(v) || !v.length || !v.every(number)) wrong.push(`samples.${k} is not a list of numbers`)
+    if (def.frames && Object.keys(t.frames ?? {}).length) {
+      const allowed = def.steps ? def.steps.map(String) : ['all']
+      for (const [k, v] of Object.entries(t.frames)) {
+        if (!allowed.includes(k)) warnings.push(`${id}: unknown step ${k}`)
+        if (!Array.isArray(v) || !v.every((x) => number(x) && x > 0)) wrong.push(`frames.${k} is not a list of times above 0`)
+      }
+      if (def.steps && t.status === 'pass') for (const s of allowed) if (!t.frames[s]) warnings.push(`${id}: step ${s} is missing`)
+      if (!['ui', 'js', 'raf'].includes(t.frame_source)) wrong.push('frame_source is not ui, js or raf')
+      if (run.screen?.hz > 0) for (const [k, v] of Object.entries(t.frames)) if (Array.isArray(v) && v.length > 30 && fpsOf(v) > run.screen.hz * 1.1) warnings.push(`${id} ${k}: ${Math.round(fpsOf(v))} frames per second on a ${run.screen.hz} Hz screen. One of the two is wrong`)
+    }
+    for (const [k, v] of Object.entries(t.frames_js ?? {})) if (!Array.isArray(v) || !v.every((x) => number(x) && x > 0)) wrong.push(`frames_js.${k} is not a list of times above 0`)
+    if (t.animated_by !== undefined && !['code', 'system'].includes(t.animated_by)) warnings.push(`${id}: animated_by is ${JSON.stringify(t.animated_by)}, not code or system`)
+    const has = Object.keys(def.metrics).some((k) => number(t.metrics?.[k]) || t.samples?.[k]?.length) || [t.frames, t.frames_js].some((x) => Object.values(x ?? {}).some((f) => f?.length))
+    if (def.kind === 'measure' && t.status === 'pass' && !has) wrong.push('it says pass but has no numbers')
+    else if (t.status === 'pass') for (const k of Object.keys(def.metrics)) if (!number(t.metrics?.[k]) && !t.samples?.[k]?.length) warnings.push(`${id}: ${k} is missing`)
+    // A test that failed stays a failure, whatever its half-finished numbers look like: they are never used.
+    if (wrong.length && ['fail', 'unsupported', 'skip'].includes(t.status)) { warnings.push(`${id}: ${wrong.join('; ')}`); bad.delete(id) }
+    else if (wrong.length) bad.set(id, wrong.join('; ')); else bad.delete(id)
+  })
+  return { errors, warnings, bad }
+}
+
+// ── Comparing ──
+const screenOf = (r) => `${r.screen?.width ?? '?'} × ${r.screen?.height ?? '?'}`
+const osOf = (r) => (r.platform === 'web' ? r.os.replace(/^Headless/i, '') : /\d+(\.\d+)*/.exec(r.os)?.[0] ?? r.os)
+/** Apps name the same place differently. On the web and in a simulator the device's name means nothing, but the computer does. On a real phone the device counts. */
+const placeKey = (r, x) => [r.platform, osOf(r), screenOf(r), ...(r.platform === 'web' ? ['web', x?.machine ?? ''] : r.simulator ? ['simulator', x?.machine ?? ''] : ['device', r.device])].join('|')
+function placeName(runs) {
+  const r = runs[0].data, system = r.platform === 'ios' ? 'iOS' : r.platform === 'android' ? 'Android' : r.platform
+  if (r.platform === 'web') return `${osOf(r)} on the web, ${screenOf(r)}`
+  if (!r.simulator) return `${r.device}, ${system} ${osOf(r)}`
+  const model = runs.map((x) => x.data.device).find((d) => /^(iPhone|iPad|Pixel)\b.*\d/.test(d))
+  return `${model ? `${model} simulator, ${system} ${osOf(r)}` : `${system} ${osOf(r)} simulator`}, ${screenOf(r)}`
+}
+/** Only when the intervals are apart AND the gap is over 5 %. If a number is noisy, even the ranges of its rounds must be apart. null: not enough rounds to tell. */
+function differs(a, b) {
+  if (a.lo === null || b.lo === null) return null
+  const base = Math.min(Math.abs(a.value), Math.abs(b.value)), gap = Math.abs(a.value - b.value)
+  if ((a.noisy || b.noisy) && !(a.p95 < b.p5 || b.p95 < a.p5)) return false
+  return (a.hi < b.lo || b.hi < a.lo) && gap > REAL * base
+}
+
+/** entries: [{app, value, lo, hi, n, mode, how, source}]. Gives every app a verdict, a ratio to the best and, where it can't be compared, the reason. */
+function compare(entries, better, { how = false, smooth = null } = {}) {
+  const out = {}, traits = (e) => ({ 'build mode': e.mode, ...(how && { 'way it is made': e.how ?? '?' }), ...(e.source && { 'source of frame times': e.source }) })
+  const sets = new Map()
+  for (const e of entries) { const k = JSON.stringify(traits(e)); sets.has(k) ? sets.get(k).push(e) : sets.set(k, [e]) }
+  const ranked = (s) => s.filter((e) => e.app !== CONTROL).length
+  const main = [...sets.values()].sort((a, b) => ranked(b) - ranked(a) || b.length - a.length || MODES.indexOf(a[0].mode) - MODES.indexOf(b[0].mode))[0] ?? []
+  for (const e of entries) if (!main.includes(e)) {
+    const a = traits(e), b = traits(main[0]), k = Object.keys(a).filter((k) => a[k] !== b[k])
+    out[e.app] = { verdict: 'not comparable', ratio: null, reason: k.map((k) => `different ${k}: ${a[k]}, the others ${b[k]}`).join('; ') }
+  }
+  const field = main.filter((e) => e.app !== CONTROL), sign = better === 'more' ? -1 : 1
+  if (!field.length) { for (const e of main) out[e.app] = { verdict: 'control', ratio: null }; return { apps: out, best: null, clear: false } }
+  const best = field.reduce((a, b) => (sign * (b.value - a.value) < 0 ? b : a))
+  const ratio = (e) => (e.value === best.value ? 1 : better === 'more' ? (e.value ? best.value / e.value : null) : best.value ? e.value / best.value : null)
+  const marks = field.map((e) => (e === best ? false : differs(e, best)))
+  const clear = field.length > 1 && field.every((e, i) => e === best || marks[i] === true)
+  field.forEach((e, i) => { out[e.app] = { ratio: ratio(e), verdict: field.length === 1 ? 'alone' : e === best ? (clear ? 'best' : marks.every((m, j) => field[j] === best || m === null) ? 'unsure' : 'level') : marks[i] === null ? 'unsure' : marks[i] ? 'behind' : 'level' } })
+  for (const e of main) if (e.app === CONTROL) out[e.app] = { verdict: 'control', ratio: ratio(e) }
+  // Beside the ranking: how each app stands against the control, if that is a real difference. Over 1 is worse than the control.
+  const c = main.find((e) => e.app === CONTROL); if (c) for (const e of field) if (differs(e, c)) out[e.app].versus = better === 'more' ? (e.value ? c.value / e.value : null) : c.value ? e.value / c.value : null
+  // Everyone as fast as the screen can show: that says nothing about who is faster.
+  if (smooth && field.length > 1 && field.every(smooth)) { for (const e of field) Object.assign(out[e.app], { verdict: 'smooth', ratio: 1 }); return { apps: out, best: null, clear: false } }
+  return { apps: out, best: field.length > 1 ? best.app : null, clear }
+}
+
+/** Fewer points for the chart: each stands for a few frames and shows the slowest of them. */
+function thin(frames, most = 400) {
+  const step = Math.ceil(frames.length / most)
+  return step === 1 ? frames.map((f) => +f.toFixed(1)) : Array.from({ length: Math.ceil(frames.length / step) }, (_, i) => +Math.max(...frames.slice(i * step, (i + 1) * step)).toFixed(1))
+}
+
+/**
+ * runs: [{data, extra?, name?}]. `extra` is what the collector saw from outside: {machine, gpu, marks, runner, shots, glass}.
+ * Answers with one section per place (same device, system, simulator or not). Runs from different places are never compared.
+ */
+function analyse(input) {
+  const problems = [], newest = new Map()
+  for (const { data, extra, name } of input) {
+    const v = validate(data), who = name ?? data?.run ?? 'a run'
+    for (const e of v.errors) problems.push({ run: who, level: 'error', text: e })
+    if (v.errors.length) { problems.push({ run: who, level: 'error', text: 'The whole run is left out.' }); continue }
+    const old = newest.get(data.run)
+    if (old && (old.data.tests.length > data.tests.length || (old.data.tests.length === data.tests.length && old.extra))) continue
+    newest.set(data.run, { data, extra: extra ?? old?.extra, v, who })
+  }
+  const places = new Map()
+  for (const r of [...newest.values()].sort((a, b) => Date.parse(a.data.started) - Date.parse(b.data.started))) {
+    for (const w of r.v.warnings) problems.push({ run: r.who, level: 'warning', text: w })
+    for (const [id, w] of r.v.bad) problems.push({ run: r.who, level: 'error', text: `${id} is left out: ${w}` })
+    const k = placeKey(r.data, r.extra); if (!places.has(k)) places.set(k, new Map())
+    const apps = places.get(k); if (!apps.has(r.data.app)) apps.set(r.data.app, []); apps.get(r.data.app).push(r)
+  }
+  const sections = [...places].map(([key, apps]) => section(key, apps, problems))
+  sections.sort((a, b) => Object.keys(b.apps).length - Object.keys(a.apps).length || a.label.localeCompare(b.label))
+  return { schema: 1, places: sections, problems }
+}
+
+function section(key, apps, problems) {
+  const used = {}
+  for (const [app, all] of apps) {
+    const mode = MODES.find((m) => all.some((r) => r.data.mode === m)), version = all.filter((r) => r.data.mode === mode).at(-1).data.framework
+    const keep = all.filter((r) => r.data.mode === mode && r.data.framework === version)
+    for (const r of all) if (!keep.includes(r)) problems.push({ run: r.who, level: 'warning', text: `Not used: there is a ${mode} run with ${version} from the same device.` })
+    used[app] = keep
+  }
+  const names = [...ORDER.filter((a) => used[a])], one = used[names[0]][0], rate = Math.max(0, ...names.flatMap((a) => used[a].map((r) => r.data.screen?.hz || 0))) || null, own = Object.fromEntries(names.map((a) => [a, used[a].at(-1).data.screen?.hz || null]))
+  const place = {
+    key, platform: one.data.platform, os: osOf(one.data), device: one.data.device, simulator: one.data.simulator, machine: one.extra?.machine ?? null,
+    label: placeName(names.flatMap((a) => used[a])),
+    apps: Object.fromEntries(names.map((a) => { const r = used[a].at(-1), d = r.data; return [a, { framework: d.framework, mode: d.mode, device: d.device, hz: own[a] ?? rate, hz_from: own[a] ? 'app' : rate ? 'others' : null, gpu: r.extra?.gpu ?? null, runs: used[a].map((x) => ({ run: x.data.run, started: x.data.started, done: x.data.done === true, tests: x.data.tests.filter((t) => !variantOf(t?.id ?? '')).length })) }] })),
+    tests: {},
+  }
+  for (const def of tests) {
+    const cells = {}
+    for (const a of names) { const c = cell(def, def.id, used[a], own[a] ?? rate); if (c) cells[a] = c }
+    const variants = {}
+    for (const a of names) for (const v of new Set(used[a].flatMap((r) => r.data.tests.flatMap((t) => (defOf(t?.id) === def ? variantOf(t.id) || [] : []))))) { const c = cell(def, `${def.id}@${v}`, used[a], own[a] ?? rate); if (c) (variants[v] ??= {})[a] = c }
+    if (Object.keys(cells).length || Object.keys(variants).length) place.tests[def.id] = { ...judge(def, cells, place), variants }
+  }
+  for (const a of names) for (const r of used[a]) for (const id of new Set((r.extra?.shots ?? []).map((s) => s.test))) if (![...r.data.tests, ...(r.extra.runner ?? [])].some((t) => t?.id === id)) problems.push({ run: r.who, level: 'warning', text: `There are pictures of ${id} but no result, so they may not be shown.` })
+  place.score = score(place); place.words = words(place)
+  return place
+}
+
+function cell(def, id, runs, hz) {
+  const got = runs.flatMap((r) => {
+    if (r.v.bad.has(id)) return []
+    const t = (r.extra?.runner ?? []).findLast((t) => t.id === id) ?? r.data.tests.findLast((t) => t?.id === id)
+    return t && STATUS.includes(t.status) ? [{ t, r }] : []
+  })
+  if (!got.length) return null
+  const real = got.filter((g) => g.t.status !== 'skip'), last = (real.length ? real : got).at(-1), same = got.filter((g) => g.t.status === last.t.status && g.t.how === last.t.how && g.t.frame_source === last.t.frame_source)
+  const c = { status: last.t.status, how: last.t.how ?? null, reason: last.t.reason || '', notes: last.t.notes || '', runs: (real.length ? real : got).length, agree: got.filter((g) => g.t.status === last.t.status).length, metrics: {}, frames: {}, extra: {} }
+  if (c.status === 'pass' || c.status === 'look') {
+    for (const [k, [unit]] of Object.entries(def.metrics)) {
+      const count = isCount(def.id, unit), from = count ? same.slice(-1) : same
+      const v = from.flatMap((g) => g.t.samples?.[k] ?? (number(g.t.metrics?.[k]) ? [g.t.metrics[k]] : []))
+      if (v.length) c.metrics[k] = summarize(v, count)
+    }
+    const steps = def.frames ? [...new Set([...Object.keys(last.t.frames ?? {}), ...Object.keys(last.t.frames_js ?? {})])] : [], longest = []
+    for (const step of steps) {
+      const seen = same.map((g) => effectiveFrames(g.t, def, step, hz)).filter(Boolean); if (!seen.length) continue
+      const now = seen.at(-1), list = seen.flatMap((x) => x.list), js = seen.flatMap((x) => x.js ?? [])
+      c.frames[step] = { ...frameStats(list, hz), seen: seen.reduce((n, x) => n + x.seen, 0), thread: now.thread, chart: thin(now.list), js: js.length ? { fps: fpsOf(js), worst: Math.max(...js) } : null }
+      if (FREEZE.has(def.id)) longest.push(...seen.map((x) => Math.max(...x.list)))
+      c.source = now.thread === 'only code' ? 'js' : last.t.frame_source
+    }
+    if (longest.length) { c.freeze = summarize(longest); if (c.frames.all.time < MIN_TIME) Object.assign(c.freeze, { lo: null, hi: null }); c.freeze.time = c.frames.all.time }
+    for (const [k, v] of Object.entries(last.t.metrics ?? {})) if (!def.metrics[k] && (number(v) || typeof v === 'string' || typeof v === 'boolean')) c.extra[k] = v
+    const m = last.r.extra?.marks?.filter((x) => x.test === id), a = m?.findLast((x) => x.what === 'start'), b = m?.findLast((x) => x.what === 'end')
+    if (a?.cpu_s !== undefined && b?.cpu_s >= a.cpu_s && b.t > a.t) c.outside = { cpu: ((b.cpu_s - a.cpu_s) * 1000) / (b.t - a.t), rss_mb: b.rss_mb }
+  }
+  const seen = got.findLast((g) => g.r.extra?.shots?.some((s) => s.test === id))
+  if (seen) { c.shots = seen.r.extra.shots.filter((s) => s.test === id).map(({ phase, src, w, h }) => ({ phase, src, w, h })).sort((a, b) => def.shots.indexOf(a.phase) - def.shots.indexOf(b.phase)); if (seen.r.extra.glass?.[id]) c.glass = seen.r.extra.glass[id] }
+  return c
+}
+
+/** The numbers of one cell without any ranking, for variants. */
+function plainNumbers(def, c) {
+  const out = Object.entries(def.metrics).flatMap(([k, [unit, better]]) => (c.metrics[k] ? [{ key: k, title: titleOf(k), unit, better, ...c.metrics[k] }] : []))
+  for (const [s, f] of Object.entries(c.frames)) out.push({ key: `fps@${s}`, title: `frames per second${s === 'all' ? '' : ` at ${s}`}`, unit: 'fps', better: 'more', ...rateOf(f) })
+  if (c.freeze) out.push({ key: 'freeze', title: 'longest freeze', unit: 'ms', better: 'less', ...c.freeze })
+  return out
+}
+const rateOf = (f) => ({ n: f.n, value: f.fps, lo: f.fps_lo, hi: f.fps_hi, p95: f.p95, worst: f.worst, dropped: f.dropped, time: f.time, seen: f.seen, thread: f.thread, js: f.js })
+const titleOf = (k) => ({ ms: 'time', s: 'time', mb: 'size', ok: 'worked' })[k] ?? k.replace(/_(ms|us|mb|pt)$/, '').replaceAll('_', ' ')
+
+/** The rows of numbers of one test and what they say. */
+function judge(def, cells, place) {
+  const rows = [], add = (key, title, unit, better, pick, source, smooth) => {
+    const values = Object.fromEntries(Object.entries(cells).flatMap(([a, c]) => { const v = pick(c); return v ? [[a, v]] : [] })); if (!Object.keys(values).length) return
+    const entries = Object.entries(values).map(([app, v]) => ({ app, ...v, mode: place.apps[app].mode, how: cells[app].how, source: source && frameKind(place.platform, cells[app].source) }))
+    rows.push({ key, title, unit, better, values, ...compare(entries, better, { how: howMatters(def.id), smooth }) })
+  }
+  for (const [k, [unit, better]] of Object.entries(def.metrics)) add(k, titleOf(k), unit, better, (c) => c.metrics[k])
+  const limit = (e) => place.apps[e.app].hz, full = (e) => e.lo !== null && limit(e) && e.value >= limit(e) * 0.98
+  if (FREEZE.has(def.id)) add('freeze', 'longest freeze', 'ms', 'less', (c) => c.freeze, true, (e) => e.time >= MIN_TIME && limit(e) && refreshes(e.value, limit(e)) === 1)
+  if (def.frames) for (const s of def.steps?.map(String) ?? ['all']) {
+    const at = s === 'all' ? '' : ` at ${s}`
+    add(`fps@${s}`, `frames per second${at}`, 'fps', 'more', (c) => c.frames[s] && rateOf(c.frames[s]), true, full)
+    add(`low1@${s}`, `slowest 1 %${at}`, 'fps', 'more', (c) => c.frames[s] && { n: c.frames[s].n, value: c.frames[s].low1, lo: c.frames[s].low1_lo, hi: c.frames[s].low1_hi, time: c.frames[s].time, seen: c.frames[s].seen }, true, full)
+  }
+  const outcome = {}
+  for (const [a, c] of Object.entries(cells)) {
+    const v = rows.flatMap((r) => (r.apps[a] ? [r.apps[a].verdict] : [])), told = v.filter((x) => x !== 'smooth')
+    outcome[a] = c.glass?.verdict === 'gone' ? 'glass gone'
+      : c.status !== 'pass' && !(c.status === 'look' && v.length) ? c.status
+      : a === CONTROL ? 'control' : !v.length ? 'pass'
+      : !told.length ? 'smooth'
+      : v.includes('behind') ? (v.includes('best') ? 'mixed' : 'behind')
+      : v.includes('best') ? 'win'
+      : told.every((x) => x === 'not comparable') ? 'not comparable'
+      : told.every((x) => x === 'alone' || x === 'not comparable') ? 'alone'
+      : told.every((x) => x === 'unsure' || x === 'alone' || x === 'not comparable') ? 'unsure' : 'tie'
+  }
+  return { cells, rows, outcome }
+}
+// In a browser the page has one thread, so every source counts the same frames there.
+const frameKind = (platform, source) => (platform === 'web' ? 'page' : source)
+
+function score(place) {
+  const out = {}
+  for (const g of Object.keys(groups)) {
+    const list = Object.entries(place.tests).filter(([id]) => byId.get(id).group === g); if (!list.length) continue
+    out[g] = Object.fromEntries(Object.keys(place.apps).map((a) => {
+      const s = { win: 0, tie: 0, smooth: 0, mixed: 0, behind: 0, unsure: 0, unsupported: 0, fail: 0, gone: 0, skip: 0, other: 0, of: tests.filter((t) => t.group === g && t.kind !== 'hand').length }
+      for (const [, t] of list) { const o = t.outcome[a]; if (!o) continue; if (o === 'glass gone') s.gone++; else s[s[o] === undefined || o === 'of' ? 'other' : o]++ }
+      return [a, s]
+    }))
+  }
+  return out
+}
+
+const join = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`)
+const times = (n) => `${n} ${n === 1 ? 'test' : 'tests'}`
+function words(place) {
+  const apps = Object.keys(place.apps), field = apps.filter((a) => a !== CONTROL), out = { notes: [], groups: {} }
+  if (place.simulator) out.notes.push('A simulator draws with the graphics chip of a computer. Speed here says little about a real phone. What works and what breaks does carry over better, but check glass on a phone too.')
+  const soft = apps.filter((a) => /swiftshader|llvmpipe|software/i.test(place.apps[a].gpu ?? ''))
+  if (soft.length) out.notes.push('This browser had no graphics chip and drew everything with the processor. Numbers for animation, drawing and glass are far below those of a real device.')
+  for (const a of apps) if (place.apps[a].mode !== 'release') out.notes.push(`${NAMES[a]} ran as a ${place.apps[a].mode} build, so its speed is not compared with release builds.`)
+  if (field.length === 1) out.notes.push(`Only ${NAMES[field[0]]} has results here, so there is nothing to rank it against.${apps.includes(CONTROL) ? ' How it stands against Swift is still shown.' : ''}`)
+  const many = apps.filter((a) => place.apps[a].runs.filter((r) => r.tests > 1).length > 1); if (field.length > 1 && many.length < apps.length) out.notes.push('Some apps ran only once. Numbers that are taken once per run need five runs before the report calls a difference.')
+  for (const [g, s] of Object.entries(place.score)) {
+    const lines = [], wins = field.filter((a) => s[a].win).sort((a, b) => s[b].win - s[a].win)
+    if (field.length > 1) {
+      if (wins.length) lines.push(`${join(wins.map((a) => `${NAMES[a]} is clearly best in ${times(s[a].win)}`))}.`)
+      const late = field.filter((a) => s[a].behind).sort((a, b) => s[b].behind - s[a].behind); if (late.length) lines.push(`${join(late.map((a) => `${NAMES[a]} is clearly behind in ${times(s[a].behind)}`))}.`)
+      const ids = Object.entries(place.tests).filter(([id]) => byId.get(id).group === g)
+      const level = ids.filter(([, t]) => field.filter((a) => t.outcome[a] === 'tie').length > 1 && !field.some((a) => ['win', 'mixed'].includes(t.outcome[a]))).length
+      if (level) lines.push(`No clear best in ${times(level)}.`)
+      const smooth = ids.filter(([, t]) => field.some((a) => t.outcome[a] === 'smooth')).length; if (smooth) lines.push(`All smooth in ${times(smooth)}: as fast as the screen can show, so nobody wins.`)
+      const unsure = ids.filter(([, t]) => field.some((a) => t.outcome[a] === 'unsure')).length; if (unsure) lines.push(`Too few rounds to tell in ${times(unsure)}.`)
+    }
+    // With a single framework there is no ranking, but the distance to the control is worth a sentence.
+    if (field.length === 1 && apps.includes(CONTROL)) for (const [better, word] of [[false, 'worse'], [true, 'better']]) {
+      const hits = Object.entries(place.tests).filter(([id]) => byId.get(id).group === g).map(([id, t]) => [byId.get(id).title, Math.max(...t.rows.map((r) => r.apps[field[0]]?.versus).filter((x) => x && (better ? x < 1 : x > 1)).map((x) => (better ? 1 / x : x)))]).filter(([, x]) => x > 1).sort((a, b) => b[1] - a[1])
+      if (hits.length) lines.push(`${NAMES[field[0]]} is clearly ${word} than Swift in at least one number in ${times(hits.length)}${hits.length > 1 ? ', most of all in' : ':'} “${hits[0][0]}”.`)
+    }
+    for (const a of apps) {
+      const pick = (o) => Object.entries(place.tests).filter(([id, t]) => byId.get(id).group === g && t.outcome[a] === o).map(([id]) => byId.get(id).title)
+      for (const [o, text] of [['glass gone', 'The glass disappeared in'], ['fail', 'failed'], ['unsupported', 'can’t do']]) {
+        const l = pick(o); if (!l.length) continue
+        const list = l.length > 4 ? `${times(l.length)}` : l.map((t) => `“${t}”`).join(', ')
+        lines.push(o === 'glass gone' ? `${text} ${NAMES[a]}: ${list}.` : `${NAMES[a]} ${text} ${list}.`)
+      }
+    }
+    out.groups[g] = lines.length ? lines.join(' ') : 'Nothing stands out in the numbers.'
+  }
+  return out
+}
+
+function toCsv(summary) {
+  const cols = ['place', 'test', 'variant', 'app', 'framework', 'mode', 'status', 'how', 'number', 'unit', 'better', 'n', 'value', 'low95', 'high95', 'mean', 'sd', 'p5', 'p95', 'worst', 'dropped', 'thread', 'noisy', 'ratio_to_best', 'verdict', 'reason']
+  const q = (v) => { const s = v === null || v === undefined ? '' : number(v) ? String(+v.toPrecision(6)) : String(v); return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s }
+  const lines = [cols.join(',')]
+  for (const p of summary.places) for (const [id, t] of Object.entries(p.tests)) for (const [a, c] of Object.entries(t.cells)) {
+    const head = { place: p.label, test: id, app: a, framework: p.apps[a].framework, mode: p.apps[a].mode, status: c.status, how: c.how }
+    const rows = t.rows.filter((r) => r.values[a])
+    if (!rows.length) lines.push(cols.map((k) => q({ ...head, verdict: t.outcome[a], reason: c.reason }[k])).join(','))
+    for (const r of rows) { const v = r.values[a]; lines.push(cols.map((k) => q({ ...head, number: r.key, unit: r.unit, better: r.better, n: v.seen ?? v.n, noisy: v.noisy ? 'noisy' : '', thread: v.thread, value: v.value, low95: v.lo, high95: v.hi, mean: v.mean, sd: v.sd, p5: v.p5, p95: v.p95, worst: v.worst, dropped: v.dropped, ratio_to_best: r.apps[a].ratio, verdict: r.apps[a].verdict, reason: r.apps[a].reason }[k])).join(',')) }
+  }
+  for (const p of summary.places) for (const [id, t] of Object.entries(p.tests)) for (const [variant, cells] of Object.entries(t.variants ?? {})) for (const [a, c] of Object.entries(cells)) {
+    const head = { place: p.label, test: id, variant, app: a, framework: p.apps[a].framework, mode: p.apps[a].mode, status: c.status, how: c.how, verdict: c.glass?.verdict === 'gone' ? 'glass gone' : 'not ranked', reason: c.reason }
+    const rows = plainNumbers(byId.get(id), c); for (const r of rows.length ? rows : [{}]) lines.push(cols.map((k) => q({ ...head, number: r.key, unit: r.unit, better: r.better, n: r.seen ?? r.n, noisy: r.noisy ? 'noisy' : '', thread: r.thread, value: r.value, low95: r.lo, high95: r.hi, p95: r.p95, worst: r.worst, dropped: r.dropped }[k])).join(','))
+  }
+  return lines.join('\n') + '\n'
+}
+
+
+return { CONTROL, NAMES, ORDER, analyse, byId, compare, differs, effectiveFrames, frameStats, groups, medianInterval, plainNumbers, quantile, summarize, tests, thin, toCsv, validate, variantOf } })()
+
+const $ = (id) => document.getElementById(id)
+/** Text always goes in as text: names and messages come from result files. */
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v !== null && v !== undefined && v !== false) k === 'class' ? (e.className = v) : k === 'style' ? (e.style.cssText = v) : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v === true ? '' : v); e.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); return e }
+function svg(tag, props = {}, ...kids) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e }
+const name = (a) => S.NAMES[a], key = (a) => el('span', { class: 'key', style: `background:var(--${a})`, 'aria-hidden': 'true' })
+const num = (v) => { if (v === null || v === undefined) return '–'; const a = Math.abs(v); return v.toLocaleString('en', { maximumFractionDigits: a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3 }) }
+const unitOf = (u) => (u ? (u === '%' || u === '×' ? u : ' ' + u) : '')
+const STATUS = { pass: ['passed', 'none'], look: ['to look at', 'none'], fail: ['✕ failed', 'bad'], unsupported: ['— not possible', 'bad'], skip: ['not run', 'none'] }
+const HOW = { system: 'system control', library: 'a package', drawn: 'drawn by the framework', none: '' }
+
+let saved = [], dropped = [], local = [], ready = null, notes = [], made = null, at = 0
+
+function readLocal() {
+  local = []
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), app = /^lab:([a-z]+)$/.exec(k)?.[1]; if (!S.NAMES[app]) continue; let list; try { list = JSON.parse(localStorage.getItem(k)) } catch { continue } if (Array.isArray(list)) for (const data of list) local.push({ data, name: `${name(app)} in this browser` }) } } catch { /* storage is switched off */ }
+}
+async function readSaved() {
+  const inside = $('data').textContent.trim()
+  if (inside) { const d = JSON.parse(inside); saved = d.runs; notes = d.problems ?? []; made = d.made; return }
+  if (!location.protocol.startsWith('http')) return
+  const get = async (f) => { try { const r = await fetch(f, { cache: 'no-cache' }); return r.ok ? await r.json() : null } catch { return null } }
+  const d = await get('./runs.json'); if (d?.runs) { saved = d.runs; notes = d.problems ?? []; made = d.made; return }
+  const s = await get('./summary.json'); if (s?.places) { ready = s; made = s.made }
+}
+async function take(files) {
+  for (const f of files) try { const d = JSON.parse(await f.text()); if (d.places && !d.tests) { ready = d; continue } for (const data of Array.isArray(d) ? d : d.runs ? d.runs.map((r) => r.data) : [d]) dropped.push({ data, name: f.name }) } catch { notes.push({ run: f.name, level: 'error', text: 'This is not a result file.' }) }
+  at = 0; draw()
+}
+
+function draw() {
+  const input = [...saved, ...local, ...dropped], out = $('main'); out.replaceChildren()
+  const sum = input.length || !ready ? S.analyse(input) : ready, problems = [...notes, ...(sum.problems ?? [])]
+  const count = sum.places.reduce((n, p) => n + Object.values(p.apps).reduce((m, a) => m + a.runs.length, 0), 0)
+  $('about').textContent = count ? `${count} ${count === 1 ? 'run' : 'runs'}${made ? `, report made ${new Date(made).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}${local.length ? `. ${local.length} from this browser` : ''}` : 'No results yet.'
+  $('where').hidden = sum.places.length < 2
+  $('place').replaceChildren(...sum.places.map((p, i) => el('option', { value: i, selected: i === at }, `${p.label} (${Object.keys(p.apps).map(name).join(', ')})`)))
+  if (!sum.places.length) out.append(el('div', { class: 'empty' }, el('h2', {}, 'Nothing to show yet'), el('p', {}, 'Run the tests in one of the web apps on this site and come back, or drop result files anywhere on this page. An app’s “Share data” button gives you such a file.')))
+  else place(out, sum.places[at] ?? sum.places[0])
+  if (problems.length) out.append(el('section', { id: 'problems' }, el('details', {}, el('summary', {}, 'Problems in the data ', el('span', {}, `${problems.length}`)), el('div', { class: 'in' }, el('ul', { class: 'plain' }, problems.map((p) => el('li', {}, el('b', {}, p.level === 'error' ? 'Wrong: ' : 'Note: '), `${p.run}: ${p.text}`)))))))
+}
+
+function place(out, p) {
+  const apps = Object.keys(p.apps), used = Object.keys(p.score)
+  out.append(el('nav', { 'aria-label': 'Groups' }, el('a', { href: '#overview' }, 'Overview'), used.map((g) => el('a', { href: '#' + g }, S.groups[g]))))
+  out.append(el('section', { id: 'overview' }, el('h2', {}, p.label), p.machine && el('p', { class: 'quiet small' }, `Ran on ${p.machine}`),
+    el('ul', { class: 'apps' }, apps.map((a) => el('li', {}, key(a), el('b', {}, name(a)), ` ${p.apps[a].framework}, ${p.apps[a].mode}, ${p.apps[a].hz ?? '?'} Hz${p.apps[a].hz_from === 'others' ? ' (as the other apps say)' : ''}, ${p.apps[a].runs.filter((r) => r.tests > 1).length} ${p.apps[a].runs.filter((r) => r.tests > 1).length === 1 ? 'run' : 'runs'}${p.apps[a].runs.some((r) => !r.done) ? ' (not all finished)' : ''}`))),
+    p.words.notes.map((t) => el('p', {}, t)), el('h3', {}, 'Scoreboard'), scoreboard(p, apps, used),
+    el('p', { class: 'quiet small' }, `A win is a test where one framework is clearly best in at least one number and clearly behind in none. “Clearly” means the 95 % intervals don’t overlap and the gap is over 5 %. Swift is there as a control and takes no part in winning. “All smooth” means every app was as fast as the screen can show. That is good, but no evidence for anyone.`)))
+  for (const g of used) {
+    const list = S.tests.filter((t) => t.group === g && p.tests[t.id])
+    out.append(el('section', { id: g, 'aria-labelledby': g + '-h' }, el('h2', { id: g + '-h' }, S.groups[g]), el('p', {}, p.words.groups[g]), results(p, apps, list), list.map((t) => more(p, apps, t))))
+  }
+}
+
+function scoreboard(p, apps, used) {
+  const parts = [['win', 'won'], ['tie', 'level'], ['smooth', 'all smooth'], ['mixed', 'mixed'], ['behind', 'behind'], ['unsure', 'too few rounds'], ['unsupported', 'not possible'], ['fail', 'failed'], ['gone', 'glass gone'], ['skip', 'not run']]
+  return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Scoreboard' }, el('table', { id: 'score' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Group'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
+    el('tbody', {}, used.map((g) => el('tr', {}, el('th', { scope: 'row' }, S.groups[g]), apps.map((a) => {
+      const s = p.score[g][a], has = parts.filter(([k]) => s[k])
+      return el('td', {}, has.length ? has.map(([k, t]) => el('span', { class: 'sub', style: 'color:var(--ink)' }, el('b', {}, String(s[k])), ' ' + t)) : el('span', { class: 'quiet' }, s.other ? `${s.other} ${a === S.CONTROL ? 'done, not ranked' : 'without a ranking'}` : '–'))
+    }))))))
+}
+
+function results(p, apps, list) {
+  return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Results' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Test'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
+    list.map((t) => { const r = p.tests[t.id]; return el('tbody', { class: 'test' },
+      el('tr', { class: 'head' }, el('th', { scope: 'row' }, t.title), apps.map((a) => (r.cells[a] ? state(r.cells[a]) : el('td', { class: 'quiet' }, 'no result')))),
+      r.rows.map((row) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, row.title), apps.map((a) => cell(row, a)))),
+      Object.entries(r.variants ?? {}).map(([v, cells]) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, v, el('span', { class: 'sub' }, 'extra, not ranked')), apps.map((a) => (cells[a] ? state(cells[a], S.plainNumbers(t, cells[a])) : el('td')))))) })))
+}
+/** What happened, and for a variant its numbers too. */
+function state(c, numbers = []) {
+  const [text, kind] = STATUS[c.status]
+  return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && ' ', c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none') }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
+          c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason),
+    numbers.map((n) => el('span', { class: 'sub' }, `${n.title} `, figure(n, n.unit), n.lo !== null && num(n.lo) !== num(n.hi) && n.seen !== 0 && ` (${num(n.lo)} to ${num(n.hi)})`, n.noisy && ' ⚠ noisy')))
+}
+function cell(row, a) {
+  const v = row.values[a]; if (!v) return el('td', {}, el('span', { class: 'quiet' }, '–'))
+  const x = row.apps[a] ?? {}
+  const tag = x.verdict === 'best' ? el('span', { class: 'tag good' }, '✓ best') : x.verdict === 'behind' && x.ratio ? el('span', { class: 'tag none' }, `${v.seen === 0 ? 'at least ' : ''}${num(x.ratio)}× worse`) : x.verdict === 'smooth' ? el('span', { class: 'tag none' }, 'all smooth') : x.verdict === 'not comparable' ? el('span', { class: 'tag none' }, 'not comparable') : null
+  return el('td', {}, figure(v, row.unit), ' ', tag, x.verdict === 'alone' && x.versus && el('span', { class: 'tag none' }, x.versus > 1 ? `${v.seen === 0 ? 'at least ' : ''}${num(x.versus)}× worse than Swift` : `${num(1 / x.versus)}× better than Swift`), about(v), x.verdict === 'unsure' && x.ratio > 1.5 && el('span', { class: 'sub' }, `${num(x.ratio)}× the best, but not certain`), x.verdict === 'not comparable' && el('span', { class: 'why' }, x.reason))
+}
+/** No frame at all in the measured time only gives an upper end. */
+const figure = (v, unit) => el('b', { style: 'color:var(--ink)' }, (v.seen === 0 ? 'under ' : '') + num(v.value) + unitOf(unit))
+function about(v) {
+  const frames = v.worst !== undefined, short = v.time !== undefined && v.time < 1000
+  return [v.lo !== null && num(v.lo) !== num(v.hi) && v.seen !== 0 && el('span', { class: 'sub' }, `${num(v.lo)} to ${num(v.hi)}`),
+    v.lo === null && el('span', { class: 'sub' }, short ? `only ${num(v.time / 1000)} s measured, too short to judge` : `${v.n} ${v.n === 1 ? 'round' : 'rounds'}, too few to compare`),
+    v.noisy && el('span', { class: 'sub' }, `⚠ noisy, don’t rely on it: ${num(v.p5)} to ${num(v.p95)}`),
+    frames && v.seen === 0 && el('span', { class: 'sub' }, `no new picture in ${num(v.time / 1000)} s`), frames && v.seen > 0 && v.time >= 1000 && v.value < 15 && el('span', { class: 'sub' }, `only ${v.seen} frames in ${num(v.time / 1000)} s`),
+    frames && v.seen !== 0 && el('span', { class: 'sub' }, `95 % under ${num(v.p95)} ms, worst ${num(v.worst)} ms${v.dropped === null ? '' : `, ${num(v.dropped * 100)} % dropped`}`),
+    v.thread === 'code' && el('span', { class: 'sub' }, 'its code thread, the slower one'), v.thread === 'only code' && el('span', { class: 'sub' }, 'its code thread; the drawing thread was not measured'),
+    v.js && v.thread === 'screen' && el('span', { class: 'sub' }, `code thread: ${num(v.js.fps)} fps, worst ${num(v.js.worst)} ms`)]
+}
+
+function more(p, apps, t) {
+  const { cells, variants = {} } = p.tests[t.id], on = apps.filter((a) => cells[a])
+  // One entry per app and, after it, one per variant of that app
+  const all = apps.flatMap((a) => [...(cells[a] ? [{ a, c: cells[a], title: name(a) }] : []), ...Object.entries(variants).flatMap(([v, x]) => (x[a] ? [{ a, c: x[a], title: `${name(a)}, ${v}` }] : []))])
+  const frames = on.filter((a) => Object.keys(cells[a].frames).length), shots = all.filter(({ c }) => c.shots?.length)
+  const facts = all.filter(({ c }) => c.notes || Object.keys(c.extra).length || c.outside)
+  if (!frames.length && !shots.length && !facts.length) return null
+  const d = el('details', {}, el('summary', {}, t.title, el('span', {}, ' · ' + [frames.length && 'frame times', shots.length && 'pictures', facts.length && 'notes'].filter(Boolean).join(', '))))
+  let done = false; const fill = () => { if (done) return; done = true
+    d.append(el('div', { class: 'in' }, el('p', { class: 'quiet small' }, t.does.replaceAll('`', '')), frames.length ? frameCharts(p, frames, cells, t) : null,
+      shots.length ? el('div', { class: 'shots' }, shots.map(({ a, c, title }) => el('div', {}, el('p', { class: 'small' }, key(a), el('b', {}, title), c.glass ? ` ${glassWords(c.glass)}` : ''), el('div', { class: 'row', tabindex: '0', role: 'group', 'aria-label': `Pictures of ${title}` }, c.shots.map((s) => el('figure', {}, el('img', { src: s.src, width: s.w, height: s.h, loading: 'lazy', alt: `${title}, ${t.title}: ${s.phase}` }), el('figcaption', {}, s.phase))))))) : null,
+      facts.length ? el('ul', { class: 'plain' }, facts.map(({ c, title }) => el('li', {}, el('b', {}, title + ': '), [c.notes, ...Object.entries(c.extra).map(([k, v]) => `${k} ${typeof v === 'number' ? num(v) : v}`), c.outside && `processor ${num(c.outside.cpu * 100)} % of one core, memory ${num(c.outside.rss_mb)} MB`].filter(Boolean).join('. ')))) : null)) }
+  d.addEventListener('toggle', () => d.open && fill())
+  if (t.group === 'glass' && shots.length) { d.open = true; fill() }
+  return d
+}
+const glassWords = (g) => ({ kept: 'The glass is still there afterwards.', gone: g.reason ? `The glass is gone: ${g.reason}.` : `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
+
+function frameCharts(p, apps, cells, t) {
+  const steps = [...new Set(apps.flatMap((a) => Object.keys(cells[a].frames)))], box = el('div'), holder = el('div')
+  let step = steps.at(-1)
+  const show = () => {
+    if (!holder.clientWidth) return
+    const on = apps.filter((a) => cells[a].frames[step]), budget = 1000 / Math.max(...on.map((a) => p.apps[a].hz || 60)), all = on.flatMap((a) => cells[a].frames[step].chart).sort((a, b) => a - b)
+    const top = Math.ceil(Math.max(budget * 3, S.quantile(all, 0.98) * 1.15) / 10) * 10, n = Math.max(...on.map((a) => cells[a].frames[step].chart.length))
+    const W = holder.clientWidth, H = 84, L = 38, R = 8, x = (i) => L + ((W - L - R) * i) / Math.max(1, n - 1), y = (v) => H - 16 - ((H - 26) * Math.min(v, top)) / top, marks = [], tips = []
+    const wrap = el('div', { class: 'chart', tabindex: '0', role: 'img', 'aria-label': `Time per frame. ${on.map((a) => `${name(a)}: 95 % under ${num(cells[a].frames[step].p95)} ms, worst ${num(cells[a].frames[step].worst)} ms`).join('. ')}. Arrow keys move along the frames.` })
+    for (const a of on) {
+      const f = cells[a].frames[step], cut = f.chart.map((v, i) => [v, i]).filter(([v]) => v > top), line = svg('line', { y1: 4, y2: H - 16, stroke: 'var(--ink2)', 'stroke-width': 1, visibility: 'hidden' })
+      const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, svg('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: 'var(--axis)' }), svg('line', { x1: L, x2: W - R, y1: y(budget), y2: y(budget), stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }),
+        svg('text', { x: L - 6, y: y(budget) + 4, 'text-anchor': 'end' }, num(budget)), svg('text', { x: L - 6, y: y(0) + 4, 'text-anchor': 'end' }, '0'), svg('text', { x: L - 6, y: y(top) + 6, 'text-anchor': 'end' }, num(top)),
+        svg('polyline', { points: f.chart.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '), fill: 'none', stroke: `var(--${a})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+        ...cut.map(([, i]) => svg('path', { d: `M${x(i) - 4} 8l4 -7l4 7z`, fill: `var(--${a})` })), line)
+      marks.push(line); wrap.append(el('div', { class: 'small', style: 'margin-top:8px' }, key(a), el('b', {}, name(a)), el('span', { class: 'quiet' }, `  ${num(f.fps)} frames per second, 95 % under ${num(f.p95)} ms, worst ${num(f.worst)} ms`)), s)
+    }
+    const tip = el('div', { class: 'tip', hidden: true }); wrap.append(tip); let i = 0
+    const move = (k) => { i = Math.max(0, Math.min(n - 1, k)); marks.forEach((m) => { m.setAttribute('x1', x(i)); m.setAttribute('x2', x(i)); m.setAttribute('visibility', 'visible') })
+      tip.hidden = false; tip.replaceChildren(...on.map((a) => { const v = cells[a].frames[step].chart[i]; return el('div', {}, el('i', { style: `background:var(--${a})` }), el('b', {}, v === undefined ? '–' : num(v) + ' ms'), ' ' + name(a)) }))
+      const px = (x(i) / W) * wrap.clientWidth; tip.style.left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, px + 12 + tip.offsetWidth > wrap.clientWidth ? px - tip.offsetWidth - 12 : px + 12)) + 'px' }
+    const leave = () => { tip.hidden = true; marks.forEach((m) => m.setAttribute('visibility', 'hidden')) }
+    wrap.addEventListener('pointermove', (e) => { const r = wrap.getBoundingClientRect(); move(Math.round((((e.clientX - r.left) / r.width) * W - L) / (W - L - R) * (n - 1))) })
+    wrap.addEventListener('pointerleave', leave); wrap.addEventListener('blur', leave); wrap.addEventListener('focus', () => wrap.matches(':focus-visible') && move(i))
+    wrap.addEventListener('keydown', (e) => { const by = { ArrowRight: 1, ArrowLeft: -1, PageDown: 20, PageUp: -20 }[e.key]; if (by) { e.preventDefault(); move(i + by) } })
+    holder.replaceChildren(wrap, el('p', { class: 'quiet small' }, `Milliseconds between frames, from the first to the last. The dashed line is what the screen allows: ${num(budget)} ms. Higher is slower.${all.at(-1) > top ? ' A triangle is a frame too slow for the chart.' : ''}`))
+    ;[...buttons.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.step === step))
+  }
+  const buttons = el('div', { class: 'steps', role: 'group', 'aria-label': 'How many' }, steps.length > 1 ? steps.map((s) => el('button', { type: 'button', 'data-step': s, onclick: () => { step = s; show() } }, s)) : [])
+  box.append(buttons, holder); let was = 0; new ResizeObserver(() => { if (holder.clientWidth !== was) { was = holder.clientWidth; show() } }).observe(holder); return box
+}
+
+$('place').addEventListener('change', (e) => { at = +e.target.value; draw() })
+$('open').addEventListener('change', (e) => { take([...e.target.files]); e.target.value = '' })
+$('openlabel').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('open').click() } })
+$('reload').addEventListener('click', () => { readLocal(); draw() })
+let depth = 0
+addEventListener('dragenter', (e) => { e.preventDefault(); depth++; document.body.classList.add('drop') })
+addEventListener('dragleave', () => { if (--depth <= 0) document.body.classList.remove('drop') })
+addEventListener('dragover', (e) => e.preventDefault())
+addEventListener('drop', (e) => { e.preventDefault(); depth = 0; document.body.classList.remove('drop'); take([...e.dataTransfer.files]) })
+addEventListener('storage', () => { readLocal(); draw() })
+readLocal(); await readSaved(); draw()
+</script>
+</body>
+</html>
