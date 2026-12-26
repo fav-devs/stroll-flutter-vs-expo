@@ -33,7 +33,7 @@ const TOUR = [
   });
   await page.clock.install();
   await page.goto(url);
-  await page.waitForFunction(() => document.querySelector('flt-glass-pane,flutter-view,#root *'));
+  await page.waitForFunction(() => document.querySelector('flt-glass-pane,flutter-view,#root *,#app *'));
   await page.waitForTimeout(5000);
   await page.evaluate(() => {
     const d = document.createElement('div'); d.id = '__finger';

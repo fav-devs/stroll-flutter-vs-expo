@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds both apps for web and puts them, with the page around them, in docs/.
+# Builds all three apps for web and puts them, with the page around them, in docs/.
 # docs/ is committed, so any static host can serve it without a build step.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,5 +16,8 @@ E=stroll-expo/dist; O=docs/expo
 find $E/assets -name '*.ttf' -exec cp {} $O/fonts/ \;
 sed -E 's#/expo/assets/[^"]*/([^/"]+\.ttf)#./fonts/\1#g' $E/_expo/static/js/web/index-*.js > $O/app.js
 sed -E 's#/expo/_expo/static/js/web/index-[a-z0-9]+\.js#./app.js#; /favicon/d' $E/index.html > $O/index.html
+# Blood's page is ready as it is. Its runtime comes from blood-native, so its licence goes along.
+(cd stroll-blood && node tool/web.mjs ../docs/blood)
+cp stroll-blood/node_modules/blood-native/LICENSE docs/blood/LICENSE
 cp demo/index.html docs/index.html; touch docs/.nojekyll
 du -sh docs

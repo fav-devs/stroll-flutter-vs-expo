@@ -6,7 +6,6 @@
     "start": "expo start",
     "ios": "expo start --ios",
     "android": "expo start --android",
-    "web": "blood-native web",
     "test": "blood-native test",
     "doctor": "blood-native doctor",
     "build:web": "node tool/web.mjs",

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>One app, built twice</title>
-<meta name="description" content="The same playful app built in Flutter and in Expo (React Native). Try both live, side by side.">
-<meta property="og:title" content="One app, built twice: Flutter and Expo"><meta property="og:description" content="Try both versions live, side by side.">
+<html lang="en"><head><meta charset="utf-8"><title>One app, built three times</title>
+<meta name="description" content="The same playful app built in Flutter, in Expo (React Native) and in Blood. Try all three live, side by side.">
+<meta property="og:title" content="One app, built three times: Flutter, Expo and Blood"><meta property="og:description" content="Try all three live, side by side.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://raw.githubusercontent.com/fav-devs/stroll-flutter-vs-expo/main/docs/media/preview.png">
 <link rel="icon" href="media/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,12 +13,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.045em;font-weight:800}
 header{background:#C2EF45;color:#111114;padding:28px 16px 40px}
-.top,main{max-width:1080px;margin:auto}.top>p{max-width:60ch;margin-top:10px;font-weight:500}
+.top{max-width:1220px;margin:auto}main{max-width:1080px;margin:auto}.top>p{max-width:60ch;margin-top:10px;font-weight:500}
 .pick{display:none;gap:8px;margin-top:18px}
 .pick button{flex:1;min-height:46px;border:0;border-radius:23px;background:#a9d52f;color:#111114;font:600 16px Inter,sans-serif}
 .pick button[aria-pressed=true]{background:#111114;color:#fff}
 button:focus-visible{outline:3px solid #FF5A2A;outline-offset:2px}
-.stage{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;justify-items:center}
+.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:26px;justify-items:center}
 figure{margin:0;width:100%;max-width:386px}
 figcaption{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.03em;margin:0 8px 12px}
 figcaption button{border:0;border-radius:20px;min-height:44px;padding:0 18px;background:#fff;color:#111114;font:600 15px Inter,sans-serif}
@@ -28,42 +28,69 @@ main{padding:44px 16px 64px;display:grid;gap:48px}
 h2{font-size:32px;line-height:1.1;letter-spacing:-.035em}main p{max-width:68ch;margin-top:10px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}
 .bars{margin-top:14px}.bar{display:grid;grid-template-columns:72px 1fr 96px;gap:12px;align-items:center;margin:8px 0;font-weight:600}
-.bar i{display:block;height:26px;border-radius:13px;background:#FF5A2A}.bar.e i{background:#1B8CF8}.bar span{background:var(--track);border-radius:13px}
+.bar i{display:block;height:26px;border-radius:13px;background:#FF5A2A}.bar.e i{background:#1B8CF8}.bar.b i{background:#A3123A}.bar span{background:var(--track);border-radius:13px}
 small{color:var(--soft);font-size:14px;display:block;margin-top:8px}h3{font-size:19px;letter-spacing:-.02em}
 li{margin:8px 0}ul{padding-left:20px;margin:10px 0 0}
-.watch{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center}.watch a{display:inline-block;color:inherit;font-weight:600;padding:10px 0;margin-right:22px;text-decoration-color:#FF5A2A;text-decoration-thickness:2px;text-underline-offset:4px}
-video{display:block;width:100%;aspect-ratio:1280/1360;border-radius:28px;background:#C2EF45}
-@media(max-width:700px){.watch{grid-template-columns:1fr}.pick{display:flex}.stage{grid-template-columns:1fr}.stage[data-on=flutter] figure:nth-child(2),.stage[data-on=expo] figure:nth-child(1){display:none}.pair{grid-template-columns:1fr}}
+.scroll{overflow-x:auto;margin-top:16px}table{border-collapse:collapse;width:100%;min-width:660px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:11px 18px 11px 0;border-top:1px solid var(--track);width:27%}th:first-child{width:19%;font-weight:600}thead th{border:0;font-weight:800;font-size:17px}
+.watch{display:grid;grid-template-columns:1fr 1.5fr;gap:32px;align-items:center}section>p a{color:inherit;text-decoration-color:#FF5A2A;text-decoration-thickness:2px;text-underline-offset:4px}.watch a{display:inline-block;color:inherit;font-weight:600;padding:10px 0;margin-right:22px;text-decoration-color:#FF5A2A;text-decoration-thickness:2px;text-underline-offset:4px}
+video{display:block;width:100%;aspect-ratio:1600/1180;border-radius:28px;background:#C2EF45}
+@media(max-width:700px){.watch{grid-template-columns:1fr}.pick{display:flex}.stage{grid-template-columns:1fr}.stage figure{display:none}.stage[data-on=flutter] figure:nth-child(1),.stage[data-on=expo] figure:nth-child(2),.stage[data-on=blood] figure:nth-child(3){display:block}.pair{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="top"><h1>One app, built twice</h1>
-<p>Both phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop.</p>
-<div class="pick" role="group" aria-label="Which build"><button id="b-flutter" aria-pressed="true">Flutter</button><button id="b-expo" aria-pressed="false">Expo</button></div>
+<header><div class="top"><h1>One app, built three times</h1>
+<p>All three phones are live. Drag the map, open Leaderboard, pull the badges up, wear one, send one to Callum, then dress up in the shop.</p>
+<div class="pick" role="group" aria-label="Which build"><button id="b-flutter" aria-pressed="true">Flutter</button><button id="b-expo" aria-pressed="false">Expo</button><button id="b-blood" aria-pressed="false">Blood</button></div>
 <div class="stage" data-on="flutter">
 <figure><figcaption>Flutter<button id="r-flutter">Restart</button></figcaption><div class="phone"><iframe id="flutter" title="Flutter version" src="flutter/index.html"></iframe></div></figure>
 <figure><figcaption>Expo<button id="r-expo">Restart</button></figcaption><div class="phone"><iframe id="expo" title="Expo React Native version" src="expo/index.html"></iframe></div></figure>
+<figure><figcaption>Blood<button id="r-blood">Restart</button></figcaption><div class="phone"><iframe id="blood" title="Blood version" src="blood/index.html"></iframe></div></figure>
 </div></div></header>
 <main>
-<section class="watch"><div><h2>Watch the same tour in both</h2><p>Flutter is on the left, Expo on the right. Both were given exactly the same taps and drags.</p>
-<p><a href="media/flutter.mp4">Flutter video</a><a href="media/expo.mp4">Expo video</a><a href="https://github.com/fav-devs/stroll-flutter-vs-expo">Source on GitHub</a></p>
-<small>Recorded one frame at a time so both play at 60 frames a second. It shows the motion, not how fast either one runs.</small></div>
+<section class="watch"><div><h2>Watch the same tour in all three</h2><p>Flutter, Expo, Blood, from left to right. Each was given exactly the same taps and drags.</p>
+<p><a href="media/flutter.mp4">Flutter video</a><a href="media/expo.mp4">Expo video</a><a href="media/blood.mp4">Blood video</a><a href="https://github.com/fav-devs/stroll-flutter-vs-expo">Source on GitHub</a></p>
+<small>Recorded one frame at a time so all three play at 60 frames a second. It shows the motion, not how fast any of them runs.</small></div>
 <video src="media/side-by-side.mp4" poster="media/poster.jpg" controls muted loop playsinline preload="none"></video></section>
-<section><h2>Both frameworks could do all of it</h2><p>The two apps use the same drawings, springs and timings, so most differences you feel come from the framework. Flutter was the more comfortable place to invent custom motion. Expo was far lighter on the web.</p></section>
+<section><h2>All three could do nearly all of it</h2><p>The apps share the same drawings, springs and timings, so most differences you feel come from the framework. Flutter had the most freedom for custom motion. Expo had the most ready-made parts. Blood was the lightest and the easiest to test, but it is very new and several visual effects had to be faked.</p>
+<p><a href="https://github.com/erkamyaman/blood-native">Blood Native</a> is an early alpha: apps are written in a new language called Blood and show real iOS and Android views, using React Native’s renderer without React.</p></section>
 <section class="pair">
 <div><h3>Web download, compressed, without fonts</h3><div class="bars">
-<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>2.6 MB</div><div class="bar e"><b>Expo</b><span><i style="width:17.5%"></i></span>0.45 MB</div></div>
-<small>Flutter ships its own drawing engine (2.1 MB in Chrome, 2.9 MB in Safari and Firefox). Both also load the same 1.8 MB of fonts, uncompressed.</small></div>
+<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>2.65 MB</div><div class="bar e"><b>Expo</b><span><i style="width:17%"></i></span>0.45 MB</div><div class="bar b"><b>Blood</b><span><i style="width:14.5%"></i></span>0.39 MB</div></div>
+<small>Flutter ships its own drawing engine (2.1 MB in Chrome, 2.9 MB in Safari and Firefox). All three also load the same 1.8 MB of fonts, uncompressed.</small></div>
 <div><h3>App code</h3><div class="bars">
-<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>101k chars</div><div class="bar e"><b>Expo</b><span><i style="width:94.5%"></i></span>96k chars</div></div>
-<small>Characters rather than lines, because the two are formatted differently. The shared artwork isn’t counted.</small></div>
+<div class="bar"><b>Flutter</b><span><i style="width:100%"></i></span>102k chars</div><div class="bar e"><b>Expo</b><span><i style="width:94.5%"></i></span>96k chars</div><div class="bar b"><b>Blood</b><span><i style="width:99.4%"></i></span>101k chars</div></div>
+<small>Characters rather than lines, because each is formatted differently. The shared artwork and the tests aren’t counted.</small></div>
 </section>
+<section><h2>What Blood did better</h2><ul>
+<li><b>Testing.</b> Eleven tests tap, drag, throw and wait through the real app in about two seconds, with no browser or simulator. They check things like “a badge flies to the hat, is worn, and comes off”.</li>
+<li><b>Taps and drags.</b> Starting a drag cancels the button under the finger by itself. Expo needed a hand-written guard for that, and Flutter needed its drags moved to one shared parent.</li>
+<li><b>One way to draw.</b> The screen is a function of the state and the time. There is no list of animations to connect, so Expo’s silent “it never updates” trap can’t happen.</li>
+<li><b>Exact motion.</b> That style led to springs written as formulas of time, so a delay, a throw or a mid-flight change of mind lands exactly where the maths says. The other two could do this as well, but nothing pushes you there.</li>
+<li><b>Light frames.</b> Changing the leaderboard period took 2.3 ms of the browser’s main thread per frame, against 6 ms in Expo. The badge sheet was about equal, and at rest Blood used slightly more.</li>
+<li><b>Fast loop.</b> A web build after a one-line change took 1.3 seconds, against 5.2 for Expo and 15.8 for Flutter.</li></ul></section>
+<section><h2>What Blood did worse</h2><ul>
+<li><b>Missing effects.</b> No 3D turns, no stretching in one direction, and no dashes or cut-out shapes in drawings. A turning badge is really drawn narrower, and the words on its back fade in once it is nearly flat.</li>
+<li><b>It doesn’t say where your finger is,</b> only how far it has moved. On the honeycomb of badges the swelling is therefore measured from the badge you began on, and can be slightly off.</li>
+<li><b>Bugs to work around.</b> A gradient that fades to clear leaves a hard edge. In the browser, layers can’t let touches through and there is no blur, so the page around the app adds both.</li>
+<li><b>No “keep drawing” setting.</b> The faces blink because of a hidden spring that never arrives, and the whole screen is worked out again every frame, even when little is happening. That could cost battery.</li>
+<li><b>Tests can hide mistakes.</b> They pass even if code they never touch doesn’t compile. Only a separate check catches it.</li>
+<li><b>It is young.</b> This used version 0.2.1. There are few examples, and answers come from reading its source.</li></ul></section>
+<section><h2>How each one did the hard parts</h2><div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead><tr><th></th><th>Flutter</th><th>Expo</th><th>Blood</th></tr></thead><tbody>
+<tr><th>Turning a badge round</th><td>Real 3D rotation</td><td>Real 3D rotation</td><td>Drawn narrower, then its back</td></tr>
+<tr><th>Squashing the face</th><td>Uneven scale</td><td>Uneven scale</td><td>Redrawn wider and flatter</td></tr>
+<tr><th>Blur behind sheets</th><td>Built in</td><td>A separate library</td><td>Expo’s library on phones, page styling on the web</td></tr>
+<tr><th>Springs</th><td>One shared clock</td><td>Reanimated, a separate library</td><td>Formulas of time, read while drawing</td></tr>
+<tr><th>Testing without a browser</th><td>Yes, one quick check here</td><td>None written here</td><td>Yes, eleven tests here</td></tr>
+<tr><th>What a phone shows</th><td>Its own drawing</td><td>Real native views</td><td>Real native views</td></tr>
+</tbody></table></div></section>
 <section class="pair">
 <div><h3>What Flutter was like</h3><ul><li>One canvas and one clock. A face, a badge or a sheet edge is a number that changes each frame.</li><li>Its bugs were about gestures: drags needed one shared parent, and a sheet without a key lost its drag halfway.</li><li>On phones it draws every pixel itself, so iOS and Android should match.</li></ul></div>
 <div><h3>What Expo was like</h3><ul><li>The motion code was as expressive, but spread over several libraries with rules to know.</li><li>Its main trap was silent: an animation inside a helper function simply never updates unless you connect it by hand.</li><li>On the web it is ordinary page elements, so it starts light. Phones use a different blur from the web.</li></ul></div>
 </section>
-<section><h2>What this doesn’t tell you</h2><p>Both were tested in Chrome on a machine with no graphics card. Expo held 60 frames a second there and Flutter managed 8 to 23, but about three quarters of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. Neither version has run as an installed iPhone or Android app yet.</p>
+<section><h2>What this doesn’t tell you</h2><p>All three were tested in Chrome on a machine with no graphics card. Expo and Blood held 60 frames a second there and Flutter managed 8 to 25, but most of Flutter’s time went on emulating the missing card. Judge smoothness here, on your own device. None of them has run as an installed iPhone or Android app yet.</p>
+<p>Blood also came last, with two finished versions to copy from, so it can’t be compared on how long it took.</p>
 <small>Recreated from a designer’s screen recording. The artwork is redrawn, and the people and messages are made up.</small></section>
 </main>
 <script>{const $=i=>document.getElementById(i),st=document.querySelector('.stage');
-for(const n of['flutter','expo']){$('r-'+n).addEventListener('click',()=>{$(n).src=n+'/index.html?'+Date.now()});
-$('b-'+n).addEventListener('click',()=>{st.dataset.on=n;for(const m of['flutter','expo'])$('b-'+m).setAttribute('aria-pressed',m===n)})}}</script>
+for(const n of['flutter','expo','blood']){$('r-'+n).addEventListener('click',()=>{$(n).src=n+'/index.html?'+Date.now()});
+$('b-'+n).addEventListener('click',()=>{st.dataset.on=n;for(const m of['flutter','expo','blood'])$('b-'+m).setAttribute('aria-pressed',m===n)})}}</script>
 </body></html>
