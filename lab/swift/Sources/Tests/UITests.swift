@@ -33,6 +33,7 @@ enum UITests {
         let time = milliseconds(since: start)
         center.removeObserver(token)
         await c.settle(0.4)
+        let lifted = field
         await c.shot("open", whole: true)
         await c.linger()
         board.open = false
@@ -40,7 +41,7 @@ enum UITests {
         guard let keyboard else { throw Stop.fail("no keyboard came within 5 s; a hardware keyboard may be connected") }
         c.metric("focus_ms", time)
         if keyboard.height < 100 { c.note("only a \(Int(keyboard.height)) point bar came; a hardware keyboard may be connected") }
-        if field.maxY > keyboard.minY + 1 { throw Stop.fail("the keyboard covers the field") }
+        if lifted.maxY > keyboard.minY + 1 { throw Stop.fail("the keyboard covers the field") }
     }
 
     static func menu(_ c: Ctx) async throws {

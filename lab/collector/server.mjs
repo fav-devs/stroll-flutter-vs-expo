@@ -48,9 +48,9 @@ const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 <p><a href="#end">A link inside the page</a></p><div style="height:900px;background:linear-gradient(#5B3DF522,#1B8CF822);border-radius:16px"></div><p id="end">The end of the page.</p></html>`
 
 /** Sums processor seconds and memory of every process whose program path contains `name`. */
-export async function processUse(name) {
+export async function processUse(name, wait = 250) {
   const mac = process.platform === 'darwin'
-  const text = await new Promise((done) => execFile('ps', mac ? ['-axo', 'pid=,rss=,time=,comm='] : ['-eo', 'pid=,rss=,time=,args='], { maxBuffer: 16 * MB, timeout: 250 }, (e, out) => done(e ? '' : out)))
+  const text = await new Promise((done) => execFile('ps', mac ? ['-axo', 'pid=,rss=,time=,comm='] : ['-eo', 'pid=,rss=,time=,args='], { maxBuffer: 16 * MB, timeout: wait }, (e, out) => done(e ? '' : out)))
   let cpu_s = 0, rss = 0, procs = 0
   for (const line of text.split('\n')) {
     const m = line.match(/^\s*(\d+)\s+(\d+)\s+([\d:.-]+)\s+(.*)$/)
@@ -178,7 +178,7 @@ export async function start(options = {}) {
     },
     'POST /launch': async (req, res) => { local(req); const b = await json(req); need(APP.test(b.app ?? ''), 'bad app name'); known(b.app).launch = performance.now(); answer(res, 200, { ok: true }) },
     'GET /status': async (req, res) => { local(req); answer(res, 200, { plan, apps: Object.fromEntries([...state].map(([a, s]) => [a, { ...s, results: [...s.results] }])) }) },
-    'GET /use': async (req, res) => { local(req); answer(res, 200, (await use(url0(req).searchParams.get('app'))) ?? {}) },
+    'GET /use': async (req, res) => { local(req); answer(res, 200, (await use(url0(req).searchParams.get('app'), 5000)) ?? {}) },
     'POST /runner': async (req, res) => {
       local(req); const b = await json(req); need(APP.test(b.app ?? ''), 'bad app name'); const t = b.test
       need(tests.find((x) => x.id === t?.id)?.by === 'runner', 'not a test the runner measures')
@@ -259,7 +259,7 @@ export async function start(options = {}) {
   }
   const answers = new Map()
   const url0 = (req) => new URL(req.url, 'http://lab')
-  const use = async (app) => (o.use ? o.use(app) : o.pidOf ? processUse(typeof o.pidOf === 'string' ? o.pidOf : o.pidOf[app] ?? o.pidOf[''] ?? '\0') : null)
+  const use = async (app, wait) => (o.use ? o.use(app) : o.pidOf ? processUse(typeof o.pidOf === 'string' ? o.pidOf : o.pidOf[app] ?? o.pidOf[''] ?? '\0', wait) : null)
 
   const picture = (req, res, name) => {
     const thumb = /^thumb\/(\d{1,6})\.jpg$/.exec(name), sample = /^(?:sample\.|formats?[./](?:\w+\.)?)(\w+)$/.exec(name)

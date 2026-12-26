@@ -73,12 +73,16 @@ enum WorkTests {
     }
 
     static func away(_ c: Ctx) async throws {
-        c.note("Task.detached; the square is turned on the main thread on every frame")
+        c.note("Task.detached; the square is turned on the main thread on every frame. At least 10 rounds, and for 1.5 s, so that there are frames to measure")
         let square = Square.add(c)
         let progress = Progressing()
         let work = Task.detached(priority: .userInitiated) {
             _ = Algorithms.primes()
-            for _ in 0..<10 {
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            let began = clockNow()
+            var rounds = 0
+            while rounds < 10 || milliseconds(since: began) < 1500 {
+                rounds += 1
                 let start = clockNow()
                 let count = Algorithms.primes()
                 progress.add(milliseconds(since: start), right: count == 148_933)

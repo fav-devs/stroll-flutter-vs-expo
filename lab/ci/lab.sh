@@ -34,7 +34,7 @@ xcrun simctl spawn "$phone" defaults write com.apple.keyboard.preferences DidSho
 xcrun simctl openurl "$phone" http://127.0.0.1:8790/page; sleep 40 # lets the new phone finish setting itself up
 xcrun simctl terminate "$phone" com.apple.mobilesafari
 cat > "$RUNNER_TEMP/drive.py" <<'PY'
-import json, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time, urllib.request
 app, phone, bundle, out, only = sys.argv[1:6]
 def call(path, body=None):
     r = urllib.request.Request('http://127.0.0.1:8790' + path, None if body is None else json.dumps(body).encode(), {'Content-Type': 'application/json'})
@@ -49,6 +49,10 @@ def sim(*a):
 def say(t): print(t, flush=True); open(out + '/runner.log', 'a').write(t + '\n')
 def me(): return call('/status')['apps'].get(app, {})
 def picture(name): sim('io', phone, 'screenshot', f'{out}/{name}.png')
+def calm(limit=120):
+    began = time.time()
+    while os.getloadavg()[0] > 3.5 and time.time() - began < limit: time.sleep(3)
+    say(f'load {os.getloadavg()[0]:.1f} after waiting {time.time() - began:.0f} s')
 def open_app():
     sim('terminate', phone, bundle); time.sleep(2); before = me().get('hellos', 0)
     call('/launch', {'app': app}); r = sim('launch', phone, bundle)
@@ -57,10 +61,13 @@ def open_app():
         time.sleep(.25)
         if me().get('hellos', 0) > before: return me().get('start_ms')
     say('no hello within 30 s'); return None
+calm(400)
 groups = [x for x in only.split(',') if x]
 call('/plan', {'auto': False})
 open_app(); time.sleep(5); picture('home')
-starts = [ms for ms in (open_app() for _ in range(5)) if ms]
+starts = []
+for _ in range(7):
+    calm(); ms = open_app(); starts += [ms] if ms else []
 time.sleep(5); menu = call('/use?app=' + app)
 say(f'starts {starts} menu {menu}')
 call('/plan', {'auto': True, 'only': groups}); open_app()
