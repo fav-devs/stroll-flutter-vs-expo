@@ -51,6 +51,7 @@ th,td{text-align:right;padding:10px 0 10px 18px;border-top:1px solid var(--track
 <div class="glass">{{glass}}</div>
 <p>iOS leaves glass out if its view is almost invisible at the moment the glass is added, and it doesn’t try again later. Custom screens and transitions often start at zero, so they run into this. Versions from 58.0.2 wait until the view can be seen. Version 58.0.5 fixes a second case, where React Native reuses a view that held glass before.</p>
 <p>The old version lost glass in four cases: inside a view that fades in, added while its parent is invisible, grouped in a <code>GlassContainer</code> that fades in, and in a view React Native had used for glass before. The newest version kept it in all of them, and so did Swift and Blood.</p>
+<p>Flutter has no glass of its own. Glass from the package <code>cupertino_native_better</code>, or from a small Swift view you add yourself, behaved like the real one. Glass from <code>veneer</code> ignores its parent’s fade: it stays whole at 2 % and then jumps away.</p>
 <p>Moving, growing, dragging, scrolling, pushed screens and sheets never lost glass, in either version. If you can’t update, use the glass from <code>@expo/ui</code>.</p>
 </section>
 <section id="controls"><h2>Native controls, side by side</h2><p>Pictures from the iPhone simulator. Expo and Blood show the real iOS controls. Flutter can too, through community packages, but its own look-alikes are what you get by default.</p>
@@ -77,7 +78,7 @@ th,td{text-align:right;padding:10px 0 10px 18px;border-top:1px solid var(--track
 <section><h2>Sources</h2><ul>
 <li>Expo’s glass bug: <a href="https://github.com/expo/expo/issues/50097">issue 50097</a>, <a href="https://github.com/expo/expo/issues/51575">issue 51575</a>, fixes <a href="https://github.com/expo/expo/pull/48994">48994</a> and <a href="https://github.com/expo/expo/pull/52000">52000</a></li>
 <li><a href="https://github.com/erkamyaman/blood-native">Blood Native</a>, version 0.2.1</li>
-<li>Flutter packages for real iOS controls: <a href="https://pub.dev/packages/cupertino_native_better">cupertino_native_better</a></li></ul></section>
+<li>Flutter packages for real iOS controls: <a href="https://pub.dev/packages/cupertino_native_better">cupertino_native_better</a>, <a href="https://pub.dev/packages/veneer">veneer</a></li></ul></section>
 </main>
 <script>document.querySelector('.picks').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;for(const x of document.querySelectorAll('.picks button')){x.setAttribute('aria-pressed',x===b);document.getElementById(x.dataset.s).hidden=x!==b}})</script>
 </body></html>
