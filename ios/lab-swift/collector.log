@@ -1,20 +1,22 @@
 The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
   On this computer or a simulator:  http://127.0.0.1:8790
-  Type this into the app on a phone: http://192.168.64.11:8790
+  Type this into the app on a phone: http://192.168.64.16:8790
 For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
-hello from swift (swift-20261226-065118-e503), 2408.4 ms after launch
-hello from swift (swift-20261226-065151-d36e), 13229.7 ms after launch
-hello from swift (swift-20261226-065157-cb85), 2246.2 ms after launch
-hello from swift (swift-20261226-065202-3361), 1851.2 ms after launch
-hello from swift (swift-20261226-065210-981f), 5602.8 ms after launch
-hello from swift (swift-20261226-065302-176c), 9714.9 ms after launch
-hello from swift (swift-20261226-065314-b044), 2154.9 ms after launch
+hello from swift (swift-20261226-073042-9c67), 4884.4 ms after launch
+hello from swift (swift-20261226-073255-cbde), 2428.3 ms after launch
+hello from swift (swift-20261226-073502-861a), 1976.1 ms after launch
+hello from swift (swift-20261226-073709-6617), 2062.1 ms after launch
+hello from swift (swift-20261226-073914-aa7b), 1657.9 ms after launch
+hello from swift (swift-20261226-074120-0d54), 1476.3 ms after launch
+hello from swift (swift-20261226-074324-37da), 1410.3 ms after launch
+hello from swift (swift-20261226-074529-6d32), 1659.7 ms after launch
+hello from swift (swift-20261226-074538-5ce2), 1236.2 ms after launch
 swift: ui.buttons look (1)
 swift: ui.toggles look (2)
 swift: ui.segmented look (3)
 swift: ui.progress look (4)
 swift: ui.fields look (5)
-swift: ui.keyboard fail (6)
+swift: ui.keyboard look (6)
 swift: ui.search look (7)
 swift: ui.date look (8)
 swift: ui.picker look (9)
@@ -52,33 +54,23 @@ swift: glass.sheet@swiftui look (61)
 swift: glass.scroll@swiftui pass (63)
 swift: glass.clip@swiftui look (65)
 swift: glass.merge@swiftui look (67)
-no picture of swift glass.morph middle@swiftui: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/glass.morph.middle@swiftui.png
 swift: glass.morph@swiftui look (69)
-no picture of swift glass.many 36: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/glass.many.36.png
 swift: glass.many@swiftui pass (72)
-no picture of swift glass.many 36@swiftui: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/glass.many.36@swiftui.png
-no picture of swift glass.dark dark: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/glass.dark.dark.png
 swift: glass.dark@swiftui look (74)
-no picture of swift share.hero start@swiftui: Note: No display specified. Defaulting to display: A51C7F7F-F0E4-4A99-8A9B-06054DF2D95E (screenID: 1, name: LCD)
-no picture of swift share.hero middle@swiftui: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/share.hero.middle@swiftui.png
 swift: share.hero@swiftui pass (76)
 swift: share.zoom look (77)
 swift: share.push pass (78)
 swift: share.many pass (79)
 swift: share.interrupt pass (80)
-no picture of swift motion.views 1000: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/motion.views.1000.png
 swift: motion.views@swiftui pass (82)
 swift: motion.canvas@swiftui pass (84)
 swift: motion.springs pass (85)
 swift: motion.list@swiftui pass (87)
 swift: motion.layout@swiftui pass (89)
-no picture of swift motion.merge middle: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/motion.merge.middle.png
 swift: motion.merge pass (90)
-no picture of swift motion.combine middle: Command failed: xcrun simctl io 0B74DD8E-0C4A-45DE-A50C-F1A091907763 screenshot --type=png --mask=ignored /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/shots/motion.combine.middle.png
 swift: motion.combine pass (91)
 swift: motion.path pass (92)
 swift: motion.busy pass (93)
-no picture of swift motion.text middle: Note: No display specified. Defaulting to display: A51C7F7F-F0E4-4A99-8A9B-06054DF2D95E (screenID: 1, name: LCD)
 swift: motion.text pass (94)
 swift: gpu.blur pass (96)
 swift: gpu.shadow pass (97)
@@ -105,7 +97,7 @@ swift: camera.photo skip (117)
 swift: net.small pass (119)
 swift: net.many pass (120)
 swift: net.big pass (121)
-swift: net.smooth pass (122)
+swift: net.smooth fail (122)
 swift: net.up pass (123)
 swift: net.stop pass (124)
 swift: net.errors pass (125)
@@ -121,11 +113,11 @@ swift: work.sort pass (134)
 swift: work.matrix pass (135)
 swift: work.text pass (136)
 swift: work.bridge pass (137)
-swift: work.away fail (138)
+swift: work.away pass (138)
 swift: system.clip pass (139)
 swift: system.info pass (140)
 swift: system.voice skip (146)
-swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-065314-b044/run.json
-hello from swift (swift-20261226-070331-027c), 2926.3 ms after launch
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-074538-5ce2/run.json
+hello from swift (swift-20261226-075351-2ca6), 2919.3 ms after launch
 swift: store.keep pass (1)
-swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-070331-027c/run.json
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-075351-2ca6/run.json
