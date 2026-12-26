@@ -1,4 +1,47 @@
 The collector runs. Results go to /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results
   On this computer or a simulator:  http://127.0.0.1:8790
-  Type this into the app on a phone: http://192.168.64.4:8790
+  Type this into the app on a phone: http://192.168.64.7:8790
 For a home network only: anyone on the same network can reach it. Stop it with Ctrl+C when you are finished.
+hello from swift (swift-20261226-114326-bb95), 4605.9 ms after launch
+hello from swift (swift-20261226-114440-f468), 1780.8 ms after launch
+hello from swift (swift-20261226-114526-aa8c), 1983.3 ms after launch
+hello from swift (swift-20261226-114542-1e9a), 1587.4 ms after launch
+hello from swift (swift-20261226-114728-412e), 11603.3 ms after launch
+hello from swift (swift-20261226-114839-2f3a), 2430.2 ms after launch
+hello from swift (swift-20261226-114949-9170), 2640.2 ms after launch
+hello from swift (swift-20261226-115035-1f9e), 1870.4 ms after launch
+hello from swift (swift-20261226-115046-2a62), 3048.1 ms after launch
+swift: share.hero@swiftui pass (2)
+swift: share.zoom look (3)
+swift: share.push pass (4)
+swift: share.many pass (5)
+swift: share.interrupt pass (6)
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-115046-2a62/run.json
+hello from swift (swift-20261226-115247-4f0d), 1795.2 ms after launch
+swift: share.hero@swiftui pass (2)
+swift: share.zoom look (3)
+swift: share.push pass (4)
+swift: share.many pass (5)
+swift: share.interrupt pass (6)
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-115247-4f0d/run.json
+hello from swift (swift-20261226-115340-cc63), 1952.3 ms after launch
+swift: share.hero@swiftui pass (2)
+swift: share.zoom look (3)
+swift: share.push pass (4)
+swift: share.many pass (5)
+swift: share.interrupt pass (6)
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-115340-cc63/run.json
+hello from swift (swift-20261226-115444-8666), 1707.6 ms after launch
+swift: share.hero@swiftui pass (2)
+swift: share.zoom look (3)
+swift: share.push pass (4)
+swift: share.many pass (5)
+swift: share.interrupt pass (6)
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-115444-8666/run.json
+hello from swift (swift-20261226-115639-0754), 1973.4 ms after launch
+swift: share.hero@swiftui pass (2)
+swift: share.zoom look (3)
+swift: share.push pass (4)
+swift: share.many pass (5)
+swift: share.interrupt pass (6)
+swift is done: /Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/out/results/swift/swift-20261226-115639-0754/run.json
