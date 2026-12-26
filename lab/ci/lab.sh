@@ -13,7 +13,8 @@ case $app in
 esac
 took=$(($(date +%s) - start)); [ -n "$built" ] && built="$PWD/$built"; cd "$root"
 grep -E "error:|\.swift:[0-9]+:[0-9]+: error" "$log" | sort -u | head -80 > "$OUT/errors.txt"
-[ -d "$built" ] || { echo "no app was built"; cat "$OUT/errors.txt"; tail -60 "$log"; exit 1; }
+# A build that failed can leave a folder without the program in it.
+[ -d "$built" ] && [ -f "$built/$(plutil -extract CFBundleExecutable raw "$built/Info.plist")" ] || { echo "no app was built"; cat "$OUT/errors.txt"; tail -60 "$log"; exit 1; }
 [ -s "$OUT/errors.txt" ] || rm "$OUT/errors.txt"
 echo "{\"app\":\"$app\",\"build_s\":$took,\"size_kb\":$(du -sk "$built" | cut -f1)}" > "$OUT/build.json"
 id=$(plutil -extract CFBundleIdentifier raw "$built/Info.plist"); name=$(plutil -extract CFBundleExecutable raw "$built/Info.plist")

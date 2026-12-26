@@ -200,11 +200,11 @@ enum ShareTests {
         return (nav, first)
     }
 
-    private static func detail(_ c: Ctx, _ image: UIImage = Pictures.tile(4, side: 390)) -> UIViewController {
+    private static func detail(_ c: Ctx, _ image: UIImage? = nil) -> UIViewController {
         let next = UIViewController()
         next.title = "Second"
         next.view.backgroundColor = .systemBackground
-        let picture = UIImageView(image: image)
+        let picture = UIImageView(image: image ?? Pictures.tile(4, side: 390))
         picture.contentMode = .scaleAspectFill
         picture.clipsToBounds = true
         picture.frame = CGRect(x: 0, y: 0, width: c.size.width, height: c.size.width)
