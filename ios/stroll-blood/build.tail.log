@@ -1,5 +1,5 @@
 
-added 492 packages, and audited 493 packages in 22s
+added 492 packages, and audited 493 packages in 18s
 
 51 packages are looking for funding
   run `npm fund` for details
@@ -282,7 +282,7 @@ solutions to build the project.
 `yarn ios`
 =============================================================
 
-Pod install took 115 [s] to run
+Pod install took 122 [s] to run
 Integrating client project
 
 [!] Please close any current Xcode sessions and use `StrollBlood.xcworkspace` for this project from now on.
@@ -302,13 +302,13 @@ Pod installation complete! There are 106 dependencies from the Podfile and 105 t
 Starting Metro Bundler
 
 blood built in 0.0 s (0 KB)
-iOS Bundled 17202ms index.js (652 modules)
-Writing bundle output to: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/mi4j7xf9uh/main.jsbundle
+iOS Bundled 15780ms index.js (652 modules)
+Writing bundle output to: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/nogbq6pri4/main.jsbundle
 Copying 6 asset files
 Done writing bundle output
 › Planning build
-› Executing react-native Pods/ReactNativeDependencies » [CP-User] [RNDeps] Replace React Native Dependencies for the right configuration, if needed
 › Executing react-native Pods/hermes-engine » [CP-User] [Hermes] Replace Hermes for the right configuration, if needed
+› Executing react-native Pods/ReactNativeDependencies » [CP-User] [RNDeps] Replace React Native Dependencies for the right configuration, if needed
 › Executing react-native Pods/hermes-engine » [CP] Copy XCFrameworks
 › Preparing Pods/React-timing-React-timing_privacy » ResourceBundle-React-timing_privacy-React-timing-Info.plist
 › Copying   React-timing/React-timing_privacy.bundle/PrivacyInfo.xcprivacy ➜ node_modules/react-native/ReactCommon/react/timing/PrivacyInfo.xcprivacy
@@ -334,7 +334,7 @@ Done writing bundle output
 › Executing react-native Pods/React-Core-prebuilt » [CP-User] [RNCore] Replace React Native Core for the right configuration, if needed
 › Executing react-native Pods/React-Core-prebuilt » [CP] Copy XCFrameworks
 › Executing expo-modules-jsi Pods/ExpoModulesJSI » [CP-User] Build ExpoModulesJSI xcframework
-blood built in 105.6 s (9449 KB)
+blood built in 107.2 s (9454 KB)
 › Executing react-native Pods/React-RCTFBReactNativeSpec » [CP-User] [RN]Check FBReactNativeSpec
 › Executing stroll-blood Pods/ReactCodegen » [CP-User] Generate Specs
 › Executing stroll-blood Pods/ReactCodegen » [Expo] Remove duplicate codegen output
@@ -382,62 +382,57 @@ blood built in 105.6 s (9449 KB)
 › Compiling stroll-blood Pods/ReactCodegen » ComponentDescriptors.cpp
 › Compiling stroll-blood Pods/ReactCodegen » ComponentDescriptors.cpp
 › Compiling stroll-blood Pods/ReactCodegen » ComponentDescriptors.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
+› Compiling stroll-blood Pods/ReactCodegen » ReactCodegen-dummy.m
+› Packaging stroll-blood Pods/ReactCodegen » libReactCodegen.a
+› Compiling stroll-blood Pods/ReactCodegen » ReactCodegen-dummy.m
+› Packaging stroll-blood Pods/ReactCodegen » libReactCodegen.a
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
+› Compiling stroll-blood Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
+› Compiling stroll-blood Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
+› Compiling stroll-blood Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
+› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
+› Compiling stroll-blood Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
+› Packaging stroll-blood Pods/ReactAppDependencyProvider » libReactAppDependencyProvider.a
+› Packaging react-native-safe-area-context Pods/react-native-safe-area-context » libreact-native-safe-area-context.a
 › Executing expo-modules-jsi Pods/ExpoModulesJSI » [CP] Copy XCFrameworks
-› Compiling expo Pods/ExpoLogBox » ExpoRedBoxSwap.mm
-› Compiling expo Pods/ExpoLogBox » ExpoRedBoxSwap.mm
-› Compiling stroll-blood Pods/ReactCodegen » ReactCodegen-dummy.m
-› Packaging stroll-blood Pods/ReactCodegen » libReactCodegen.a
-› Compiling stroll-blood Pods/ReactCodegen » ReactCodegen-dummy.m
-› Packaging stroll-blood Pods/ReactCodegen » libReactCodegen.a
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewState.cpp
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewShadowNode.cpp
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewComponentView.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderComponentView.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaContext.mm
-› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
-› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
-› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
-› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
-› Compiling stroll-blood Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
-› Compiling stroll-blood Pods/ReactAppDependencyProvider » RCTAppDependencyProvider.mm
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » react-native-safe-area-context-dummy.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewMode.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewManager.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewLocalData.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdges.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaViewEdgeMode.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaView.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaUtils.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaShadowView.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProviderManager.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaProvider.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCSafeAreaCornerAdaptation.m
-› Compiling react-native-safe-area-context Pods/react-native-safe-area-context » RNCOnInsetsChangeEvent.m
-› Compiling stroll-blood Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
-› Compiling stroll-blood Pods/ReactAppDependencyProvider » ReactAppDependencyProvider-dummy.m
-› Packaging react-native-safe-area-context Pods/react-native-safe-area-context » libreact-native-safe-area-context.a
 › Packaging stroll-blood Pods/ReactAppDependencyProvider » libReactAppDependencyProvider.a
-› Packaging stroll-blood Pods/ReactAppDependencyProvider » libReactAppDependencyProvider.a
+› Compiling expo Pods/ExpoLogBox » ExpoRedBoxSwap.mm
 › Packaging react-native-safe-area-context Pods/react-native-safe-area-context » libreact-native-safe-area-context.a
-› Executing @expo/log-box Pods/ExpoLogBox » Copy generated compatibility header
+› Compiling expo Pods/ExpoLogBox » ExpoRedBoxSwap.mm
 › Executing expo-modules-core Pods/ExpoModulesCore » [CP-User] [Expo] Resolve ExpoModulesCore dSYM source maps
 › Compiling react-native-screens Pods/RNScreens » UIWindow+RNScreens.mm
 › Compiling react-native-screens Pods/RNScreens » UIViewController+RNScreens.mm
@@ -619,14 +614,19 @@ blood built in 105.6 s (9449 KB)
 › Compiling react-native-screens Pods/RNScreens » RCTImageComponentView+RNSScreenStackHeaderConfig.mm
 › Compiling react-native-screens Pods/RNScreens » RCTConvert+RNSTabs.mm
 › Compiling react-native-screens Pods/RNScreens » NSString+RNSUtility.mm
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
 › Compiling react-native-screens Pods/RNScreens » RNScreens-dummy.m
+› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
 › Packaging react-native-screens Pods/RNScreens » libRNScreens.a
 › Compiling react-native-screens Pods/RNScreens » RNScreens-dummy.m
+› Compiling @expo/log-box Pods/ExpoLogBox » ExpoLogBox-dummy.m
+› Packaging @expo/log-box Pods/ExpoLogBox » libExpoLogBox.a
 › Executing expo-modules-core Pods/ExpoModulesCore » [CP-User] [Expo] Switch ExpoModulesCore XCFramework for build configuration
+› Executing @expo/log-box Pods/ExpoLogBox » Copy generated compatibility header
 › Compiling react-native-svg Pods/RNSVG » RNSVGViewBox.mm
 › Compiling react-native-svg Pods/RNSVG » RNSVGUseManager.mm
-› Compiling react-native-svg Pods/RNSVG » RNSVGUse.mm
 › Packaging react-native-screens Pods/RNScreens » libRNScreens.a
+› Compiling react-native-svg Pods/RNSVG » RNSVGUse.mm
 › Compiling react-native-svg Pods/RNSVG » RNSVGTopAlignedLabel.ios.mm
 › Compiling react-native-svg Pods/RNSVG » RNSVGTextProperties.mm
 › Compiling react-native-svg Pods/RNSVG » RNSVGTextPathManager.mm
@@ -814,76 +814,76 @@ blood built in 105.6 s (9449 KB)
 › Executing expo-modules-core Pods/ExpoModulesWorklets » [CP-User] [Expo] Resolve ExpoModulesWorklets dSYM source maps
 › Executing expo-font Pods/ExpoFont » [CP-User] [Expo] Resolve ExpoFont dSYM source maps
 › Executing expo-file-system Pods/ExpoFileSystem » [CP-User] [Expo] Resolve ExpoFileSystem dSYM source maps
+› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
+› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
+› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
+› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
 › Executing expo-modules-core Pods/ExpoModulesWorklets » [CP-User] [Expo] Switch ExpoModulesWorklets XCFramework for build configuration
 › Executing expo-font Pods/ExpoFont » [CP-User] [Expo] Switch ExpoFont XCFramework for build configuration
 › Executing expo-file-system Pods/ExpoFileSystem » [CP-User] [Expo] Switch ExpoFileSystem XCFramework for build configuration
-› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
-› Compiling react-native-svg Pods/RNSVG » RNSVG-dummy.m
-› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
-› Packaging react-native-svg Pods/RNSVG » libRNSVG.a
 › Executing expo-modules-core Pods/ExpoModulesWorklets » [CP] Copy XCFrameworks
 › Executing expo-font Pods/ExpoFont » [CP] Copy XCFrameworks
 › Executing expo-file-system Pods/ExpoFileSystem » [CP] Copy XCFrameworks
 › Compiling expo-system-ui Pods/ExpoSystemUI » ExpoSystemUI-dummy.m
-› Packaging expo-system-ui Pods/ExpoSystemUI » libExpoSystemUI.a
 › Compiling expo-system-ui Pods/ExpoSystemUI » ExpoSystemUI-dummy.m
 › Packaging expo-system-ui Pods/ExpoSystemUI » libExpoSystemUI.a
-› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
-› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
-› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
-› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
-› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
-› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
-› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
-› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
-› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
-› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
-› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
-› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
-› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
-› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
-› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
-› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
-› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
-› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
-› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
-› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
-› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
+› Packaging expo-system-ui Pods/ExpoSystemUI » libExpoSystemUI.a
 › Executing expo-system-ui Pods/ExpoSystemUI » Copy generated compatibility header
-› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
+› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
+› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
+› Compiling expo-splash-screen Pods/ExpoSplashScreen » ExpoSplashScreen-dummy.m
+› Packaging expo-splash-screen Pods/ExpoSplashScreen » libExpoSplashScreen.a
 › Executing expo-splash-screen Pods/ExpoSplashScreen » Copy generated compatibility header
+› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
+› Compiling expo-keep-awake Pods/ExpoKeepAwake » ExpoKeepAwake-dummy.m
+› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
+› Packaging expo-keep-awake Pods/ExpoKeepAwake » libExpoKeepAwake.a
+› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
 › Executing expo-keep-awake Pods/ExpoKeepAwake » Copy generated compatibility header
+› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
+› Compiling expo-haptics Pods/ExpoHaptics » ExpoHaptics-dummy.m
+› Packaging expo-haptics Pods/ExpoHaptics » libExpoHaptics.a
 › Executing expo-haptics Pods/ExpoHaptics » Copy generated compatibility header
+› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
+› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
+› Executing expo-constants Pods/EXConstants » [CP-User] Generate app.config for prebuilt Constants.manifest
+› Executing blood-native Pods/BloodNative » [CP-User] Build Blood
+› Compiling expo-blur Pods/ExpoBlur » ExpoBlur-dummy.m
+› Packaging expo-blur Pods/ExpoBlur » libExpoBlur.a
+› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
+› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
+› Compiling @expo/dom-webview Pods/ExpoDomWebView » ExpoDomWebView-dummy.m
+› Packaging @expo/dom-webview Pods/ExpoDomWebView » libExpoDomWebView.a
+› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
+› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
+› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
+› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
 › Executing @expo/dom-webview Pods/ExpoDomWebView » Copy generated compatibility header
 › Executing expo-blur Pods/ExpoBlur » Copy generated compatibility header
-› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
-› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
-› Compiling expo Pods/Expo » EXBundleConfiguration.mm
-› Compiling expo-asset Pods/ExpoAsset » ExpoAsset-dummy.m
-› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
-› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
-› Packaging expo-asset Pods/ExpoAsset » libExpoAsset.a
-› Compiling expo Pods/Expo » EXBundleConfiguration.mm
-› Compiling expo Pods/Expo » Expo-dummy.m
-› Compiling expo Pods/Expo » Expo-dummy.m
 › Executing expo-asset Pods/ExpoAsset » Copy generated compatibility header
-› Executing expo-constants Pods/EXConstants » [CP-User] Generate app.config for prebuilt Constants.manifest
+› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
+› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
+› Compiling expo Pods/Expo » EXBundleConfiguration.mm
+› Compiling expo Pods/Expo » ExpoReactNativeFactory.mm
+› Compiling expo Pods/Expo » EXReactRootViewFactory.mm
+› Compiling expo Pods/Expo » EXBundleConfiguration.mm
+› Compiling expo Pods/Expo » Expo-dummy.m
+› Compiling expo Pods/Expo » Expo-dummy.m
+› Compiling expo Pods/EXConstants » EXConstantsInstallationIdProvider.m
+› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
+› Compiling expo Pods/Expo » EXLegacyAppDelegateWrapper.m
+› Compiling expo Pods/Expo » EXAppDelegatesLoader.m
 › Compiling expo Pods/Expo » EXLegacyAppDelegateWrapper.m
 › Compiling expo Pods/Expo » EXAppDelegatesLoader.m
 › Compiling expo Pods/Expo » EXAppDefinesLoader.m
-› Packaging expo Pods/Expo » libExpo.a
-› Compiling expo Pods/Expo » EXLegacyAppDelegateWrapper.m
 › Compiling expo Pods/Expo » EXAppDefinesLoader.m
-› Compiling expo Pods/Expo » EXAppDelegatesLoader.m
-› Executing blood-native Pods/BloodNative » [CP-User] Build Blood
 › Packaging expo Pods/Expo » libExpo.a
-› Executing expo Pods/Expo » Copy generated compatibility header
-› Compiling expo Pods/EXConstants » EXConstantsInstallationIdProvider.m
-› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
-› Compiling expo Pods/EXConstants » EXConstantsInstallationIdProvider.m
-› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
+› Packaging expo Pods/Expo » libExpo.a
 › Compiling expo Pods/EXConstants » EXConstantsService.m
 › Packaging expo-constants Pods/EXConstants » libEXConstants.a
+› Compiling expo Pods/EXConstants » EXConstantsInstallationIdProvider.m
+› Compiling expo-constants Pods/EXConstants » EXConstants-dummy.m
+› Executing expo Pods/Expo » Copy generated compatibility header
 › Compiling expo Pods/EXConstants » EXConstantsService.m
 › Packaging expo-constants Pods/EXConstants » libEXConstants.a
 › Executing expo-constants Pods/EXConstants » Copy generated compatibility header
@@ -903,7 +903,7 @@ blood built in 105.6 s (9449 KB)
 › Linking   StrollBlood » StrollBlood
 ⚠️  ignoring duplicate libraries: '-lc++'
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.qaTJ46/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+⚠️  search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.uoSEnO/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[2](od596bbc7d51f10543b182147c855a269a7ef0deed4072af0e6d5d49d71b13197.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
@@ -917,7 +917,7 @@ blood built in 105.6 s (9449 KB)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[7](oc1fdf0edc8681ef2a85b9cb57ad8a3e39e7468a77401c1e177c25b7705c55076.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[8](ob0a9b02fd4c12f697de7bea2f6bf7162a1a27ca3d64bf6b4a4849fe0676a69b8.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[8](of3086030895b24a9fae19c2d0f80d161fd789f763abe810012b9f4a82ad2e806.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[9](o27717db4d44ba1fe3d89df01ce0043a911ee349a9737fd502666029e6682d598.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
@@ -927,27 +927,27 @@ blood built in 105.6 s (9449 KB)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[12](o1184d54331ef7bd8d6f2158ff507866dbcb3987e644f206e9d5b4b56b4bfdf91.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[13](o7f57c45275623718abbbd92b7cf7669a4b3efe45ed6f39e976a1b187325339aa.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[13](o90c6c75bca255450dd1a651bf55ac8f5d01957653c5dd99ce08945adc3bf856f.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[14](o8fd80d58c0a118bd488a784c451372367a87ffece7b2b3836e171363a9faf46c.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[15](oa77112b3b4745865246187de07805c8d20a44e68af36314d0622440cd77bab03.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[15](o00692dd7e393fb0454b03c2842470e0077cb5e611f992f3ff798026bd33d2297.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[16](o47004b145b339eab0ae3dba48455c06cee4097e2c950a42ffa7555b2d43c2f50.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[16](oa52329abf46ba1eaf573d9f1b22d4dfc4536eecb9180fbf34e4b3c6239d257e3.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[17](o8aab795838e514b7659291df7bd4c73d4b087d0b4f53b6f03c1eb52b4a5d2c0c.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[17](o8b07c7271062ca6e9b06010be462ff9f33de913fa02f8e412cf48014f1b17009.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[18](o227ceb383fa28c6f48a85083428f1868fc12901fbfda7322a69e1e6136b0e4a2.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[19](o37dc7d270a85afde3b00d8811e29b8a467e43c985325fbf1cbc70239d71e5132.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[19](o6da3e131ed353d4704da89e37814802bbed7d3b00bbc649a32e1c02ffa0b972e.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[20](ob402443cfb13e53f2df8c7b888ee2f74a56b6b1e174c6d80a54e5f0124ec0664.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[22](o22dc2e60cbb1b031c03208c0c11a745f7375dc89651b90d3205cc04254c02642.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[23](o0ca7c6e8754320af3590a6da4d2af339ab955e0a41e06857bffc0ce948a9c115.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[23](o831c9d4b487b2c672670332c393e4771f7645d6bb80326a15fcb3693cd20f0d3.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[24](o56da9dd51f8260d00f418f0e4a381b018e732c39c4d7dcd8a766c55365dd0870.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[24](o63fdcf815104829c5afa312072c6aea50c067b2e2f56417103238df0341eac27.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 ⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[25](o2d9a09f55edadd84f47a6c86ff995343cfa6eee394622370370c6788b6cfa83e.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
@@ -1013,7 +1013,7 @@ blood built in 105.6 s (9449 KB)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 › Executing StrollBlood » Bundle React Native code and images
     Eager bundle does not match new options, bundling again.
-⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[56](ob6dd87fd95e8ac631a9135a7303a2a64c30da73c3fe462f8dcec301625b78656.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
+⚠️  object file (/Users/runner/Library/Developer/Xcode/DerivedData/StrollBlood-fgrmljnnvmemyifviazvrcwcfsxc/Build/Products/Release-iphonesimulator/BloodNative/libbloodapp.a[56](oe9688cfd28de47bc7db2151365971065fd7a3b11ddc4f917f86ad59dcee20642.o)) was built for newer 'iOS-simulator' version (17.4) than being linked (17.0)
    └─/Users/runner/work/stroll-flutter-vs-expo/stroll-flutter-vs-expo/stroll-blood/ios/StrollBlood.xcodeproj: StrollBlood: ld
 › Generating debug StrollBlood » StrollBlood.app.dSYM
 › Executing StrollBlood » [CP] Copy Pods Resources
