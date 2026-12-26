@@ -1,0 +1,54 @@
+name: ios
+
+# Builds each app in release mode on a Mac, opens it in the iOS simulator and
+# commits what it saw to the lab-results branch.
+on:
+  push:
+    branches: [native-lab]
+    paths: ['.github/workflows/ios.yml', 'lab/**', 'stroll-*/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stroll:
+    name: Stroll, ${{ matrix.app }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [flutter, expo, blood]
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      LANG: en_US.UTF-8
+      EXPO_NO_TELEMETRY: 1
+      BLOOD_CALLS: 'off'
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.app != 'flutter'
+        with:
+          node-version: 26
+      - name: Install Flutter
+        if: matrix.app == 'flutter'
+        run: |
+          git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Install Blood
+        if: matrix.app == 'blood'
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/anomalyco/blood/aca318dd3399d2e5fd63f1c4ac201eb34419c615/tools/install/install.sh | sh -s -- --version 0.0.23
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Build and look
+        run: bash lab/ci/ios.sh "stroll-${{ matrix.app }}"
+      - name: Keep what it saw
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash lab/ci/keep.sh "ios/stroll-${{ matrix.app }}"
