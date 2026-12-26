@@ -21,6 +21,31 @@ class TestPage extends StatefulWidget {
   /// Errors the framework reports while a test is on screen.
   static final broken = <FlutterErrorDetails>[];
 
+  /// Turns [broken] into a failure of [result]. [when] says that the test itself was already over.
+  static void judge(Result result, {String when = '', Map<String, String> known = const {}}) {
+    for (final e in broken.take(3)) {
+      Run.instance.collector.log(
+        '${result.id}: $when${e.library}: ${e.exceptionAsString().split('\n').first}\n${e.stack}',
+      );
+    }
+    final notes = <String>{};
+    for (final e in broken) {
+      final all = e.exceptionAsString(), text = all.split('\n').first;
+      final note = known.entries.where((k) => all.contains(k.key)).map((k) => k.value).firstOrNull;
+      if (note != null) {
+        notes.add(note);
+      } else if (e.library == 'image resource service') {
+        notes.add('A picture failed: $text.');
+      } else if (result.status == 'pass' || result.status == 'look') {
+        result
+          ..status = 'fail'
+          ..reason = '$when${e.library}: $text';
+      }
+    }
+    broken.clear();
+    if (result.status != 'unsupported') result.notes = [result.notes, ...notes].where((n) => n.isNotEmpty).join(' ');
+  }
+
   @override
   State<TestPage> createState() => _TestPageState();
 }
@@ -103,18 +128,8 @@ class _TestPageState extends State<TestPage> with TickerProviderStateMixin {
       lab.collector.log('$id: $e\n$trace');
     }
     result.ms = host.now() - from;
-    for (final e in TestPage.broken.take(3)) {
-      final text = e.exceptionAsString().split('\n').first;
-      lab.collector.log('$id: ${e.library}: $text\n${e.stack}');
-      if (e.library == 'image resource service') {
-        lab.note('A picture failed: $text.');
-      } else if (result.status == 'pass' || result.status == 'look') {
-        result
-          ..status = 'fail'
-          ..reason = '${e.library}: $text';
-      }
-    }
     result.notes = result.status == 'unsupported' ? '' : lab.notes;
+    TestPage.judge(result, known: test.known);
     await lab.collector.mark(id, 'end');
     if (!mounted) return;
     _result.value = result;
@@ -320,7 +335,15 @@ abstract final class Runner {
         unawaited(route.popped.then((_) => closed = true));
         unawaited(navigator.push(route));
         await route.popped;
-        await WidgetsBinding.instance.endOfFrame;
+        for (var i = 0; i < 3; i++) {
+          WidgetsBinding.instance.scheduleFrame();
+          await WidgetsBinding.instance.endOfFrame;
+        }
+        final last = run.results.values.where((r) => r.id.split('@').first == e.id).lastOrNull;
+        if (last != null && TestPage.broken.isNotEmpty) {
+          TestPage.judge(last, when: 'while its page closed: ', known: allTests[e.id]!.known);
+          await run.add(last);
+        }
         if (closed && !run.results.containsKey(e.id)) break;
       }
     } finally {

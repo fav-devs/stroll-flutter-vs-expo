@@ -74,9 +74,9 @@ Future<void> _rounds<T, R>(Lab lab, T Function() prepare, R Function(T) work, bo
 }
 
 List<double> _primesAway() {
-  final clock = Stopwatch();
+  final clock = Stopwatch(), all = Stopwatch()..start();
   final out = <double>[];
-  for (var i = 0; i < 11; i++) {
+  for (var i = 0; i < 11 || all.elapsedMilliseconds < 1500; i++) {
     clock
       ..reset()
       ..start();

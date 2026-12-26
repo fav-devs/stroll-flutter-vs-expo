@@ -601,7 +601,7 @@ const catalogue = [
     'net.smooth',
     'Animation during a big answer',
     Kind.measure,
-    'A spinning square while net.big runs twice. Shows whether parsing stops the screen.',
+    'A spinning square while net.big runs again and again, at least twice and for at least 1.5 s. Shows whether parsing stops the screen.',
   ),
   Entry(
     'net.up',
@@ -712,7 +712,7 @@ const catalogue = [
     'work.away',
     'Work off the main thread',
     Kind.measure,
-    'The primes test 10 times in the background, if possible, while a square spins.',
+    'The primes test in the background, if possible, at least 10 times and for at least 1.5 s, while a square spins.',
     units: {'ms': 'ms'},
   ),
   Entry('system.clip', 'Clipboard', Kind.measure, 'Write a text and read it back.', units: {'ok': ''}),

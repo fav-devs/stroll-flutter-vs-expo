@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
@@ -18,7 +19,13 @@ const _notes = {
 };
 
 /// [ways]: also as `@better` and `@veneer`, with the two packages.
-LabTest _glass(Future<void> Function(Lab lab) run, {String notes = '', bool ways = false}) {
+LabTest _glass(
+  Future<void> Function(Lab lab) run, {
+  String notes = '',
+  bool ways = false,
+  GlassWay way = GlassWay.own,
+  Map<String, LabTest> more = const {},
+}) {
   Future<void> checked(Lab lab) {
     if (!onGlassPhone && !Glass.standIn) {
       throw Impossible(
@@ -32,9 +39,10 @@ LabTest _glass(Future<void> Function(Lab lab) run, {String notes = '', bool ways
 
   LabTest by(GlassWay way, [Map<String, LabTest> variants = const {}]) =>
       LabTest('system', checked, notes: '${_notes[way]} $notes'.trim(), variants: variants);
-  return by(GlassWay.own, {
+  return by(way, {
     if (ways)
       for (final w in [GlassWay.better, GlassWay.veneer]) w.name: by(w),
+    ...more,
   });
 }
 
@@ -82,6 +90,48 @@ Future<void> _fade(Lab lab, double low, String middle) async {
   await lab.shot(middle, of: stage.area);
   await lab.play(0.6, from: 0.6);
   await lab.shot('after', of: stage.area, settle: 500);
+}
+
+/// Shows glass and takes it away again. Whatever is left on the screen afterwards is a ghost.
+Future<void> _left(Lab lab, GlassWay way) async {
+  final glass = ValueNotifier(false);
+  lab.onClose(glass.dispose);
+  final stage = Stage(
+    child: ValueListenableBuilder(
+      valueListenable: glass,
+      builder: (_, on, _) => on ? Glass(way: way) : const SizedBox(),
+    ),
+  );
+  await lab.show(stage, settle: _born);
+  await lab.shot('none', of: stage.area);
+  final place = (stage.area.currentContext!.findRenderObject()! as RenderBox).localToGlobal(Offset.zero) & Stage.size;
+  for (var i = 0; i < 3; i++) {
+    final page = PageRouteBuilder<void>(
+      opaque: false,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (_, _, _) => Stack(
+        children: [
+          Positioned.fromRect(
+            rect: place,
+            child: Center(child: Glass(way: way)),
+          ),
+        ],
+      ),
+    );
+    unawaited(lab.navigator.push(page));
+    await lab.wait(_born);
+    if (i == 0) await lab.shot('before', of: stage.area);
+    lab.navigator.pop();
+    await lab.wait(300);
+  }
+  for (var i = 0; i < 3; i++) {
+    glass.value = true;
+    await lab.wait(300);
+    glass.value = false;
+    await lab.wait(300);
+  }
+  await lab.shot('after', of: stage.area, settle: _born);
 }
 
 final Tests glassTests = {
@@ -164,6 +214,7 @@ final Tests glassTests = {
   ),
   'glass.fade-floor': _glass((lab) => _fade(lab, 0.02, 'gone'), notes: 'Opacity around it.', ways: true),
   'glass.fade-effect': _glass((lab) async {
+    lab.systemMoves();
     final control = GlassControl();
     final stage = Stage(child: Glass(control: control));
     await lab.show(stage, settle: _born);
@@ -219,6 +270,16 @@ final Tests glassTests = {
     },
     notes: 'The neighbour is a second glass view.',
     ways: true,
+    more: {
+      for (final way in GlassWay.values)
+        way == GlassWay.own ? 'left' : 'left-${way.name}': _glass(
+          (lab) => _left(lab, way),
+          way: way,
+          notes:
+              'Here the glass has to be GONE at the end: “before” shows it, “after” must look like '
+              '“none”. It was shown 3 times on a page of its own that closed, and 3 times on this page.',
+        ),
+    },
   ),
   'glass.screen': _glass(
     (lab) async {

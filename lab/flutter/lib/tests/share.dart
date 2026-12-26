@@ -17,7 +17,8 @@ mixin _Clock<T> on TransitionRoute<T> {
   Future<void> gone() => _reach(AnimationStatus.dismissed);
 
   Future<void> _reach(AnimationStatus wanted) async {
-    final c = animation!;
+    // Not [animation]: it says completed while the route is laid out offstage to find where things will land.
+    final c = clock;
     if (c.status == wanted) return;
     final done = Completer<void>();
     void look(AnimationStatus s) {
@@ -141,6 +142,11 @@ final Tests shareTests = {
     notes:
         'The system’s zoom can’t be reached: it belongs to a UINavigationController, and Flutter’s pages all live in '
         'one view controller. This is swift_transitions, which draws a copy of it in Dart.',
+    known: const {
+      "'!semantics.parentDataDirty'":
+          'In debug builds Flutter’s own check of the tree for VoiceOver fails here (semantics.parentDataDirty). It '
+          'happens with nothing but Flutter and swift_transitions, when the page below builds again as it comes back.',
+    },
   ),
   'share.push': LabTest('drawn', (lab) async {
     await lab.show(const _WalkList(), settle: 300);

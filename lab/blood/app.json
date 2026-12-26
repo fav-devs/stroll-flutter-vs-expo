@@ -19,8 +19,7 @@
       },
       "infoPlist": {
         "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true,
-          "NSAllowsLocalNetworking": true
+          "NSAllowsArbitraryLoads": true
         },
         "NSLocalNetworkUsageDescription": "The lab talks to the collector on your computer.",
         "NSCameraUsageDescription": "The lab measures how fast the camera starts and takes pictures.",

@@ -9,17 +9,20 @@ import 'host.dart' as host;
 import 'model.dart';
 import 'run.dart';
 
-/// Whether Apple's iOS 26 controls and glass can be there.
-final bool onGlassPhone = host.isIOS && host.iosMajor >= 26;
+/// Whether Apple's iOS 26 controls and glass can be there. Only the app's own widget tests set it.
+bool onGlassPhone = host.isIOS && host.iosMajor >= 26;
 
 class LabTest {
-  const LabTest(this.how, this.run, {this.notes = '', this.variants = const {}});
+  const LabTest(this.how, this.run, {this.notes = '', this.variants = const {}, this.known = const {}});
 
   final String how, notes;
   final Future<void> Function(Lab lab) run;
 
   /// Other ways to do the same on an iPhone with iOS 26. Each is saved as `<id>@<name>`, see lab/SPEC.md.
   final Map<String, LabTest> variants;
+
+  /// Framework errors that aren't this test's fault: a part of the error's text, and the note that takes its place.
+  final Map<String, String> known;
 }
 
 typedef Tests = Map<String, LabTest>;
@@ -59,6 +62,9 @@ class Lab {
   bool get closed => _closed;
 
   set how(String value) => result.how = value;
+
+  /// Call it when the system runs the motion by itself. Otherwise Dart works out every frame.
+  void systemMoves() => result.animatedBy = 'system';
 
   void note(String text) {
     if (text.isNotEmpty) _notes.add(text);

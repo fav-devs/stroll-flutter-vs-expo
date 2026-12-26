@@ -44,6 +44,9 @@ class Result {
   final framesJs = <String, List<double>>{};
   String frameSource = '';
 
+  /// Who works out each frame of the motion, see lab/SPEC.md. Empty for `code` if there are frames.
+  String animatedBy = '';
+
   Map<String, Object> toJson() => {
     'id': id,
     'status': status,
@@ -53,6 +56,7 @@ class Result {
     'notes': notes,
     'metrics': {for (final e in metrics.entries) e.key: _round(e.value)},
     'samples': {for (final e in samples.entries) e.key: _all(e.value)},
+    if (animatedBy.isNotEmpty || frames.isNotEmpty) 'animated_by': animatedBy.isEmpty ? 'code' : animatedBy,
     if (frames.isNotEmpty) ...{
       'frames': {for (final e in frames.entries) e.key: _all(e.value)},
       'frame_source': frameSource,

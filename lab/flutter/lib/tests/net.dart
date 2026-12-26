@@ -91,7 +91,8 @@ final Tests netTests = {
       await lab.show(Turning(lab.t), settle: 200);
       await lab.measureWhile(() async {
         await lab.wait(300);
-        for (var i = 0; i < 2; i++) {
+        final clock = Stopwatch()..start();
+        for (var i = 0; i < 2 || clock.elapsedMilliseconds < 1500; i++) {
           final text = (await client.get(_at(lab, '/net/json?n=20000'))).body;
           final n = kIsWeb ? _count(text) : await _away(text);
           lab.check(n == 20000, '$n people came.');

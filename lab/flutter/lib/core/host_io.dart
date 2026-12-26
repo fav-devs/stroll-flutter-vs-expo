@@ -30,7 +30,12 @@ String? addressFromPage() => null;
 Future<Map<String, Object>> deviceFacts() async {
   if (Platform.isIOS) {
     final info = await DeviceInfoPlugin().iosInfo;
-    return {'platform': 'ios', 'os': info.systemVersion, 'device': info.isPhysicalDevice ? info.utsname.machine : info.modelName, 'simulator': !info.isPhysicalDevice};
+    return {
+      'platform': 'ios',
+      'os': info.systemVersion,
+      'device': info.isPhysicalDevice ? info.utsname.machine : info.modelName,
+      'simulator': !info.isPhysicalDevice,
+    };
   }
   if (Platform.isAndroid) {
     final info = await DeviceInfoPlugin().androidInfo;

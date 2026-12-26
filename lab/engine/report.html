@@ -149,7 +149,7 @@ function results(p, apps, list) {
 /** What happened, and for a variant its numbers too. */
 function state(c, numbers = []) {
   const [text, kind] = STATUS[c.status]
-  return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && ' ', c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none') }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
+  return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && ' ', c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad', cleared: 'good', stuck: 'bad' }[c.glass.verdict] ?? 'none') }, { cleared: '✓ glass left cleanly', stuck: '✕ glass left behind', kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
           c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason),
     numbers.map((n) => el('span', { class: 'sub' }, `${n.title} `, figure(n, n.unit), n.lo !== null && num(n.lo) !== num(n.hi) && n.seen !== 0 && ` (${num(n.lo)} to ${num(n.hi)})`, n.noisy && ' ⚠ noisy')))
 }
@@ -188,7 +188,7 @@ function more(p, apps, t) {
   if (t.group === 'glass' && shots.length) { d.open = true; fill() }
   return d
 }
-const glassWords = (g) => ({ kept: 'The glass is still there afterwards.', gone: g.reason ? `The glass is gone: ${g.reason}.` : `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
+const glassWords = (g) => ({ cleared: 'The glass was taken away and is gone.', stuck: 'The glass was taken away, but it is still on the screen.', kept: 'The glass is still there afterwards.', gone: g.reason ? `The glass is gone: ${g.reason}.` : `The glass is gone: ${Math.round(g.left * 100)} % of it is left.`, changed: `The glass looks different afterwards: ${Math.round(g.left * 100)} % of its strength.`, unknown: `Can’t tell: ${g.reason}.` })[g.verdict] + (g.against === 'glass at rest' ? ' Compared with the glass at rest.' : '')
 
 function frameCharts(p, apps, cells, t) {
   const steps = [...new Set(apps.flatMap((a) => Object.keys(cells[a].frames)))], box = el('div'), holder = el('div')

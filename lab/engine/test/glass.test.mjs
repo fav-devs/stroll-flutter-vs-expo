@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { deflateSync, crc32 } from 'node:zlib'
-import { decodePng, encodePng, crop, resize, judgeGlass, flatness } from '../glass.mjs'
+import { decodePng, encodePng, crop, resize, judgeGlass, judgeLeft, flatness } from '../glass.mjs'
 
 // The stage of SPEC.md at 1 or 2 pixels per point
 const COLORS = ['FF5A2A', '1B8CF8', 'C2EF45', '111114', 'FFFFFF', 'A3123A'].map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)))
@@ -69,4 +69,8 @@ test('PNG filters, 16 bit, palette and alpha', () => {
 })
 test('reads a PNG another program wrote', () => {
   const p = decodePng(fs.readFileSync(new URL('../../collector/files/p3.png', import.meta.url))); assert.deepEqual([p.width, p.height], [800, 400]); assert.deepEqual([...p.data.slice(0, 3)], [234, 51, 35]); assert.deepEqual([...p.data.slice((200 * 800 + 400) * 3, (200 * 800 + 400) * 3 + 3)], [255, 0, 0])
+})
+test('glass that was taken away', () => {
+  assert.equal(judgeLeft(blurred, none, none).verdict, 'cleared'); assert.equal(judgeLeft(blurred, blurred, none).verdict, 'stuck')
+  assert.equal(judgeLeft(none, none, none).verdict, 'unknown'); assert.equal(judgeLeft(blurred, none, undefined).verdict, 'unknown')
 })

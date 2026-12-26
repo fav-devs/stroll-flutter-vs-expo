@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as stats from './stats.mjs'
-import { decodePng, encodePng, crop, resize, judgeGlass } from './glass.mjs'
+import { decodePng, encodePng, crop, resize, judgeGlass, judgeLeft } from './glass.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SHOT = /^([a-z]+\.[a-z-]+)\.([a-z0-9-]+)(?:@([a-z][a-z0-9-]*))?\.png$/i
@@ -55,7 +55,8 @@ export function pictures(run, out) {
     if (!p.after) continue
     // A variant is compared with its own pictures. Only the bare backdrop may be borrowed from the plain test: it is the same stage.
     const [plain, variant] = id.split('@'), own = variant ? stage[`glass.still@${variant}`] ?? {} : still, none = p.none ?? own.none ?? still.none, regular = own.regular
-    if (p.before) glass[id] = { ...judgeGlass(p.before, p.after, none), against: 'before' }
+    if (variant?.startsWith('left') && p.before) glass[id] = { ...judgeLeft(p.before, p.after, none), against: 'before' }
+    else if (p.before) glass[id] = { ...judgeGlass(p.before, p.after, none), against: 'before' }
     // These two come back to the same place but have no picture of their own from before.
     else if (['glass.scale', 'glass.mount-faded'].includes(plain) && regular) glass[id] = { ...judgeGlass(regular, p.after, none), against: 'glass at rest' }
   }

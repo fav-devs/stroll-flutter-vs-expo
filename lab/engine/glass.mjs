@@ -112,3 +112,12 @@ export function judgeGlass(before, after, none) {
   if (flatness(after, none) > LIMITS.FLAT) return { verdict: 'gone', ...out, reason: 'only a plain tint is left, without blur or bending' }
   return { verdict: 'changed', ...out }
 }
+
+/** For variants whose name begins with `left`: the glass was taken away, so `after` must be the bare backdrop again. */
+export function judgeLeft(before, after, none) {
+  const same = (a, b) => Math.abs(a.width - b.width) <= 2 && Math.abs(a.height - b.height) <= 2
+  if (!none || !same(before, after) || !same(before, none)) return { verdict: 'unknown', reason: 'the pictures don’t fit together' }
+  const fit = (p) => (p.width === before.width && p.height === before.height ? p : resize(p, before.width, before.height)), strength = glassDifference(before, fit(none)), rest = glassDifference(fit(after), fit(none)), out = { left: +(strength ? rest / strength : 0).toFixed(3), strength: +strength.toFixed(4) }
+  if (strength < LIMITS.VISIBLE) return { verdict: 'unknown', ...out, reason: 'no glass can be seen in the picture before either' }
+  return { verdict: rest <= LIMITS.NOISE ? 'cleared' : 'stuck', ...out }
+}

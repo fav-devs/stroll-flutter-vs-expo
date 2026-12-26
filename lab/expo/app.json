@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.example.lab.expo",
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
-        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true, "NSAllowsLocalNetworking": true },
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true },
         "NSLocalNetworkUsageDescription": "The lab talks to the collector on your computer.",
         "UIFileSharingEnabled": true,
         "LSSupportsOpeningDocumentsInPlace": true,
