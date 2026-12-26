@@ -103,7 +103,7 @@ async function main() {
     Object.assign(c.plan, { auto: false, only, relaunch: false }); await context.close()
     for (const r of empty) { const d = path.join(c.out, app, r); if (r !== run && !fs.existsSync(path.join(d, 'run.json'))) fs.rmSync(d, { recursive: true, force: true }) }
 
-    const missing = wanted.filter((id) => !results.has(id)), tally = {}; for (const t of results.values()) tally[t.status] = (tally[t.status] ?? 0) + 1
+    const missing = wanted.filter((id) => !results.has(id)), tally = {}; for (const t of results.values()) if (!t.id.includes('@')) tally[t.status] = (tally[t.status] ?? 0) + 1
     console.log(`${app}: ${done ? 'finished' : run ? 'did NOT finish' : 'did NOT start'}. ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ') || 'no results'}`)
     for (const t of [...results.values()].filter((t) => t.status === 'fail')) console.log(`  failed: ${t.id}: ${t.reason}`)
     if (missing.length) console.log(`  no result: ${missing.join(', ')}`)

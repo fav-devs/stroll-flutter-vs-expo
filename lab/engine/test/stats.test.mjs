@@ -96,6 +96,15 @@ test('checking says what is wrong and never fixes it', () => {
 test('a failure with broken numbers is still a failure', () => {
   const p = S.analyse([{ data: syntheticRun('expo', { only: ['motion.canvas'], change: { 'motion.canvas': { status: 'fail', reason: 'synthetic', frames: { 100: [0] }, frame_source: '' } } }) }]).places[0]; assert.equal(p.score.motion.expo.fail, 1); assert.deepEqual(p.tests['motion.canvas'].rows, [])
 })
+test('variants are shown, but never ranked or counted', () => {
+  const base = [syntheticRun('flutter', { speed: 2 }), syntheticRun('expo', { speed: 3 }), syntheticRun('swift')], extra = structuredClone(base)
+  for (const [i, v] of [[1, 'expo-ui'], [2, 'swiftui']]) for (const t of base[i].tests.filter((t) => ['glass.move', 'work.sort'].includes(t.id))) extra[i].tests.push({ ...structuredClone(t), id: `${t.id}@${v}`, status: 'pass', samples: { ms: [1, 1, 1, 1, 1] } })
+  const run = (l) => S.analyse(l.map((data) => ({ data }))), a = run(base), b = run(extra), p = b.places[0]
+  assert.deepEqual(p.score, a.places[0].score); assert.deepEqual(p.words, a.places[0].words); assert.deepEqual(p.tests['work.sort'].rows, a.places[0].tests['work.sort'].rows); assert.equal(b.problems.length, a.problems.length); assert.equal(p.apps.swift.runs[0].tests, a.places[0].apps.swift.runs[0].tests)
+  assert.deepEqual(Object.keys(p.tests['work.sort'].variants), ['expo-ui', 'swiftui']); assert.equal(p.tests['work.sort'].variants['expo-ui'].expo.metrics.ms.value, 1); assert.ok(p.tests['glass.move'].variants.swiftui.swift.frames.all.fps > 50); assert.match(S.toCsv(b), /work\.sort,expo-ui,expo,.*not ranked/)
+  assert.ok(S.validate({ ...base[0], tests: [{ id: 'made.up@x', status: 'pass' }, { id: 'work.sort@', status: 'pass' }, { id: 'work.sort@a@b', status: 'pass' }] }).warnings.filter((w) => /not in the catalogue/.test(w)).length === 3); assert.match(S.validate({ ...base[0], tests: [{ id: 'work.sort@x', status: 'pass' }] }).bad.get('work.sort@x'), /no numbers/)
+  const alone = structuredClone(base[2]); alone.tests = [extra[2].tests.at(-1)]; assert.ok(run([alone]).places[0].tests[alone.tests[0].id.split('@')[0]])
+})
 test('csv keeps commas and quotes in place', () => {
   const csv = S.toCsv(S.analyse([{ data: syntheticRun('expo', { only: ['motion.list'], change: { 'motion.list': { status: 'fail', reason: 'a, "b"\nc' } } }) }])); assert.ok(csv.includes('"a, ""b""\nc"'))
 })

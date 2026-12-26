@@ -18,6 +18,8 @@ const MB = 1 << 20
 const LIMIT = { json: 64 << 10, results: 40 * MB, upload: 32 * MB, picture: 40 * MB, socket: MB }
 const APP = /^[a-z][a-z0-9-]{0,31}$/, RUN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/, PHASE = /^[a-z0-9][a-z0-9-]{0,31}(@[a-z][a-z0-9-]{0,31})?$/i
 const ids = new Set(tests.map((t) => t.id))
+/** `glass.move@swiftui` is an extra entry of glass.move. → [id, variant or ''], or null if it is neither. */
+const split = (test) => { const m = /^([a-z]+\.[a-z-]+)(?:@([a-z][a-z0-9-]{0,31}))?$/.exec(typeof test === 'string' ? test : ''); return m && ids.has(m[1]) ? [m[1], m[2] ?? ''] : null }
 const TYPES = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   json: 'application/json', map: 'application/json', wasm: 'application/wasm', txt: 'text/plain; charset=utf-8', csv: 'text/csv; charset=utf-8',
@@ -186,7 +188,8 @@ export async function start(options = {}) {
       save(name, JSON.stringify([...list.filter((x) => x.id !== t.id), t], null, 1)); answer(res, 200, { ok: true })
     },
     'POST /shot': async (req, res) => {
-      const b = await json(req); need(ids.has(b.test), 'unknown test'); need(PHASE.test(b.phase ?? ''), 'bad phase')
+      const b = await json(req), which = split(b.test); need(which, 'unknown test'); b.test = which[0]; if (which[1] && !String(b.phase).includes('@')) b.phase += '@' + which[1]
+      need(PHASE.test(b.phase ?? ''), 'bad phase')
       const rect = Array.isArray(b.rect) && b.rect.length === 4 && b.rect.every(Number.isFinite) ? b.rect : null, dpr = Number.isFinite(b.dpr) ? b.dpr : null
       const dir = path.join(folder(b.app, b.run), 'shots'); fs.mkdirSync(dir, { recursive: true })
       const name = path.join(dir, `${b.test}.${b.phase}`), job = { app: b.app, run: b.run, test: b.test, phase: b.phase, rect, dpr }
@@ -210,8 +213,8 @@ export async function start(options = {}) {
       finish(png, url.searchParams.get('cropped') === '1'); answer(res, 200, { ok: true })
     },
     'POST /mark': async (req, res) => {
-      const b = await json(req); need(ids.has(b.test), 'unknown test'); need(b.what === 'start' || b.what === 'end', 'what is start or end')
-      if (b.what === 'start') known(b.app).marked = b.test
+      const b = await json(req); need(split(b.test), 'unknown test'); need(b.what === 'start' || b.what === 'end', 'what is start or end')
+      if (b.what === 'start' && ids.has(b.test)) known(b.app).marked = b.test // a variant is never what --resume skips
       const dir = folder(b.app, b.run), t = +performance.now().toFixed(1)
       const u = await use(b.app).catch(() => null); append(path.join(dir, 'marks.jsonl'), { test: b.test, what: b.what, t, ...u }); answer(res, 200, { ok: true })
     },

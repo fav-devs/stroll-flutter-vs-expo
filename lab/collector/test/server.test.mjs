@@ -55,6 +55,17 @@ test('a script supplies the pictures', async () => {
   assert.equal((await post(`/shots/done?id=${job.id}`, 'no picture')).status, 400); assert.equal((await post('/shots/done?id=999', png)).status, 410); assert.equal((await post(`/shots/done?id=${job.id}&cropped=1`, png)).status, 200)
   assert.deepEqual(await (await ask).json(), { ok: true }); const f = path.join(out, app, run, 'shots/glass.still.none'); assert.deepEqual(fs.readFileSync(f + '.png'), png); assert.equal(JSON.parse(fs.readFileSync(f + '.json')).cropped, true)
 })
+test('variants: pictures and marks are taken, --resume never skips one', async () => {
+  const d = await start({ port: 0, host: '127.0.0.1', out: path.join(tmp, 'variants'), quiet: true, resume: true, auto: true, only: ['glass.still', 'glass.move'], shots: 'cmd' }), a = { app: 'swift' }, call = (p, b) => fetch(d.url + p, b && { method: 'POST', body: JSON.stringify(b) })
+  try {
+    await call('/hello', { ...a, run: 'v1' }); await call('/plan?app=swift')
+    for (const [test, phase] of [['glass.move', 'after@swiftui'], ['glass.move@swiftui', 'before']]) { const ask = call('/shot', { ...a, run: 'v1', test, phase }), job = await (await call('/shots/next')).json(); assert.equal(job.test, 'glass.move'); assert.match(job.phase, /^(after|before)@swiftui$/); await fetch(`${d.url}/shots/done?id=${job.id}`, { method: 'POST', body: encodePng({ width: 1, height: 1, data: new Uint8Array(3) }) }); assert.equal((await (await ask).json()).ok, true) }
+    assert.deepEqual(fs.readdirSync(path.join(d.out, 'swift/v1/shots')).filter((f) => f.endsWith('png')).sort(), ['glass.move.after@swiftui.png', 'glass.move.before@swiftui.png'])
+    for (const bad of ['after@', 'after@a@b', 'after@../x', '@x']) assert.equal((await call('/shot', { ...a, run: 'v1', test: 'glass.move', phase: bad })).status, 400, bad); for (const bad of ['nope@swiftui', 'glass.move@../x', 'glass.move@a@b']) assert.equal((await call('/mark', { ...a, run: 'v1', test: bad, what: 'start' })).status, 400, bad)
+    await call('/results', { ...a, run: 'v1', tests: [{ id: 'glass.still' }, { id: 'glass.still@swiftui' }] }); assert.equal((await call('/mark', { ...a, run: 'v1', test: 'glass.still@coreanimation', what: 'start' })).status, 200)
+    await call('/hello', { ...a, run: 'v2' }); assert.deepEqual((await (await call('/plan?app=swift')).json()).skip, ['glass.still'])
+  } finally { await d.close() }
+})
 test('without a picture /shot still answers within 5 s', async () => { const t = Date.now(), r = await (await post('/shot', { app, run, test: 'glass.still', phase: 'clear' })).json(); assert.equal(r.ok, false); assert.ok(r.reason); assert.ok(Date.now() - t < 5000) })
 
 test('names from outside never leave the results folder', async () => {

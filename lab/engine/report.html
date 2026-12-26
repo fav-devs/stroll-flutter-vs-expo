@@ -40,7 +40,7 @@ tbody.test + tbody.test { border-top: 1px solid var(--line) }
 tr.head th:first-child { font-weight: 600 }
 tr.num th:first-child { color: var(--ink2); padding-left: 20px }
 tr.num td, tr.num th { padding-top: 2px }
-td b { font-weight: 600 } td .sub { display: block; color: var(--ink2); font-size: 12px }
+td b { font-weight: 600 } td .sub, th .sub { display: block; color: var(--ink2); font-size: 12px }
 .tag { display: inline-block; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap }
 .tag.good { color: var(--good); background: var(--goodbg) } .tag.bad { color: var(--bad); background: var(--badbg) } .tag.none { color: var(--ink2); background: var(--line) }
 .why { font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; display: block; max-width: 34ch }
@@ -142,10 +142,16 @@ function scoreboard(p, apps, used) {
 function results(p, apps, list) {
   return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': 'Results' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Test'), apps.map((a) => el('th', { scope: 'col' }, key(a), name(a))))),
     list.map((t) => { const r = p.tests[t.id]; return el('tbody', { class: 'test' },
-      el('tr', { class: 'head' }, el('th', { scope: 'row' }, t.title), apps.map((a) => { const c = r.cells[a]; if (!c) return el('td', { class: 'quiet' }, 'no result'); const [text, kind] = STATUS[c.status]
-        return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none'), style: 'margin-left:4px' }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
-          c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason)) })),
-      r.rows.map((row) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, row.title), apps.map((a) => cell(row, a))))) })))
+      el('tr', { class: 'head' }, el('th', { scope: 'row' }, t.title), apps.map((a) => (r.cells[a] ? state(r.cells[a]) : el('td', { class: 'quiet' }, 'no result')))),
+      r.rows.map((row) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, row.title), apps.map((a) => cell(row, a)))),
+      Object.entries(r.variants ?? {}).map(([v, cells]) => el('tr', { class: 'num' }, el('th', { scope: 'row' }, v, el('span', { class: 'sub' }, 'extra, not ranked')), apps.map((a) => (cells[a] ? state(cells[a], S.plainNumbers(t, cells[a])) : el('td')))))) })))
+}
+/** What happened, and for a variant its numbers too. */
+function state(c, numbers = []) {
+  const [text, kind] = STATUS[c.status]
+  return el('td', {}, el('span', { class: 'tag ' + kind }, text), c.glass && ' ', c.glass && el('span', { class: 'tag ' + ({ kept: 'good', gone: 'bad' }[c.glass.verdict] ?? 'none') }, { kept: '✓ glass kept', gone: '✕ glass gone', changed: `glass changed, ${Math.round(c.glass.left * 100)} % left`, unknown: 'glass: can’t tell' }[c.glass.verdict]),
+          c.how && HOW[c.how] && el('span', { class: 'sub' }, HOW[c.how]), c.runs > 1 && c.agree < c.runs && el('span', { class: 'sub' }, `in ${c.agree} of ${c.runs} runs`), c.reason && el('span', { class: 'why' }, c.reason),
+    numbers.map((n) => el('span', { class: 'sub' }, `${n.title} `, el('b', { style: 'color:var(--ink)' }, num(n.value) + unitOf(n.unit)), n.lo !== null && num(n.lo) !== num(n.hi) && ` (${num(n.lo)} to ${num(n.hi)})`)))
 }
 function cell(row, a) {
   const v = row.values[a]; if (!v) return el('td', {}, el('span', { class: 'quiet' }, '–'))
@@ -156,14 +162,17 @@ function cell(row, a) {
 }
 
 function more(p, apps, t) {
-  const cells = p.tests[t.id].cells, on = apps.filter((a) => cells[a]), frames = on.filter((a) => Object.keys(cells[a].frames).length), shots = on.filter((a) => cells[a].shots?.length)
-  const facts = on.filter((a) => cells[a].notes || Object.keys(cells[a].extra).length || cells[a].outside)
+  const { cells, variants = {} } = p.tests[t.id], on = apps.filter((a) => cells[a])
+  // One entry per app and, after it, one per variant of that app
+  const all = apps.flatMap((a) => [...(cells[a] ? [{ a, c: cells[a], title: name(a) }] : []), ...Object.entries(variants).flatMap(([v, x]) => (x[a] ? [{ a, c: x[a], title: `${name(a)}, ${v}` }] : []))])
+  const frames = on.filter((a) => Object.keys(cells[a].frames).length), shots = all.filter(({ c }) => c.shots?.length)
+  const facts = all.filter(({ c }) => c.notes || Object.keys(c.extra).length || c.outside)
   if (!frames.length && !shots.length && !facts.length) return null
   const d = el('details', {}, el('summary', {}, t.title, el('span', {}, ' · ' + [frames.length && 'frame times', shots.length && 'pictures', facts.length && 'notes'].filter(Boolean).join(', '))))
   let done = false; const fill = () => { if (done) return; done = true
     d.append(el('div', { class: 'in' }, el('p', { class: 'quiet small' }, t.does.replaceAll('`', '')), frames.length ? frameCharts(p, frames, cells, t) : null,
-      shots.length ? el('div', { class: 'shots' }, shots.map((a) => el('div', {}, el('p', { class: 'small' }, key(a), el('b', {}, name(a)), cells[a].glass ? ` ${glassWords(cells[a].glass)}` : ''), el('div', { class: 'row', tabindex: '0', role: 'group', 'aria-label': `Pictures of ${name(a)}` }, cells[a].shots.map((s) => el('figure', {}, el('img', { src: s.src, width: s.w, height: s.h, loading: 'lazy', alt: `${name(a)}, ${t.title}: ${s.phase}` }), el('figcaption', {}, s.phase))))))) : null,
-      facts.length ? el('ul', { class: 'plain' }, facts.map((a) => el('li', {}, el('b', {}, name(a) + ': '), [cells[a].notes, ...Object.entries(cells[a].extra).map(([k, v]) => `${k} ${typeof v === 'number' ? num(v) : v}`), cells[a].outside && `processor ${num(cells[a].outside.cpu * 100)} % of one core, memory ${num(cells[a].outside.rss_mb)} MB`].filter(Boolean).join('. ')))) : null)) }
+      shots.length ? el('div', { class: 'shots' }, shots.map(({ a, c, title }) => el('div', {}, el('p', { class: 'small' }, key(a), el('b', {}, title), c.glass ? ` ${glassWords(c.glass)}` : ''), el('div', { class: 'row', tabindex: '0', role: 'group', 'aria-label': `Pictures of ${title}` }, c.shots.map((s) => el('figure', {}, el('img', { src: s.src, width: s.w, height: s.h, loading: 'lazy', alt: `${title}, ${t.title}: ${s.phase}` }), el('figcaption', {}, s.phase))))))) : null,
+      facts.length ? el('ul', { class: 'plain' }, facts.map(({ c, title }) => el('li', {}, el('b', {}, title + ': '), [c.notes, ...Object.entries(c.extra).map(([k, v]) => `${k} ${typeof v === 'number' ? num(v) : v}`), c.outside && `processor ${num(c.outside.cpu * 100)} % of one core, memory ${num(c.outside.rss_mb)} MB`].filter(Boolean).join('. ')))) : null)) }
   d.addEventListener('toggle', () => d.open && fill())
   if (t.group === 'glass' && shots.length) { d.open = true; fill() }
   return d

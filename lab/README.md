@@ -82,6 +82,7 @@ How to read it:
 - **Slowest 1 %** is the frame rate if every frame were as slow as the slowest ones. This is what you feel as a stutter.
 - **Glass kept, gone or changed** comes from comparing the pictures before and after, and one without glass. The limits are explained in [engine/glass.mjs](engine/glass.mjs). Look at the pictures too.
 - **Swift** is the control. It takes no part in winning. If something breaks there as well, it is Apple's.
+- **Extra, not ranked** is a second way an app did the same test, such as `swiftui` or `expo-ui`. It is only there to look at: it never counts in the scoreboard.
 - **Problems in the data** at the bottom lists everything that was left out, and why.
 
 ## For scripts

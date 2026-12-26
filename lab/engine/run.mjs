@@ -7,7 +7,7 @@ import * as stats from './stats.mjs'
 import { decodePng, encodePng, crop, resize, judgeGlass } from './glass.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const SHOT = /^([a-z]+\.[a-z-]+)\.([a-z0-9-]+)\.png$/i
+const SHOT = /^([a-z]+\.[a-z-]+)\.([a-z0-9-]+)(?:@([a-z][a-z0-9-]*))?\.png$/i
 
 const lines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }) : [])
 const json = (file, other) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return other } }
@@ -40,22 +40,24 @@ export function pictures(run, out) {
   const shots = [], stage = {}
   for (const f of fs.readdirSync(from).sort()) {
     const m = SHOT.exec(f); if (!m || !stats.byId.has(m[1])) continue
-    const [, test, phase] = m, about = json(path.join(from, f.replace(/png$/, 'json')), {})
+    const [, test, phase, variant = ''] = m, id = variant ? `${test}@${variant}` : test, about = json(path.join(from, f.replace(/png$/, 'json')), {})
     try {
       let img = decodePng(fs.readFileSync(path.join(from, f)))
       if (about.rect && !about.cropped) { const k = img.width / run.data.screen.width; img = crop(img, ...about.rect.map((v) => v * k)) }
-      if (test.startsWith('glass.')) (stage[test] ??= {})[phase] = img
+      if (test.startsWith('glass.')) (stage[id] ??= {})[phase] = img
       const most = test.startsWith('image.') ? 1200 : 560, small = img.width > most ? resize(img, most, Math.max(1, Math.round((img.height * most) / img.width))) : img
-      const name = `shots/${run.data.app}/${run.data.run}/${test}.${phase}.png`, to = path.join(out, name)
-      fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, encodePng(small)); shots.push({ test, phase, src: name, w: small.width, h: small.height })
+      const name = `shots/${run.data.app}/${run.data.run}/${id}.${phase}.png`, to = path.join(out, name)
+      fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, encodePng(small)); shots.push({ test: id, phase, src: name, w: small.width, h: small.height })
     } catch (e) { problems.push({ run: run.data.run, level: 'warning', text: `The picture ${f} can’t be used: ${e.message}` }) }
   }
-  const glass = {}, none = stage['glass.still']?.none, regular = stage['glass.still']?.regular
+  const glass = {}, still = stage['glass.still'] ?? {}
   for (const [id, p] of Object.entries(stage)) {
     if (!p.after) continue
+    // A variant is compared with its own pictures. Only the bare backdrop may be borrowed from the plain test: it is the same stage.
+    const [plain, variant] = id.split('@'), own = variant ? stage[`glass.still@${variant}`] ?? {} : still, none = p.none ?? own.none ?? still.none, regular = own.regular
     if (p.before) glass[id] = { ...judgeGlass(p.before, p.after, none), against: 'before' }
     // These two come back to the same place but have no picture of their own from before.
-    else if (['glass.scale', 'glass.mount-faded'].includes(id) && regular) glass[id] = { ...judgeGlass(regular, p.after, none), against: 'glass at rest' }
+    else if (['glass.scale', 'glass.mount-faded'].includes(plain) && regular) glass[id] = { ...judgeGlass(regular, p.after, none), against: 'glass at rest' }
   }
   return { shots, glass, problems }
 }

@@ -5,6 +5,9 @@ export const NAMES = { flutter: 'Flutter', expo: 'Expo', blood: 'Blood', swift: 
 export const ORDER = ['flutter', 'expo', 'blood', 'swift']
 export const CONTROL = 'swift' // shown beside the others, never ranked
 const byId = new Map(tests.map((t) => [t.id, t]))
+/** An app may save extra entries as `<id>@<variant>`, for example glass.move@swiftui. They are shown, but never ranked or counted. */
+export const variantOf = (id) => /^[^@]+@([a-z][a-z0-9-]{0,31})$/.exec(id)?.[1] ?? ''
+const defOf = (id) => (typeof id !== 'string' ? undefined : byId.get(variantOf(id) ? id.split('@')[0] : id))
 const STATUS = ['pass', 'fail', 'unsupported', 'skip', 'look'], HOW = ['system', 'library', 'drawn', 'none'], MODES = ['release', 'profile', 'debug']
 const MIN_ROUNDS = 5, MIN_FRAMES = 60, REAL = 0.05
 // Tests in which a real system control and an imitation of it are two different jobs.
@@ -71,7 +74,7 @@ export function validate(run) {
   if (!Array.isArray(run.tests)) return { errors: [...errors, 'tests is not a list'], warnings, bad }
   const seen = new Set()
   run.tests.forEach((t, i) => {
-    const id = t?.id, def = byId.get(id), wrong = []
+    const id = t?.id, def = defOf(id), wrong = []
     if (!def) { warnings.push(`test ${i + 1} (${JSON.stringify(id)}) is not in the catalogue`); return }
     if (seen.has(id)) warnings.push(`${id} is in it twice, the last one counts`)
     seen.add(id)
@@ -175,22 +178,25 @@ function section(key, apps, problems) {
   const place = {
     key, platform: one.data.platform, os: one.data.os, device: one.data.device, simulator: one.data.simulator, machine: one.extra?.machine ?? null,
     label: `${one.data.device}${one.data.simulator ? ' simulator' : ''}, ${one.data.platform === 'web' ? 'web' : one.data.platform === 'ios' ? 'iOS' : one.data.platform} ${one.data.os}`,
-    apps: Object.fromEntries(names.map((a) => { const r = used[a].at(-1), d = r.data; return [a, { framework: d.framework, mode: d.mode, hz: d.screen?.hz ?? null, gpu: r.extra?.gpu ?? null, runs: used[a].map((x) => ({ run: x.data.run, started: x.data.started, done: x.data.done === true, tests: x.data.tests.length })) }] })),
+    apps: Object.fromEntries(names.map((a) => { const r = used[a].at(-1), d = r.data; return [a, { framework: d.framework, mode: d.mode, hz: d.screen?.hz ?? null, gpu: r.extra?.gpu ?? null, runs: used[a].map((x) => ({ run: x.data.run, started: x.data.started, done: x.data.done === true, tests: x.data.tests.filter((t) => !variantOf(t?.id ?? '')).length })) }] })),
     tests: {},
   }
   for (const def of tests) {
     const cells = {}
-    for (const a of names) { const c = cell(def, used[a]); if (c) cells[a] = c }
-    if (Object.keys(cells).length) place.tests[def.id] = judge(def, cells, place)
+    for (const a of names) { const c = cell(def, def.id, used[a]); if (c) cells[a] = c }
+    const variants = {}
+    for (const a of names) for (const v of new Set(used[a].flatMap((r) => r.data.tests.flatMap((t) => (defOf(t?.id) === def ? variantOf(t.id) || [] : []))))) { const c = cell(def, `${def.id}@${v}`, used[a]); if (c) (variants[v] ??= {})[a] = c }
+    if (Object.keys(cells).length || Object.keys(variants).length) place.tests[def.id] = { ...judge(def, cells, place), variants }
   }
+  for (const a of names) for (const r of used[a]) for (const id of new Set((r.extra?.shots ?? []).map((s) => s.test))) if (![...r.data.tests, ...(r.extra.runner ?? [])].some((t) => t?.id === id)) problems.push({ run: r.who, level: 'warning', text: `There are pictures of ${id} but no result, so they may not be shown.` })
   place.score = score(place); place.words = words(place)
   return place
 }
 
-function cell(def, runs) {
+function cell(def, id, runs) {
   const got = runs.flatMap((r) => {
-    if (r.v.bad.has(def.id)) return []
-    const t = (r.extra?.runner ?? []).findLast((t) => t.id === def.id) ?? r.data.tests.findLast((t) => t.id === def.id)
+    if (r.v.bad.has(id)) return []
+    const t = (r.extra?.runner ?? []).findLast((t) => t.id === id) ?? r.data.tests.findLast((t) => t?.id === id)
     return t && STATUS.includes(t.status) ? [{ t, r }] : []
   })
   if (!got.length) return null
@@ -208,13 +214,21 @@ function cell(def, runs) {
     }
     if (Object.keys(c.frames).length) c.source = last.t.frame_source
     for (const [k, v] of Object.entries(last.t.metrics ?? {})) if (!def.metrics[k] && (number(v) || typeof v === 'string' || typeof v === 'boolean')) c.extra[k] = v
-    const m = last.r.extra?.marks?.filter((x) => x.test === def.id), a = m?.findLast((x) => x.what === 'start'), b = m?.findLast((x) => x.what === 'end')
+    const m = last.r.extra?.marks?.filter((x) => x.test === id), a = m?.findLast((x) => x.what === 'start'), b = m?.findLast((x) => x.what === 'end')
     if (a?.cpu_s !== undefined && b?.cpu_s >= a.cpu_s && b.t > a.t) c.outside = { cpu: ((b.cpu_s - a.cpu_s) * 1000) / (b.t - a.t), rss_mb: b.rss_mb }
   }
-  const seen = got.findLast((g) => g.r.extra?.shots?.some((s) => s.test === def.id))
-  if (seen) { c.shots = seen.r.extra.shots.filter((s) => s.test === def.id).map(({ phase, src, w, h }) => ({ phase, src, w, h })).sort((a, b) => def.shots.indexOf(a.phase) - def.shots.indexOf(b.phase)); if (seen.r.extra.glass?.[def.id]) c.glass = seen.r.extra.glass[def.id] }
+  const seen = got.findLast((g) => g.r.extra?.shots?.some((s) => s.test === id))
+  if (seen) { c.shots = seen.r.extra.shots.filter((s) => s.test === id).map(({ phase, src, w, h }) => ({ phase, src, w, h })).sort((a, b) => def.shots.indexOf(a.phase) - def.shots.indexOf(b.phase)); if (seen.r.extra.glass?.[id]) c.glass = seen.r.extra.glass[id] }
   return c
 }
+
+/** The numbers of one cell without any ranking, for variants. */
+export function plainNumbers(def, c) {
+  const out = Object.entries(def.metrics).flatMap(([k, [unit, better]]) => (c.metrics[k] ? [{ key: k, title: titleOf(k), unit, better, ...c.metrics[k] }] : []))
+  for (const [s, f] of Object.entries(c.frames)) out.push({ key: `fps@${s}`, title: `frames per second${s === 'all' ? '' : ` at ${s}`}`, unit: 'fps', better: 'more', n: f.n, value: f.fps, lo: f.fps_lo, hi: f.fps_hi, p95: f.p95, worst: f.worst, dropped: f.dropped })
+  return out
+}
+const titleOf = (k) => ({ ms: 'time', s: 'time', mb: 'size', ok: 'worked' })[k] ?? k.replace(/_(ms|us|mb|pt)$/, '').replaceAll('_', ' ')
 
 /** The rows of numbers of one test and what they say. */
 function judge(def, cells, place) {
@@ -223,7 +237,7 @@ function judge(def, cells, place) {
     const entries = Object.entries(values).map(([app, v]) => ({ app, ...v, mode: place.apps[app].mode, how: cells[app].how, source: source && frameKind(place.platform, cells[app].source) }))
     rows.push({ key, title, unit, better, values, ...compare(entries, better, { how: howMatters(def.id) }) })
   }
-  for (const [k, [unit, better]] of Object.entries(def.metrics)) add(k, { ms: 'time', s: 'time', mb: 'size', ok: 'worked' }[k] ?? k.replace(/_(ms|us|mb|pt)$/, '').replaceAll('_', ' '), unit, better, (c) => c.metrics[k])
+  for (const [k, [unit, better]] of Object.entries(def.metrics)) add(k, titleOf(k), unit, better, (c) => c.metrics[k])
   if (def.frames) for (const s of def.steps?.map(String) ?? ['all']) {
     const at = s === 'all' ? '' : ` at ${s}`
     add(`fps@${s}`, `frames per second${at}`, 'fps', 'more', (c) => c.frames[s] && { n: c.frames[s].n, value: c.frames[s].fps, lo: c.frames[s].fps_lo, hi: c.frames[s].fps_hi, p95: c.frames[s].p95, worst: c.frames[s].worst, dropped: c.frames[s].dropped }, true)
@@ -293,7 +307,7 @@ function words(place) {
 }
 
 export function toCsv(summary) {
-  const cols = ['place', 'test', 'app', 'framework', 'mode', 'status', 'how', 'number', 'unit', 'better', 'n', 'value', 'low95', 'high95', 'mean', 'sd', 'p5', 'p95', 'worst', 'dropped', 'ratio_to_best', 'verdict', 'reason']
+  const cols = ['place', 'test', 'variant', 'app', 'framework', 'mode', 'status', 'how', 'number', 'unit', 'better', 'n', 'value', 'low95', 'high95', 'mean', 'sd', 'p5', 'p95', 'worst', 'dropped', 'ratio_to_best', 'verdict', 'reason']
   const q = (v) => { const s = v === null || v === undefined ? '' : number(v) ? String(+v.toPrecision(6)) : String(v); return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s }
   const lines = [cols.join(',')]
   for (const p of summary.places) for (const [id, t] of Object.entries(p.tests)) for (const [a, c] of Object.entries(t.cells)) {
@@ -301,6 +315,10 @@ export function toCsv(summary) {
     const rows = t.rows.filter((r) => r.values[a])
     if (!rows.length) lines.push(cols.map((k) => q({ ...head, verdict: t.outcome[a], reason: c.reason }[k])).join(','))
     for (const r of rows) { const v = r.values[a]; lines.push(cols.map((k) => q({ ...head, number: r.key, unit: r.unit, better: r.better, n: v.n, value: v.value, low95: v.lo, high95: v.hi, mean: v.mean, sd: v.sd, p5: v.p5, p95: v.p95, worst: v.worst, dropped: v.dropped, ratio_to_best: r.apps[a].ratio, verdict: r.apps[a].verdict, reason: r.apps[a].reason }[k])).join(',')) }
+  }
+  for (const p of summary.places) for (const [id, t] of Object.entries(p.tests)) for (const [variant, cells] of Object.entries(t.variants ?? {})) for (const [a, c] of Object.entries(cells)) {
+    const head = { place: p.label, test: id, variant, app: a, framework: p.apps[a].framework, mode: p.apps[a].mode, status: c.status, how: c.how, verdict: c.glass?.verdict === 'gone' ? 'glass gone' : 'not ranked', reason: c.reason }
+    const rows = plainNumbers(byId.get(id), c); for (const r of rows.length ? rows : [{}]) lines.push(cols.map((k) => q({ ...head, number: r.key, unit: r.unit, better: r.better, n: r.n, value: r.value, low95: r.lo, high95: r.hi, p95: r.p95, worst: r.worst, dropped: r.dropped }[k])).join(','))
   }
   return lines.join('\n') + '\n'
 }
