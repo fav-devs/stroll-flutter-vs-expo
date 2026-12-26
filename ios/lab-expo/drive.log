@@ -1,3 +1,19 @@
-starts [7886.5, 5801.8, 7130.4, 6712.5, 6052] menu {}
-done True, 118 tests with a result, opened again 0 times, 469 s
+still busy after 303 s
+calm after 35 s
+still busy after 61 s
+still busy after 60 s
+still busy after 63 s
+calm after 52 s
+calm after 34 s
+calm after 17 s
+starts [5571.2, 6390.9, 6404.9, 7404.8, 4840.3, 3966.8, 3819.7] menu {'cpu_s': 2.4, 'rss_mb': 319.1, 'procs': 1}
+done True, 118 tests with a result, opened again 0 times, 530 s
 restart check ['store.keep']
+calm after 22 s
+round 2: 45 tests, opened again 0 times, 215 s
+calm after 9 s
+round 3: 45 tests, opened again 0 times, 219 s
+calm after 12 s
+round 4: 45 tests, opened again 0 times, 218 s
+calm after 38 s
+round 5: 45 tests, opened again 0 times, 218 s
