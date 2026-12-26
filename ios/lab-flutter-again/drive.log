@@ -1,0 +1,11 @@
+still busy after 301 s
+still busy after 60 s
+still busy after 62 s
+still busy after 71 s
+still busy after 79 s
+still busy after 61 s
+still busy after 60 s
+still busy after 62 s
+starts [3420.6, 7261.5, 3111.4, 4496.4, 3002.1, 3262.1, 4106.5] menu {'cpu_s': 3.55, 'rss_mb': 507.5, 'procs': 1}
+done True, 118 tests with a result, opened again 0 times, 668 s
+restart check ['store.keep']

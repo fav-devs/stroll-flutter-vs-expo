@@ -1,0 +1,13 @@
+Xcode 26.6
+Build version 17F113
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0  225M    0 1374k    0     0  8260k      0  0:00:27 --:--:--  0:00:27 8231k 28  225M   28 63.2M    0     0  54.2M      0  0:00:04  0:00:01  0:00:03 54.1M 58  225M   58  132M    0     0  61.0M      0  0:00:03  0:00:02  0:00:01 61.0M 83  225M   83  188M    0     0  59.4M      0  0:00:03  0:00:03 --:--:-- 59.4M100  225M  100  225M    0     0  58.0M      0  0:00:03  0:00:03 --:--:-- 58.0M
+Flutter 3.50.4 • channel [user-branch] • https://github.com/flutter/flutter.git
+Framework • revision fd84ba6db8 (7 days ago) • 2026-12-18 15:50:26 -0800
+Engine • hash 6aa67838bbe1e919781ec2a6ce134be17d726f7e (revision 9cd60c2018) (10 days ago) • 2026-12-15 23:03:13.000Z
+Tools • Dart 3.14.4 • DevTools 2.61.0
+com.apple.CoreSimulator.SimRuntime.iOS-26-5 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
