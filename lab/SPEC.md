@@ -77,6 +77,8 @@ The app keeps every run itself, also with no collector: `Documents/lab/<run>.jso
 - `mode`: `release`, `profile` or `debug`, the truth.
 - Save **raw samples, not averages**. For a metric measured in rounds put every round into `samples` under the metric's name and leave it out of `metrics`. `metrics` is for single values.
 - `frames`: milliseconds between drawn frames, for the whole measured time, without the first 300 ms. Without steps use the key `all`. `frame_source` says where they come from: `ui` (the thread that draws), `js` (the code thread), `raf` (browser). If you have both, put the other one in `frames_js`.
+- `animated_by`: `code` when the framework's own code thread works out the motion on every frame (then `frames_js` matters as much as `frames`, and the engine uses the worse one), `system` when the system or the drawing thread does it alone.
+- `device` is the hardware id, such as `iPhone18,1`, also in a simulator if it can be read.
 - Clocks are monotonic with at least 0.1 ms resolution where there is one.
 - On the web `platform` is `web` and `os` is the browser's name and version.
 

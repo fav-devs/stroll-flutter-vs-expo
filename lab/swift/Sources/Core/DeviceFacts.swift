@@ -10,9 +10,9 @@ enum DeviceFacts {
         #endif
     }
 
-    /// "iPhone 18 Pro" on a simulator, the machine name such as "iPhone19,1" on a phone.
+    /// The hardware id, such as "iPhone18,1", also for a simulator.
     static var device: String {
-        if let name = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] { return name }
+        if let id = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return id }
         var facts = utsname()
         uname(&facts)
         let capacity = MemoryLayout.size(ofValue: facts.machine)

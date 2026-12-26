@@ -26,7 +26,7 @@ export function newRun(): Run {
     framework: `Expo SDK ${Constants.expoConfig?.sdkVersion ?? versions.expo} (expo ${versions.expo.replace('~', '')}, React Native ${versions['react-native']})`,
     mode: __DEV__ ? 'debug' : 'release',
     platform: Platform.OS, os: web ? browser() : String(Device.osVersion ?? Platform.Version),
-    device: Device.modelName ?? (web ? 'browser' : 'unknown'), simulator: web ? false : !Device.isDevice,
+    device: Device.modelId ?? Device.modelName ?? (web ? 'browser' : 'unknown'), simulator: web ? false : !Device.isDevice,
     screen: { width, height, dpr: PixelRatio.get(), hz: 0 },
     started: d.toISOString(), done: false, tests: [],
   };
